@@ -155,6 +155,9 @@ textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:
 .cap{font-size:15px;min-height:22px}
 .cap.err{color:var(--warn);font-weight:600}
 #brayMsg:empty,#appMsg:empty{display:none}
+#shareMsg:empty{display:none}
+#shareMsg{overflow-wrap:anywhere}
+#shareBtn{text-wrap:balance}
 .bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ink)}
 .plist{display:grid;gap:10px}
@@ -609,7 +612,9 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
       </details>
 
       <button class="btn danger" type="button" id="resetBtn">Ripristina impostazioni predefinite</button>
-      <p class="hint" style="text-align:center">Camper in Piano · versione 1.3 · i dati restano su questo telefono</p>
+      <button class="btn" type="button" id="shareBtn">Ti piace Ciuchino? Dillo ad un amico!</button>
+      <div class="cap" id="shareMsg" role="status"></div>
+      <p class="hint" style="text-align:center">Camper in Piano · versione 1.3.1 · i dati restano su questo telefono</p>
     </section>
   </main>
 
@@ -1125,7 +1130,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Camper in Piano · versione 1.3 · i dati restano su questo telefono': 'Camper in Piano · version 1.3 · your data stays on this phone',
+  'Camper in Piano · versione 1.3.1 · i dati restano su questo telefono': 'Camper in Piano · version 1.3.1 · your data stays on this phone',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1246,6 +1251,10 @@ const EN = {
   'Salvare la nuova tolleranza?': 'Save the new tolerance?',
   'Da ±{from}° a ±{to}°. Se hai toccato il cursore senza volerlo, scegli Non salvare.': 'From ±{from}° to ±{to}°. If you touched the slider by accident, choose Don’t save.',
   'Non salvare': 'Don’t save',
+  // Condividi (V1.3.1)
+  'Ti piace Ciuchino? Dillo ad un amico!': 'Like Ciuchino? Tell a friend!',
+  'Link copiato.': 'Link copied.',
+  'Copia questo link:': 'Copy this link:',
   // Impostazioni
   'Personalizzato (a mano)': 'Custom (by hand)',
   'Gradini: {levels} cm. Sono le altezze dichiarate da costruttore e rivenditori: confrontale con i tuoi cunei e, se sono diverse, scegli «Personalizzato».': 'Steps: {levels} cm. These are the heights stated by manufacturers and retailers: compare them with your wedges and, if they differ, choose “Custom”.',
@@ -2165,6 +2174,19 @@ function importBackup() {
   } catch (e) { msg.textContent = t('Testo non valido: incolla i dati copiati da questa app.'); }
 }
 
+/* ===== Condividi (V1.3.1) ===== */
+// Il link dell’app si manda con il menu «Condividi» del telefono; dove il menu non c’è, il link si copia (o si mostra).
+const SHARE_URL = 'https://tlprogames-blip.github.io/App_Livella_Pva_V2/';
+async function shareApp() {
+  const msg = $('#shareMsg'); msg.textContent = '';
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Ciuchino Level', url: SHARE_URL }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }   // menu chiuso senza scegliere: nessun messaggio
+  }
+  try { await navigator.clipboard.writeText(SHARE_URL); msg.textContent = t('Link copiato.'); }
+  catch (e) { msg.textContent = t('Copia questo link:') + ' ' + SHARE_URL; }
+}
+
 /* ===== Impostazioni ===== */
 function bindNum(id, key, min, max) {
   const el = $(id);
@@ -3037,6 +3059,7 @@ function init() {
   $('#simOn').addEventListener('change', e => setSim(e.target.checked));
   $('#simP').addEventListener('input', e => { sim.p = parseFloat(e.target.value); setText($('#simPo'), fmt1(sim.p) + '°'); });
   $('#simR').addEventListener('input', e => { sim.r = parseFloat(e.target.value); setText($('#simRo'), fmt1(sim.r) + '°'); });
+  $('#shareBtn').addEventListener('click', shareApp);
   $('#resetBtn').addEventListener('click', () => {
     if (!resetArmed) { resetArmed = true; renderResetLabel(); resetTimer = setTimeout(() => { resetArmed = false; renderResetLabel(); }, 4000); return; }
     clearTimeout(resetTimer); resetArmed = false; renderResetLabel();
