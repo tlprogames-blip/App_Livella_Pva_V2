@@ -212,6 +212,17 @@ details[open] summary{margin-bottom:10px}
 .rothint{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left))}
 .rothint svg{width:76px;height:76px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rothint p{max-width:34ch;color:var(--ink-2)}
+/* Domanda al centro con lo sfondo scurito (V1.3): da che parte è ruotato il telefono, salvare o no la tolleranza. */
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(8,14,11,.62);display:grid;place-items:center;overscroll-behavior:contain;touch-action:none;
+  padding:20px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.dlgcard{width:min(100%,380px);max-height:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--panel);color:var(--ink);border:1.5px solid var(--ink-2);border-radius:18px;
+  padding:18px 16px 16px;display:grid;gap:10px;box-shadow:0 18px 48px rgba(0,0,0,.4)}
+.dlgcard h2{font:700 24px/1.1 var(--font-display);letter-spacing:.05em;text-transform:uppercase}
+.dlgcard p{color:var(--ink-2);font-size:16px;line-height:1.35}
+.dlgbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.dlgbtns .btn{display:grid;place-items:center;align-content:center;gap:4px;min-height:56px;padding:8px 6px}
+.dlgbtns .btn.wide{grid-column:1/-1}
+.dlgbtns .btn svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 html[data-view="land"],html[data-view="land"] body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
 html[data-view="land"] .app{position:fixed;left:0;top:0;width:960px;height:432px;max-width:none;margin:0;padding:10px 18px 12px;transform-origin:0 0;
@@ -466,7 +477,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
       <div class="panel stack" id="viewPanel">
         <h2>Visualizzazione</h2>
         <div class="seg s2" role="radiogroup" aria-label="Come mostrare l’app" id="viewSeg"></div>
-        <p class="hint">Verticale è la vista di sempre. Orizzontale fisso mostra tutto in una sola schermata che non scorre, a schermo intero: serve per il monitor del camper in cast. Per tornare indietro tocca «Verticale» in alto a destra. Lo schermo resta acceso se in Uso è attivo «Tieni lo schermo acceso».</p>
+        <p class="hint">Verticale è la vista di sempre. Orizzontale fisso mostra tutto in una sola schermata che non scorre, a schermo intero: serve per il monitor del camper in cast. Scegliendolo l’app chiede da che parte ruoti il telefono (a sinistra o a destra) e cambia «Parte alta del telefono verso»; tornando in verticale la parte alta torna verso la cabina. Per tornare indietro tocca «Verticale» in alto a destra. Lo schermo resta acceso se in Uso è attivo «Tieni lo schermo acceso».</p>
       </div>
 
       <div class="panel stack" id="appPanel">
@@ -510,7 +521,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
           <span class="hint">L’app consiglia un cuneo solo quando una ruota sola è troppo bassa e le altre sono alla stessa altezza, altrimenti due. Il terzo cuneo serve solo se i tuoi gradini sono molto distanziati.</span>
         </div>
         <p class="hint">Le altezze si arrotondano per eccesso: tra due gradini l’app propone quello più alto. Scende di un gradino solo se ti lascia comunque in piano (entro la tolleranza) e quello sopra ti farebbe sbandare molto di più dall’altra parte.</p>
-        <label class="field" for="fTol"><span class="lbl">Tolleranza <output id="fTolOut">±0,6°</output></span>
+        <label class="field" for="fTol"><span class="lbl">Tolleranza <output id="fTolOut">±0,7°</output></span>
           <input id="fTol" type="range" min="0.2" max="2" step="0.1"></label>
         <p class="hint">Oltre questa inclinazione il camper non è considerato in piano. Con cunei a gradini non serve scendere sotto 0,5°.</p>
       </div>
@@ -598,7 +609,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
       </details>
 
       <button class="btn danger" type="button" id="resetBtn">Ripristina impostazioni predefinite</button>
-      <p class="hint" style="text-align:center">Camper in Piano · versione 1.2 · i dati restano su questo telefono</p>
+      <p class="hint" style="text-align:center">Camper in Piano · versione 1.3 · i dati restano su questo telefono</p>
     </section>
   </main>
 
@@ -614,6 +625,13 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
   <h2 id="rotTitle">Ruota il telefono in orizzontale</h2>
   <p>Questa visualizzazione si vede solo con il telefono in orizzontale. Se non ruota da solo, attiva la rotazione automatica del telefono.</p>
   <button class="btn alt small" type="button" id="rotExit">Torna a verticale</button>
+</div>
+<div class="dlg" id="dlg" hidden>
+  <div class="dlgcard" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgText" tabindex="-1">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgText"></p>
+    <div class="dlgbtns" id="dlgBtns"></div>
+  </div>
 </div>
 <div id="insetProbe" aria-hidden="true" style="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 
@@ -1046,7 +1064,7 @@ const EN = {
   'Copia': 'Copy',
   'Ripristina': 'Restore',
   'Visualizzazione': 'Display',
-  'Verticale è la vista di sempre. Orizzontale fisso mostra tutto in una sola schermata che non scorre, a schermo intero: serve per il monitor del camper in cast. Per tornare indietro tocca «Verticale» in alto a destra. Lo schermo resta acceso se in Uso è attivo «Tieni lo schermo acceso».': 'Portrait is the usual view. Fixed landscape shows everything on a single screen that does not scroll, in full screen: it is meant for the camper’s monitor via cast. To go back, tap “Portrait” at the top right. The screen stays on if “Keep the screen on” is enabled under Use.',
+  'Verticale è la vista di sempre. Orizzontale fisso mostra tutto in una sola schermata che non scorre, a schermo intero: serve per il monitor del camper in cast. Scegliendolo l’app chiede da che parte ruoti il telefono (a sinistra o a destra) e cambia «Parte alta del telefono verso»; tornando in verticale la parte alta torna verso la cabina. Per tornare indietro tocca «Verticale» in alto a destra. Lo schermo resta acceso se in Uso è attivo «Tieni lo schermo acceso».': 'Portrait is the usual view. Fixed landscape shows everything on a single screen that does not scroll, in full screen: it is meant for the camper’s monitor via cast. When you choose it, the app asks which way you turn the phone (to the left or to the right) and changes “Top of the phone facing”; back in portrait, the top goes back toward the cab. To go back, tap “Portrait” at the top right. The screen stays on if “Keep the screen on” is enabled under Use.',
   'Installa come app': 'Install as an app',
   'Controllo in corso…': 'Checking…',
   'Installa l’app': 'Install the app',
@@ -1107,7 +1125,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Camper in Piano · versione 1.2 · i dati restano su questo telefono': 'Camper in Piano · version 1.2 · your data stays on this phone',
+  'Camper in Piano · versione 1.3 · i dati restano su questo telefono': 'Camper in Piano · version 1.3 · your data stays on this phone',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1220,6 +1238,14 @@ const EN = {
   'Testo non valido: incolla i dati copiati da questa app.': 'Invalid text: paste the data copied from this app.',
   'Nella scheda Livella controlla che il sensore esterno sia collegato e fermo.': 'On the Level tab, check that the external sensor is connected and still.',
   'Scrivi un nome e tocca Memorizza.': 'Type a name and tap Save.',
+  // Domande: da che parte è ruotato il telefono, salvare la tolleranza (V1.3)
+  'Da che parte ruoti il telefono?': 'Which way do you turn the phone?',
+  'Per l’orizzontale a schermo intero: la parte alta del telefono punterà a sinistra o a destra del camper? L’app la usa per leggere bene beccheggio e rollio. Tornando in verticale la parte alta torna verso la cabina.': 'For full-screen landscape: will the top of the phone point to the left or to the right of the camper? The app uses this to read pitch and roll correctly. Back in portrait, the top goes back toward the cab.',
+  'A sinistra': 'To the left',
+  'A destra': 'To the right',
+  'Salvare la nuova tolleranza?': 'Save the new tolerance?',
+  'Da ±{from}° a ±{to}°. Se hai toccato il cursore senza volerlo, scegli Non salvare.': 'From ±{from}° to ±{to}°. If you touched the slider by accident, choose Don’t save.',
+  'Non salvare': 'Don’t save',
   // Impostazioni
   'Personalizzato (a mano)': 'Custom (by hand)',
   'Gradini: {levels} cm. Sono le altezze dichiarate da costruttore e rivenditori: confrontale con i tuoi cunei e, se sono diverse, scegli «Personalizzato».': 'Steps: {levels} cm. These are the heights stated by manufacturers and retailers: compare them with your wedges and, if they differ, choose “Custom”.',
@@ -1452,8 +1478,19 @@ const EXT_LABEL = { idle: 'non collegato', connecting: 'mi collego…', live: 'c
 /* ===== Stato e salvataggio ===== */
 const LS_KEY = 'camper-in-piano.v1';
 const VIEWS = ['portrait', 'land'];
+// ==== SETTINGS START ====
+// Valori predefiniti delle impostazioni e tre regole della V1.3 che non toccano la pagina (si provano senza browser):
+// il vecchio predefinito della tolleranza, la parte alta del telefono scelta per l’orizzontale, quella di quando si torna in verticale.
 // preset: 'custom' (gradino e altezza max scritti a mano) oppure l’id di un modello di WEDGE_PRESETS. wedges: quanti cunei hai (2 o 3).
-const DEFAULTS = Object.freeze({ wheelbase: 330, track: 170, step: 2.5, maxLift: 10, preset: 'custom', wedges: 3, tol: 0.6, alerts: false, bray: false, wake: true, invert: false, view: 'portrait', lang: 'it' });
+const DEFAULTS = Object.freeze({ wheelbase: 330, track: 170, step: 2.5, maxLift: 10, preset: 'custom', wedges: 3, tol: 0.7, alerts: false, bray: false, wake: true, invert: false, view: 'portrait', lang: 'it' });
+const OLD_TOL = 0.6;           // il valore predefinito fino alla V1.2
+const DATA_VER = 1;            // «dv» dei dati salvati: dalla V1.3 vale 1 (prima il campo non c’era)
+const PORTRAIT_ORIENT = 'front';   // tornando in verticale la parte alta del telefono è di nuovo verso la cabina
+// Da che parte è ruotato il telefono per l’orizzontale: a sinistra o a destra (la parte alta del telefono punta lì). Qualunque altra risposta (annulla) = nessun cambio.
+const landOrient = side => (side === 'left' ? 'left' : side === 'right' ? 'right' : null);
+// Dati scritti prima della V1.3 (senza «dv»): il vecchio predefinito (0,6°) diventa il nuovo (0,7°); ogni altro valore resta com’è.
+const migrateTol = (tol, dv) => (!(Number(dv) >= DATA_VER) && tol === OLD_TOL ? DEFAULTS.tol : tol);
+// ==== SETTINGS END ====
 const EXT_DEFAULTS = Object.freeze({ profile: 'text', baud: 115200, mountX: 'front', mountZ: 'up', skip: 0, unit: 'auto',
   cSvc: '', cChar: '', cFmt: 'i16le', cOff: 0, cDiv: 16384, cUnit: 'g' });
 const S = { settings: { ...DEFAULTS }, planes: [], planeId: null, orient: 'front', src: 'phone', ext: { ...EXT_DEFAULTS } };
@@ -1515,6 +1552,7 @@ function load() {
     if (!raw) return;
     const o = JSON.parse(raw);
     S.settings = sanitizeSettings(o.settings);
+    S.settings.tol = migrateTol(S.settings.tol, o.dv);   // chi aveva ancora il vecchio predefinito (0,6°) passa al nuovo (0,7°)
     S.planes = (Array.isArray(o.planes) ? o.planes : []).map(sanitizePlane).filter(Boolean);
     S.planeId = S.planes.some(p => p.id === o.planeId) ? o.planeId : null;
     S.orient = ORIENTS.includes(o.orient) ? o.orient : 'front';
@@ -1524,7 +1562,7 @@ function load() {
 }
 function save() {
   try {
-    window.localStorage.setItem(LS_KEY, JSON.stringify({ settings: S.settings, planes: S.planes, planeId: S.planeId, orient: S.orient, src: S.src, ext: S.ext }));
+    window.localStorage.setItem(LS_KEY, JSON.stringify({ dv: DATA_VER, settings: S.settings, planes: S.planes, planeId: S.planeId, orient: S.orient, src: S.src, ext: S.ext }));
     storageOK = true;
   } catch (e) { storageOK = false; }
   $('#storeWarn').hidden = storageOK;
@@ -2020,11 +2058,54 @@ function renderAllPlanes() { renderPlaneSelect(); renderPlaneList(); render(); }
 
 // focusId (facoltativo): elemento della scheda da portare in vista, per esempio la scelta dell’orientamento del telefono.
 function showTab(name, focusId) {
+  if (name !== 'setup' && tolTimer !== null) tolRevert();   // un cambio di tolleranza non ancora confermato non resta a metà
   $$('.tab').forEach(t => { t.hidden = t.dataset.tab !== name; });
   $$('.tabbar button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   window.scrollTo(0, 0);
   if (focusId) { const el = document.getElementById(focusId); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }
   if (name === 'planes') refreshBackup();
+}
+
+/* ===== Domande: finestra al centro (V1.3) ===== */
+// Una domanda alla volta. Risponde con il valore del pulsante toccato; Esc o un tocco fuori dalla finestra valgono «annulla» (il valore o.cancel).
+// Il resto della pagina resta fermo (inert) finché non si risponde. Il tocco che ha aperto la domanda non deve chiuderla: per mezzo secondo il tocco fuori non conta.
+let dlgOpen = false;
+function openDialog(o) {
+  if (dlgOpen) return Promise.resolve(o.cancel);
+  dlgOpen = true;
+  return new Promise(resolve => {
+    const root = $('#dlg'), box = $('#dlgBtns'), app = $('#app'), back = document.activeElement, t0 = performance.now();
+    setText($('#dlgTitle'), o.title); setText($('#dlgText'), o.text);
+    box.textContent = '';
+    const btns = o.buttons.map(b => {
+      const el = document.createElement('button');
+      el.type = 'button'; el.className = 'btn' + (b.alt ? ' alt' : '') + (b.wide ? ' wide' : ''); el.dataset.v = String(b.value);
+      el.innerHTML = (b.icon || '') + '<span></span>';
+      el.lastChild.textContent = b.label;
+      el.addEventListener('click', () => close(b.value));
+      box.appendChild(el);
+      return el;
+    });
+    function close(v) {
+      document.removeEventListener('keydown', onKey, true);
+      root.removeEventListener('click', onOut);
+      root.hidden = true; box.textContent = '';
+      try { app.inert = false; } catch (e) { /* niente */ }
+      dlgOpen = false;
+      try { if (back && back.isConnected && back.focus) back.focus(); } catch (e) { /* niente */ }
+      resolve(v);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(o.cancel); }
+      else if (e.key === 'Tab') { e.preventDefault(); const i = btns.indexOf(document.activeElement); btns[(i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus(); }
+    }
+    function onOut(e) { if (e.target === root && performance.now() - t0 > 500) close(o.cancel); }
+    root.hidden = false;
+    try { app.inert = true; } catch (e) { /* niente */ }
+    document.addEventListener('keydown', onKey, true);
+    root.addEventListener('click', onOut);
+    (btns.find(b => b.dataset.v === String(o.focus)) || btns[0]).focus();
+  });
 }
 
 /* ===== Memorizzare un piano ===== */
@@ -2060,7 +2141,7 @@ async function capturePlane() {
 }
 
 /* ===== Copia di sicurezza ===== */
-function exportData() { return JSON.stringify({ app: 'camper-in-piano', v: 2, settings: S.settings, planes: S.planes, ext: S.ext }); }
+function exportData() { return JSON.stringify({ app: 'camper-in-piano', v: 2, dv: DATA_VER, settings: S.settings, planes: S.planes, ext: S.ext }); }
 function refreshBackup() { $('#bkOut').value = exportData(); }
 async function copyBackup() {
   const ta = $('#bkOut'); ta.value = exportData();
@@ -2075,7 +2156,7 @@ function importBackup() {
     const incoming = (Array.isArray(o.planes) ? o.planes : []).map(sanitizePlane).filter(Boolean);
     let added = 0;
     incoming.forEach(p => { if (!S.planes.some(x => x.id === p.id)) { S.planes.push(p); added++; } });
-    if (o.settings) { const keepView = S.settings.view, keepLang = S.settings.lang; S.settings = sanitizeSettings(o.settings); S.settings.view = keepView; S.settings.lang = keepLang; }
+    if (o.settings) { const keepView = S.settings.view, keepLang = S.settings.lang; S.settings = sanitizeSettings(o.settings); S.settings.tol = migrateTol(S.settings.tol, o.dv); S.settings.view = keepView; S.settings.lang = keepLang; }
     if (o.ext) { S.ext = sanitizeExt(o.ext); }
     if (o.settings || o.ext) initSettings();
     if (!S.planeId && S.planes.length) S.planeId = S.planes[0].id;
@@ -2094,6 +2175,24 @@ function bindNum(id, key, min, max) {
     if (Number.isFinite(v)) S.settings[key] = clamp(v, min, max);
     show(); save(); render();
   });
+}
+// Tolleranza (V1.3): il cursore si sposta anche per sbaglio mentre si scorre la pagina, quindi il nuovo valore si salva e si usa solo se lo si conferma.
+// Mentre si trascina si vede il valore; dopo un attimo dall’ultimo spostamento arriva la domanda; ogni altra risposta lo annulla.
+let tolTimer = null;
+const showTol = v => setText($('#fTolOut'), '±' + fmt1(v) + '°');
+function tolRevert() { clearTimeout(tolTimer); tolTimer = null; $('#fTol').value = S.settings.tol; showTol(S.settings.tol); }
+async function askTol() {
+  tolTimer = null;
+  const nv = parseFloat($('#fTol').value), old = S.settings.tol;
+  if (!Number.isFinite(nv) || Math.abs(nv - old) < 1e-9 || $('#tab-setup').hidden) { tolRevert(); return; }
+  const ans = await openDialog({
+    title: t('Salvare la nuova tolleranza?'),
+    text: t('Da ±{from}° a ±{to}°. Se hai toccato il cursore senza volerlo, scegli Non salvare.', { from: fmt1(old), to: fmt1(nv) }),
+    buttons: [{ value: 'no', label: t('Non salvare'), alt: true }, { value: 'yes', label: t('Salva') }],
+    cancel: 'no', focus: 'no'
+  });
+  if (ans === 'yes') { S.settings.tol = nv; save(); render(); }
+  tolRevert();
 }
 // Cunei: modello (o «Personalizzato») e quanti ne hai (2 o 3).
 function renderWedgeUI() {
@@ -2711,7 +2810,7 @@ function renderViewUI() {
       const b = document.createElement('button');
       b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.view = v;
       b.innerHTML = viewIcon(v) + '<span>' + t(VIEW_NAME[v]) + '</span>';
-      b.addEventListener('click', () => setView(v, true));
+      b.addEventListener('click', () => requestView(v));
       seg.appendChild(b);
     });
   }
@@ -2790,8 +2889,26 @@ function applyView(fromTap) {
 }
 function setView(v, fromTap) {
   if (!VIEWS.includes(v) || S.settings.view === v) return;
+  // Tornando in verticale la parte alta del telefono è di nuovo verso la cabina (V1.3). Con un sensore esterno «orient» non si usa e non si tocca.
+  if (v === 'portrait' && S.src === 'phone' && S.orient !== PORTRAIT_ORIENT) { S.orient = PORTRAIT_ORIENT; renderOrient(); }
   S.settings.view = v; save(); applyView(fromTap);
 }
+// Dalla vista verticale all’orizzontale con un tocco (icona o «Orizzontale fisso»): con il sensore del telefono si chiede da che parte lo si ruota
+// e si cambia «Parte alta del telefono verso»; con un sensore esterno il telefono non misura e non c’è niente da chiedere.
+async function askLand() {
+  if (S.src !== 'phone') { setView('land', true); return; }
+  const side = await openDialog({
+    title: t('Da che parte ruoti il telefono?'),
+    text: t('Per l’orizzontale a schermo intero: la parte alta del telefono punterà a sinistra o a destra del camper? L’app la usa per leggere bene beccheggio e rollio. Tornando in verticale la parte alta torna verso la cabina.'),
+    buttons: [{ value: 'left', label: t('A sinistra'), icon: phoneIcon('left') }, { value: 'right', label: t('A destra'), icon: phoneIcon('right') }, { value: 'cancel', label: t('Annulla'), alt: true, wide: true }],
+    cancel: 'cancel'
+  });
+  const o = landOrient(side);
+  if (!o || isLand()) return;
+  S.orient = o; renderOrient();
+  setView('land', true);
+}
+const requestView = v => { if (v === 'land' && !isLand()) askLand(); else setView(v, true); };
 
 /* ===== Lingua: scelta e cambio ===== */
 // Testi fissi della pagina: al primo avvio si ricorda il testo italiano di ogni pezzo di testo e di ogni attributo (aria-label, placeholder, title);
@@ -2862,7 +2979,7 @@ function init() {
   $('#fsBtn').hidden = !document.documentElement.requestFullscreen;
   $('#fsBtn').addEventListener('click', toggleFull);
   $('#exitLandBtn').addEventListener('click', () => setView('portrait', true));
-  $('#goLandBtn').addEventListener('click', () => setView('land', true));   // stessa cosa di «Orizzontale fisso» in Impostazioni: vista fissa + schermo intero + blocco in orizzontale
+  $('#goLandBtn').addEventListener('click', () => requestView('land'));   // stessa cosa di «Orizzontale fisso» in Impostazioni: prima la domanda destra/sinistra, poi vista fissa + schermo intero + blocco in orizzontale
   $('#rotExit').addEventListener('click', () => setView('portrait', true));
   window.addEventListener('resize', landLayout);
   window.addEventListener('orientationchange', landLayout);
@@ -2900,7 +3017,8 @@ function init() {
     S.settings.preset = (v === 'custom' || presetById(v)) ? v : 'custom';
     save(); renderWedgeUI(); render();
   });
-  $('#fTol').addEventListener('input', e => { S.settings.tol = parseFloat(e.target.value); setText($('#fTolOut'), '±' + fmt1(S.settings.tol) + '°'); save(); render(); });
+  $('#fTol').addEventListener('input', e => showTol(parseFloat(e.target.value)));   // si vede il valore, ma non si salva finché non lo si conferma
+  $('#fTol').addEventListener('change', () => { clearTimeout(tolTimer); tolTimer = setTimeout(askTol, 350); });
   $('#fAlerts').addEventListener('change', e => { S.settings.alerts = e.target.checked; if (e.target.checked) { ensureAudio(); beep(660, 0.08, 0.2); } save(); });
   $('#fBray').addEventListener('change', e => {
     S.settings.bray = e.target.checked; bray.reset(); save();
