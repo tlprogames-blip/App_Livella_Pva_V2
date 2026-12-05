@@ -157,7 +157,9 @@ textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:
 #brayMsg:empty,#appMsg:empty{display:none}
 #shareMsg:empty{display:none}
 #shareMsg{overflow-wrap:anywhere}
-#shareBtn{text-wrap:balance}
+#supportBtn,#donateBtn,#shareBtn{text-wrap:balance}
+#supportRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;scroll-margin-bottom:calc(80px + env(safe-area-inset-bottom))}
+#supportRow .btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:6px 8px;font-size:16px;letter-spacing:.05em}
 .bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ink)}
 .plist{display:grid;gap:10px}
@@ -612,9 +614,13 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
       </details>
 
       <button class="btn danger" type="button" id="resetBtn">Ripristina impostazioni predefinite</button>
-      <button class="btn" type="button" id="shareBtn">Ti piace Ciuchino? Dillo ad un amico!</button>
+      <button class="btn" type="button" id="supportBtn" aria-expanded="false" aria-controls="supportRow">Ti piace Ciuchino Level?</button>
+      <div id="supportRow" hidden>
+        <a class="btn" id="donateBtn" href="https://www.paypal.com/donate/?business=8PCTA32YYWJXU&amp;no_recurring=0&amp;item_name=Thank+you+for+your+%0AGrazie+per+la+tua+donazione%2C+mi+permette+di+sviluppare+Ciuchino+Level+e+altre+applicazioni+utili+%F0%9F%98%8D&amp;currency_code=EUR" target="_blank" rel="noopener noreferrer">Dona con PayPal</a>
+        <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
+      </div>
       <div class="cap" id="shareMsg" role="status"></div>
-      <p class="hint" style="text-align:center">Camper in Piano · versione 1.3.1 · i dati restano su questo telefono</p>
+      <p class="hint" style="text-align:center">Camper in Piano · versione 1.3.2 · i dati restano su questo telefono</p>
     </section>
   </main>
 
@@ -1130,7 +1136,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Camper in Piano · versione 1.3.1 · i dati restano su questo telefono': 'Camper in Piano · version 1.3.1 · your data stays on this phone',
+  'Camper in Piano · versione 1.3.2 · i dati restano su questo telefono': 'Camper in Piano · version 1.3.2 · your data stays on this phone',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1251,8 +1257,10 @@ const EN = {
   'Salvare la nuova tolleranza?': 'Save the new tolerance?',
   'Da ±{from}° a ±{to}°. Se hai toccato il cursore senza volerlo, scegli Non salvare.': 'From ±{from}° to ±{to}°. If you touched the slider by accident, choose Don’t save.',
   'Non salvare': 'Don’t save',
-  // Condividi (V1.3.1)
-  'Ti piace Ciuchino? Dillo ad un amico!': 'Like Ciuchino? Tell a friend!',
+  // Condividi (V1.3.1), scelta Dona / Dillo ad un amico (V1.3.2)
+  'Ti piace Ciuchino Level?': 'Like Ciuchino Level?',
+  'Dona con PayPal': 'Donate with PayPal',
+  'Dillo ad un amico!': 'Tell a friend!',
   'Link copiato.': 'Link copied.',
   'Copia questo link:': 'Copy this link:',
   // Impostazioni
@@ -2187,6 +2195,17 @@ async function shareApp() {
   catch (e) { msg.textContent = t('Copia questo link:') + ' ' + SHARE_URL; }
 }
 
+/* ===== Dona o condividi (V1.3.2) ===== */
+// «Ti piace Ciuchino Level?» apre e richiude due scelte affiancate: a sinistra «Dona con PayPal» (un collegamento: il link è nell’HTML, #donateBtn),
+// a destra «Dillo ad un amico!» (shareApp). Aperto o chiuso non si salva: ad ogni avvio le scelte sono chiuse.
+function toggleSupport() {
+  const row = $('#supportRow'), open = row.hidden;
+  row.hidden = !open;
+  $('#supportBtn').setAttribute('aria-expanded', String(open));
+  $('#shareMsg').textContent = '';
+  if (open) row.scrollIntoView({ block: 'nearest' });   // la riga si vede sopra la barra delle schede
+}
+
 /* ===== Impostazioni ===== */
 function bindNum(id, key, min, max) {
   const el = $(id);
@@ -3059,6 +3078,7 @@ function init() {
   $('#simOn').addEventListener('change', e => setSim(e.target.checked));
   $('#simP').addEventListener('input', e => { sim.p = parseFloat(e.target.value); setText($('#simPo'), fmt1(sim.p) + '°'); });
   $('#simR').addEventListener('input', e => { sim.r = parseFloat(e.target.value); setText($('#simRo'), fmt1(sim.r) + '°'); });
+  $('#supportBtn').addEventListener('click', toggleSupport);
   $('#shareBtn').addEventListener('click', shareApp);
   $('#resetBtn').addEventListener('click', () => {
     if (!resetArmed) { resetArmed = true; renderResetLabel(); resetTimer = setTimeout(() => { resetArmed = false; renderResetLabel(); }, 4000); return; }
