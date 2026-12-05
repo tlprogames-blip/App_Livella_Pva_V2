@@ -1,0 +1,29 @@
+# SHA-256 dei file congelati di Ciuchino Level V1.2 (2026-12-05): la V1.1 con il neon rosso/arancione («non è possibile mettere in piano»), l'icona per lo schermo intero in orizzontale e la scelta della lingua (italiano/inglese).
+# Controllo: node tools/verify-release.mjs   (oppure: sha256sum -c SHA256SUMS.txt, dalla cartella principale)
+# FILE UFFICIALE: CiuchinoLevel_V1.2.html (identico a release/index.html)
+1d52af6649dd23a3ff3f2ef0aa4a4299d2f51e937009a293b8fdeef1c995fd59  CiuchinoLevel_V1.2.html
+1d52af6649dd23a3ff3f2ef0aa4a4299d2f51e937009a293b8fdeef1c995fd59  release/index.html
+91d5182433b2ea8f4b6382fe59a7e650797c914f2a37e2aab6a099e1525a1a13  release/sw.js
+bb750c8bc3bb568556b386a9b18d5920e311bc403c444478fd69a14c05cb6299  release/manifest.webmanifest
+1c96509bdd568b9172c4f6fce3eea8a6dae9cb4ea7971ccc85c090961bc3bd26  release/icon-192.png
+d05f9aa38d6a741625a7d112952760c15857b128497d1fd576a2149ef94cec30  release/icon-512.png
+f0b2241d407bbd6de6a04599356eff2d1ea4abd35317fec14fb29444e640db4d  release/icon-maskable-192.png
+bd9d8344f374b64c26f810eb3f0213281f86624b2273c45a2dadff0e0b0c311f  release/icon-maskable-512.png
+c63efcf0d8cf98f17ab6d01eb94afd5b865d89a61c543236cd2da6becd330e3e  src/template.html
+91d5182433b2ea8f4b6382fe59a7e650797c914f2a37e2aab6a099e1525a1a13  src/pwa/sw.js
+bb750c8bc3bb568556b386a9b18d5920e311bc403c444478fd69a14c05cb6299  src/pwa/manifest.webmanifest
+5bbc3d0172016b8ce8c86006fd21e6c0d533f1b303e833927158866ab45a20d6  src/assets/favicon-64.png
+c58a401587fe69fc925f017f08372bca8839421ce7afcc9c34f7f7d679ba8530  src/assets/raglio_originale.mp3
+1c96509bdd568b9172c4f6fce3eea8a6dae9cb4ea7971ccc85c090961bc3bd26  src/assets/icons/icon-192.png
+d05f9aa38d6a741625a7d112952760c15857b128497d1fd576a2149ef94cec30  src/assets/icons/icon-512.png
+f0b2241d407bbd6de6a04599356eff2d1ea4abd35317fec14fb29444e640db4d  src/assets/icons/icon-maskable-192.png
+bd9d8344f374b64c26f810eb3f0213281f86624b2273c45a2dadff0e0b0c311f  src/assets/icons/icon-maskable-512.png
+6d0a4a87d755b95851b5ad84cdbc179ebdc70e840ac1725c40b75f2ed772a2a3  src/assets/originali/ciuchino-level-originale.png
+b0a8ad37ac45f5fb22ced461576db72e44e295107aad7a9c8a7a4bad728fd03b  src/fonts/barlow-latin-400-normal.woff2
+4b52ddd4836b592df0e4832b8286956883cdc651b015126bdd18f184b7f90cc3  src/fonts/barlow-latin-600-normal.woff2
+3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8  src/fonts/barlow-condensed-latin-700-normal.woff2
+4877e0c1b66f0b16cc3ebc4801c4def24c06252f618b9229428b20c7387aa0c0  src/fonts/LICENSE-Barlow.txt
+046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31  src/fonts/LICENSE-BarlowCondensed.txt
+# Le versioni ufficiali precedenti, conservate intatte (non fanno parte della V1.2; sono qui per poterne verificare l'integrità):
+e4a70f3f2405ddfdd3b55d24a7035ef2fe3ac9993396b9b7653f3c981977e3a1  archivio/CiuchinoLevel_V1.0.html
+160a98e0a3151bbb18c588c4c2fa5b7f174c288c5ae4ea56373d2707fd04d3cd  archivio/CiuchinoLevel_V1.1.html
