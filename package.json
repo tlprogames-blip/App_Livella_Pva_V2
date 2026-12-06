@@ -1,13 +1,14 @@
 {
-  "name": "ciuchino-level",
-  "version": "1.2.0",
-  "description": "Ciuchino Level: livella per camper (app web «Camper in Piano») che dice su quali ruote mettere i cunei.",
+  "name": "donkey-level",
+  "version": "1.4",
+  "description": "Donkey Level: livella per camper (app web) che dice su quali ruote mettere i cunei.",
   "private": true,
   "license": "UNLICENSED",
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node tests/run-all.mjs",
     "test:mutation": "node tests/mutation-check.mjs",
+    "test:mutation-ios": "python3 tests/ui/mutate-ios.py",
     "test:ui": "python3 tests/ui/run-ui.py",
     "build": "node tools/build.mjs",
     "build:check": "node tools/build.mjs --check",
