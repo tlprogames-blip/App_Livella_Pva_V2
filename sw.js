@@ -1,6 +1,6 @@
 // Donkey Level: service worker. Tiene l'app in memoria così si apre anche senza rete.
 // Per forzare l'aggiornamento di tutti i file, cambia il numero di versione qui sotto.
-const CACHE = 'donkey-level-v1.4';
+const CACHE = 'donkey-level-v1.5';
 // Quello che serve per aprire l'app senza rete. Ogni file è indipendente: se uno manca non blocca gli altri,
 // e quello che manca si salva alla prima volta che viene richiesto.
 const FILES = ['./', './index.html', './manifest.webmanifest'];
