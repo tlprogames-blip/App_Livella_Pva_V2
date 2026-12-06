@@ -1,14 +1,14 @@
 # Elenco dei file e delle risorse necessarie (FILES.md)
 
 Tutto ciò che serve per **eseguire** l'app, per **ricostruirla** e per **verificarla**. Le impronte (SHA-256) di ogni file congelato sono in `SHA256SUMS.txt`.
-**File ufficiale della versione 1.4: `DonkeyLevel_V1.4.html`.** (I file ufficiali della V1.0, V1.1, V1.2, V1.3, V1.3.1, V1.3.2 e V1.3.3 — l'ultima versione stabile — sono conservati intatti in `archivio/`.)
+**File ufficiale della versione 1.5: `DonkeyLevel_V1.5.html`.** (I file ufficiali della V1.0, V1.1, V1.2, V1.3, V1.3.1, V1.3.2, V1.3.3 — l'ultima versione stabile — e V1.4 sono conservati intatti in `archivio/`.)
 Il prodotto e il progetto si chiamano **Donkey Level** (dentro l'app, in italiano, «Ciuchino Level»); fino alla V1.3.3 l'app sul telefono si chiamava «Camper in Piano» e i file avevano `CiuchinoLevel_…` o `CiuchinoCamperLevel_…` nel nome: la tabella dei nomi vecchi e nuovi è in `STORICO_VERSIONI.md` (§3).
 
 ---
 
 ## 1. Per eseguire l'app
 
-### 1.1 Un file solo: `DonkeyLevel_V1.4.html` (560.763 byte)
+### 1.1 Un file solo: `DonkeyLevel_V1.5.html` (563.694 byte)
 È l'app completa e autosufficiente: pagina, stile, programma, i tre caratteri, la piccola icona della linguetta, il raglio e l'immagine dell'asino per iPhone e iPad sono **dentro il file**.
 Servito da un indirizzo **https** funziona e dà accesso ai sensori. Da solo **non** si può installare come app né usare senza rete (mancano manifest, icone e service worker: i collegamenti a quei file danno solo errore 404, senza danni).
 Aperto come file dal telefono (`file://`) si apre, ma **Chrome non dà i sensori**.
@@ -17,9 +17,9 @@ Aperto come file dal telefono (`file://`) si apre, ma **Chrome non dà i sensori
 
 | File | Byte | A che cosa serve | Se manca |
 |---|---|---|---|
-| `index.html` | 560.763 | l'app (identica al file ufficiale) | l'app non c'è |
-| `sw.js` | 1.583 | service worker: tiene l'app in memoria (uso senza rete) e la aggiorna; il nome della sua cache cambia a ogni versione (`donkey-level-v1.4`) | niente uso senza rete; il pannello «Installa come app» lo segnala |
-| `manifest.webmanifest` | 707 | nome («Donkey Level»: non si traduce), colori, a schermo intero, elenco icone | Chrome non propone l'installazione |
+| `index.html` | 563.694 | l'app (identica al file ufficiale) | l'app non c'è |
+| `sw.js` | 1.583 | service worker: tiene l'app in memoria (uso senza rete) e la aggiorna; il nome della sua cache cambia a ogni versione (`donkey-level-v1.5`) | niente uso senza rete; il pannello «Installa come app» lo segnala |
+| `manifest.webmanifest` | 707 | nome («Donkey Level»: non si traduce), colori (dalla V1.5 la schermata di avvio e la barra di sistema sono scure, `#0D1310`), a schermo intero, elenco icone | Chrome non propone l'installazione |
 | `icon-192.png` | 91.662 | icona «any» 192×192 | installazione impossibile (serve un'icona da almeno 192) |
 | `icon-512.png` | 535.628 | icona «any» 512×512 | avviso: schermata di avvio |
 | `icon-maskable-192.png` | 48.996 | icona adattiva Android 192×192 | avviso: icona piccola su fondo bianco |
@@ -70,18 +70,18 @@ Un server locale per provare l'app (`python3 -m http.server`, dentro `release/`)
 
 | File | Contenuto |
 |---|---|
-| `DonkeyLevel_V1.4.html` | **file ufficiale V1.4**: l'app in un solo file (= `release/index.html`) |
+| `DonkeyLevel_V1.5.html` | **file ufficiale V1.5**: l'app in un solo file (= `release/index.html`) |
 | `RIPARTIRE_QUI.md` | **da aprire per primo in una nuova chat**: ordine di lettura, comandi di controllo con l'esito atteso, che cosa non toccare, patti di lavoro con l'utente, idee aperte, testo pronto da incollare |
 | `README.md` | installare, usare, sviluppare |
-| `STORICO_VERSIONI.md` | tutte le versioni dalla V1.0 alla V1.4: date, file ufficiali (nome di allora e di oggi), dimensioni, impronte, novità, prove; la tabella dei nomi vecchi e nuovi |
+| `STORICO_VERSIONI.md` | tutte le versioni dalla V1.0 alla V1.5: date, file ufficiali (nome di allora e di oggi), dimensioni, impronte, novità, prove; la tabella dei nomi vecchi e nuovi |
 | `PROJECT_STATE.md` | stato del progetto: architettura, modello matematico, sensori, decisioni, problemi noti |
-| `CHANGELOG.md` | registro delle versioni (in alto la voce «1.4») |
+| `CHANGELOG.md` | registro delle versioni (in alto la voce «1.5») |
 | `FILES.md` | questo elenco |
 | `SHA256SUMS.txt` | impronte SHA-256 dei file congelati (controllo: `node tools/verify-release.mjs`) |
 | `package.json` | comandi `npm run …`; nessuna dipendenza |
 | `.gitignore` | esclude `build/`, `node_modules/`, `__pycache__/`, `tests/ui/_out/` |
 
-**`archivio/`** — `DonkeyLevel_V1.0.html` (337.656 byte), `DonkeyLevel_V1.1.html` (338.119 byte), `DonkeyLevel_V1.2.html` (390.619 byte), `DonkeyLevel_V1.3.html` (399.937 byte), `DonkeyLevel_V1.3.1.html` (401.151 byte), `DonkeyLevel_V1.3.2.html` (402.771 byte) e `DonkeyLevel_V1.3.3.html` (560.461 byte, l'**ultima versione stabile**): i file ufficiali delle versioni precedenti, intatti (hanno solo cambiato nome, due volte: prima `CiuchinoLevel_V….html`, poi `CiuchinoCamperLevel_V….html`; stessi byte, stesse impronte), solo per confronto o ritorno a una versione precedente. Non servono per eseguire o costruire la V1.4 (la V1.3.3 serve soltanto a `tools/verify-rename.mjs` e a `tests/ui/layout_rename_check.py`); le loro impronte sono in `SHA256SUMS.txt`.
+**`archivio/`** — `DonkeyLevel_V1.0.html` (337.656 byte), `DonkeyLevel_V1.1.html` (338.119 byte), `DonkeyLevel_V1.2.html` (390.619 byte), `DonkeyLevel_V1.3.html` (399.937 byte), `DonkeyLevel_V1.3.1.html` (401.151 byte), `DonkeyLevel_V1.3.2.html` (402.771 byte), `DonkeyLevel_V1.3.3.html` (560.461 byte, l'**ultima versione stabile**) e `DonkeyLevel_V1.4.html` (560.763 byte, la V1.3.3 con i soli nomi cambiati): i file ufficiali delle versioni precedenti, intatti (quelli fino alla V1.3.3 hanno solo cambiato nome, due volte: prima `CiuchinoLevel_V….html`, poi `CiuchinoCamperLevel_V….html`; stessi byte, stesse impronte), solo per confronto o ritorno a una versione precedente. Non servono per eseguire o costruire la V1.5; le loro impronte sono in `SHA256SUMS.txt`.
 
 **`release/`** — pacchetto PWA **congelato** (7 file, §1.2).
 
@@ -106,7 +106,6 @@ Un server locale per provare l'app (`python3 -m http.server`, dentro `release/`)
 |---|---|
 | `build.mjs` | costruisce l'app (`build/`) e con `--check` la confronta con `release/` |
 | `verify-release.mjs` | controlla `SHA256SUMS.txt` e che il file ufficiale sia uguale a `release/index.html` |
-| `verify-rename.mjs` | **(V1.4)** prova che la V1.4 differisce dalla V1.3.3 solo per le 12 sostituzioni di nome scritte dentro lo strumento (`node tools/verify-rename.mjs CARTELLA_release_della_V1.3.3`; senza argomento controlla solo `index.html`, con la V1.3.3 di `archivio/`) |
 | `study-advice.mjs` | statistiche sui consigli dei cunei su terreni simulati (dalla V1.3 anche con la tolleranza predefinita 0,7°) |
 | `make_icons.py` | rigenera le icone dall'immagine originale (facoltativo) |
 | `make_donkey.py` | **(V1.3.3)** rigenera `src/assets/ciuchino-android.webp` dall'originale dell'asino (facoltativo) |
@@ -116,19 +115,19 @@ Un server locale per provare l'app (`python3 -m http.server`, dentro `release/`)
 | File | Contenuto |
 |---|---|
 | `run-all.mjs` | lancia gli 8 file Node e stampa il riepilogo (`-v` per ogni controllo) |
-| `test-core.mjs` (133), `test-ext.mjs` (43), `test-bray.mjs` (27), `test-pwa.mjs` (44), `test-neon.mjs` (24), `test-i18n.mjs` (18), `test-settings.mjs` (16), `test-platform.mjs` (28) | test dei calcoli (333 controlli); gli ultimi quattro sono neon e traduzioni (V1.2), impostazioni (V1.3: tolleranza 0,7°, passaggio dei dati, lato di rotazione) e riconoscimento di iPhone e iPad (V1.3.3) |
-| `mutation-check.mjs` | controllo a mutazioni (38: 13 della V1.0 + 8 della V1.2 + 5 della V1.3 + **12 della V1.3.3** sul riconoscimento di iPhone e iPad e sul popup; lancia anche `test-platform.mjs`) |
+| `test-core.mjs` (133), `test-ext.mjs` (43), `test-bray.mjs` (27), `test-pwa.mjs` (49), `test-neon.mjs` (24), `test-i18n.mjs` (18), `test-settings.mjs` (22), `test-platform.mjs` (28) | test dei calcoli (344 controlli; 333 nella V1.4: **+5** in `test-pwa.mjs`, i colori del tema e del manifest, e **+6** in `test-settings.mjs`, il tema di serie e i valori ammessi); gli ultimi quattro sono neon e traduzioni (V1.2), impostazioni (V1.3: tolleranza 0,7°, passaggio dei dati, lato di rotazione; V1.5: tema) e riconoscimento di iPhone e iPad (V1.3.3) |
+| `mutation-check.mjs` | controllo a mutazioni (48: 13 della V1.0 + 8 della V1.2 + 5 della V1.3 + 12 della V1.3.3 sul riconoscimento di iPhone e iPad e sul popup + **10 della V1.5** sul tema: tema di serie, valori ammessi, dizionario, colori della barra; lancia anche `test-platform.mjs`) |
 | `ui/run-ui.py` | lancia i test nel browser e stampa il riepilogo |
 | `ui/_paths.py`, `ui/uihelp.py` | percorsi e funzioni di aiuto comuni |
-| `ui/ui_test2.py` (60), `ui_test_land.py` (469), `ui_test_ext.py` (84), `ui_test_bray.py` (63), `ui_test_install.py` (119), `ui_test_v7.py` (132), `pwa_test.py` (20), `pwa_subpath_test.py` (27), `ui_test_neon.py` (46), `ui_test_golandscape.py` (44), `ui_test_lang.py` (186), `ui_test_v13.py` (112), `ui_test_share.py` (100), `ui_test_support.py` (146), `ui_test_ios.py` (31; due controlli rafforzati alla chiusura stabile) | test nel browser (1.639 controlli in tutto: **sulla V1.4 ne sono stati rieseguiti 1.290**, in 10 file su 15, vedi `docs/verifiche/2026-12-06_V1.4.md`; sulla V1.3.3 stabile erano stati eseguiti tutti, 1.636); gli ultimi sette sono neon, icona per l'orizzontale e lingua (V1.2), le due domande (V1.3), il pulsante «Condividi» (V1.3.1), le due scelte «Dona con PayPal» / «Dillo ad un amico!» (V1.3.2) e il popup dell'asino (V1.3.3) |
+| `ui/ui_test2.py` (60), `ui_test_land.py` (469), `ui_test_ext.py` (84), `ui_test_bray.py` (63), `ui_test_install.py` (119), `ui_test_v7.py` (132), `pwa_test.py` (20), `pwa_subpath_test.py` (27), `ui_test_neon.py` (46), `ui_test_golandscape.py` (44), `ui_test_lang.py` (186), `ui_test_v13.py` (112), `ui_test_share.py` (100), `ui_test_support.py` (146), `ui_test_ios.py` (31; due controlli rafforzati alla chiusura stabile), `ui_test_theme.py` (206; **nuovo nella V1.5**) | test nel browser (**1.845 controlli in 16 file**: sulla V1.5 è stata rifatta **tutta** la serie, vedi `docs/verifiche/2026-12-06_V1.5.md`; la V1.4 ne aveva 1.639 in 15 file, di cui ne furono rieseguiti 1.290; sulla V1.3.3 stabile erano stati eseguiti tutti, 1.636); gli ultimi otto sono neon, icona per l'orizzontale e lingua (V1.2), le due domande (V1.3), il pulsante «Condividi» (V1.3.1), le due scelte «Dona con PayPal» / «Dillo ad un amico!» (V1.3.2), il popup dell'asino (V1.3.3) e il tema chiaro o scuro (V1.5); dalla V1.5 le prove che vogliono il chiaro lo scelgono con `theme_script()` di `ui/_paths.py` |
 | `ui/mutate-ios.py` | **(chiusura stabile)** rotture di prova del popup dell'asino nel browser: in una copia temporanea si rompe l'app in un punto (20 rotture) e `ui_test_ios.py` deve fallire per il motivo giusto; non fa parte di `run-ui.py` (circa 7 minuti) |
-| `ui/upgrade_from_1_3_3.py` (24) | **(V1.4)** aggiornamento dalla V1.3.3 alla V1.4 con piani e impostazioni già salvati, su un sito locale; vuole la cartella `release/` della V1.3.3 (`python3 tests/ui/upgrade_from_1_3_3.py CARTELLA`); non fa parte di `run-ui.py` |
-| `ui/layout_rename_check.py` (58) | **(V1.4)** intestazione e pulsante «Ti piace…?» con il nome nuovo, in italiano e in inglese, a cinque larghezze e in orizzontale: mai più alti della V1.3.3; non fa parte di `run-ui.py` |
+| `ui/mutate-theme.py` | **(V1.5)** rotture di prova del tema nel browser: in una copia temporanea si rompe l'app in un punto (20 rotture: tema di serie, `data-theme`, barra del browser, schema dei controlli, tema che torna a seguire il telefono, salvataggio, script della testa, ripristino, copia di sicurezza, lingua, `aria-checked`, colori, icone, contrasto…) e `ui_test_theme.py` deve fallire per il motivo giusto; non fa parte di `run-ui.py` (circa 4 minuti) |
+| `ui/upgrade_from_1_4.py` (33) | **(V1.5)** aggiornamento dalla V1.4 alla V1.5 con piani e impostazioni già salvati e il telefono finto in tema chiaro, su un sito locale; l'app deve partire scura e i dati restare identici; confronta anche i 18 colori di ognuno dei due temi fra V1.4 e V1.5; vuole la cartella `release/` della V1.4 (`python3 tests/ui/upgrade_from_1_4.py CARTELLA`); non fa parte di `run-ui.py` |
 | `ui/_out/` | creata dai test: schermate di prova; **non** fa parte del progetto |
 
-**`docs/screenshots/`** — quattordici schermate di simulazione. Della V1.3.3: `14-popup-asino-iphone` (un Chromium che si finge iPhone). Della V1.3.2: `13-scelte-dona-e-condividi`. Della V1.3.1: `12-pulsante-condividi` (il pulsante com'era, con il vecchio testo). Della V1.3: `10-domanda-lato-rotazione`, `11-domanda-tolleranza`. Della V1.2: `06-neon-rosso`, `07-neon-arancione`, `08-inglese`, `09-icona-orizzontale`. Della V1.0, non rifatte: `01-in-piano`, `02-due-ruote`, `03-un-cuneo`, `04-orizzontale`, `05-impostazioni-cunei` (senza neon né icona; il menu dei modelli di cunei di `05…` ne elenca quattro invece di sei). Sono tutte della V1.3.3 o precedenti: in alto mostrano ancora «Camper in Piano» e non sono state rifatte per la V1.4.
+**`docs/screenshots/`** — sedici schermate di simulazione. Della V1.5: `15-tema-scuro` e `16-tema-chiaro` (le Impostazioni con il riquadro «Tema», scuro e chiaro; un Chromium che si finge un telefono di 412 × 915 px). Della V1.3.3: `14-popup-asino-iphone` (un Chromium che si finge iPhone). Della V1.3.2: `13-scelte-dona-e-condividi`. Della V1.3.1: `12-pulsante-condividi` (il pulsante com'era, con il vecchio testo). Della V1.3: `10-domanda-lato-rotazione`, `11-domanda-tolleranza`. Della V1.2: `06-neon-rosso`, `07-neon-arancione`, `08-inglese`, `09-icona-orizzontale`. Della V1.0, non rifatte: `01-in-piano`, `02-due-ruote`, `03-un-cuneo`, `04-orizzontale`, `05-impostazioni-cunei` (senza neon né icona; il menu dei modelli di cunei di `05…` ne elenca quattro invece di sei). Le prime 14 sono della V1.3.3 o precedenti: in alto mostrano ancora «Camper in Piano» e non sono state rifatte; le ultime due mostrano il nome nuovo.
 
-**`docs/verifiche/`** — `2026-12-06_V1.4.md`: gli esiti delle prove della V1.4 (che cosa è stato rifatto e che cosa **no**; comandi, ambiente, risultati, orari); `2026-12-05_V1.3.3-stabile.md`: gli esiti delle prove fatte per chiudere la V1.3.3 come stabile (comandi, ambiente, risultati, orari, l'unico controllo fallito alla prima serie e com'è andata). Sono testo: non servono per eseguire o costruire l'app.
+**`docs/verifiche/`** — `2026-12-06_V1.5.md`: gli esiti delle prove della V1.5 (la serie completa; comandi, ambiente, risultati, orari, la trappola trovata nei test e che cosa **non** è stato provato); `2026-12-06_V1.5_differenze-template.diff`: le righe di `src/template.html` cambiate fra V1.4 e V1.5 (testo, per controllo); `2026-12-06_V1.4.md`: gli esiti delle prove della V1.4 (che cosa è stato rifatto e che cosa **no**; comandi, ambiente, risultati, orari); `2026-12-05_V1.3.3-stabile.md`: gli esiti delle prove fatte per chiudere la V1.3.3 come stabile (comandi, ambiente, risultati, orari, l'unico controllo fallito alla prima serie e com'è andata). Sono testo: non servono per eseguire o costruire l'app.
 
 ---
 

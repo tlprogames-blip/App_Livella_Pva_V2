@@ -1,9 +1,10 @@
 # Donkey Level — Storico delle versioni
 
-> **Che cos'è.** La storia di tutte le versioni dell'app dalla V1.0 alla **V1.4**, in un posto solo: date, file ufficiali (con il nome di allora e quello di oggi), dimensioni, impronte e prove. Il racconto di ogni versione, con le richieste dell'utente e le decisioni, è in `CHANGELOG.md`; il perché delle scelte e i problemi noti in `PROJECT_STATE.md`; per riprendere il lavoro in una nuova chat: `RIPARTIRE_QUI.md`.
-> **V1.4 (2026-12-06): il nome «Donkey Level».** È la V1.3.3 stabile con **soltanto i nomi cambiati**: il prodotto e il progetto si chiamano **Donkey Level**; dentro l'app, in italiano, si legge «Ciuchino Level», in inglese «Donkey Level», e dove non si può tradurre (nome dell'app installata, titolo della pagina) «Donkey Level». **Non è dichiarata stabile**: della V1.4 è stata rifatta una parte delle prove (§1); la versione provata fino in fondo resta la V1.3.3.
+> **Che cos'è.** La storia di tutte le versioni dell'app dalla V1.0 alla **V1.5**, in un posto solo: date, file ufficiali (con il nome di allora e quello di oggi), dimensioni, impronte e prove. Il racconto di ogni versione, con le richieste dell'utente e le decisioni, è in `CHANGELOG.md`; il perché delle scelte e i problemi noti in `PROJECT_STATE.md`; per riprendere il lavoro in una nuova chat: `RIPARTIRE_QUI.md`.
+> **V1.5 (2026-12-06): il tema chiaro o scuro.** È la V1.4 con un **interruttore del tema** in Impostazioni (**Scuro** o **Chiaro**): l'app **parte sempre scura** e la scelta si salva; il tema non segue più quello del telefono. **Non è dichiarata stabile** (non l'ha chiesto l'utente), ma della V1.5 è stata rifatta **tutta la serie di prove** (§1): la si può dichiarare stabile quando l'utente lo vuole.
+> **V1.4 (2026-12-06): il nome «Donkey Level».** È la V1.3.3 stabile con **soltanto i nomi cambiati**: il prodotto e il progetto si chiamano **Donkey Level**; dentro l'app, in italiano, si legge «Ciuchino Level», in inglese «Donkey Level», e dove non si può tradurre (nome dell'app installata, titolo della pagina) «Donkey Level». **Non fu dichiarata stabile**: della V1.4 fu rifatta solo una parte delle prove (§1); l'ultima versione dichiarata stabile resta la V1.3.3.
 > **Chiusura stabile:** chiesta dall'utente il 2026-12-05 (sera) e conclusa il 2026-12-06, dopo le prove. La V1.3.3 non si modifica più; il progetto, che fino ad allora si chiamava «Ciuchino Level», si chiamò **Ciuchino Camper Level** fino alla V1.4 (§3).
-> **Cautela sui numeri:** sono quelli scritti nei documenti di ciascuna versione al momento della consegna; solo per la V1.3.3 sono stati rifatti alla chiusura (`docs/verifiche/2026-12-05_V1.3.3-stabile.md`); per la V1.4 sono quelle di `docs/verifiche/2026-12-06_V1.4.md`, che **non** comprendono tutta la serie (§1). Le prove sono sempre **simulazioni su un computer** (Chrome del computer che si finge un telefono): non sono prove su telefoni veri.
+> **Cautela sui numeri:** sono quelli scritti nei documenti di ciascuna versione al momento della consegna; solo per la V1.3.3 sono stati rifatti alla chiusura (`docs/verifiche/2026-12-05_V1.3.3-stabile.md`); per la V1.4 sono quelle di `docs/verifiche/2026-12-06_V1.4.md`, che **non** comprendono tutta la serie (§1); per la V1.5 sono quelle di `docs/verifiche/2026-12-06_V1.5.md`, con tutta la serie. Le prove sono sempre **simulazioni su un computer** (Chrome del computer che si finge un telefono): non sono prove su telefoni veri.
 
 ## 1. In breve
 
@@ -16,9 +17,12 @@
 | **V1.3.1** | 2026-12-05 | pulsante «Ti piace Ciuchino? Dillo ad un amico!» (versione di prova per l'aggiornamento dell'app installata) | `archivio/DonkeyLevel_V1.3.1.html` | 401.151 | 305 / 1.461 / 26 su 26 |
 | **V1.3.2** | 2026-12-05 | «Ti piace Ciuchino Level?» apre due scelte: Dona con PayPal e Dillo ad un amico! | `archivio/DonkeyLevel_V1.3.2.html` | 402.771 | 305 / 1.605 / 26 su 26 (più 30 rotture a mano) |
 | **V1.3.3 STABILE** | 2026-12-05 | nuovo link PayPal; popup dell'asino su iPhone e iPad | `archivio/DonkeyLevel_V1.3.3.html` | 560.461 | 333 / 1.636 / 38 su 38 (più 20 su 20 del popup) |
-| **V1.4** | 2026-12-06 | il nome «Donkey Level» (in italiano, dentro l'app, «Ciuchino Level»); nient'altro | **`DonkeyLevel_V1.4.html`** (e `release/index.html`) | 560.763 | 333 / 1.290 su 1.639 (10 file su 15; più 24 dell'aggiornamento e 58 dell'intestazione) / 38 su 38 (le 20 del popup non rifatte) |
+| **V1.4** | 2026-12-06 | il nome «Donkey Level» (in italiano, dentro l'app, «Ciuchino Level»); nient'altro | `archivio/DonkeyLevel_V1.4.html` | 560.763 | 333 / 1.290 su 1.639 (10 file su 15; più 24 dell'aggiornamento e 58 dell'intestazione) / 38 su 38 (le 20 del popup non rifatte) |
+| **V1.5** | 2026-12-06 | il tema chiaro o scuro a scelta in Impostazioni; parte scuro | **`DonkeyLevel_V1.5.html`** (e `release/index.html`) | 563.694 | 344 / 1.845 (16 file, **tutta la serie**) / 48 su 48 (più 20 su 20 del popup, 20 su 20 del tema e 33 dell'aggiornamento) |
 
 Per la V1.3.3 le prove sono quelle **rifatte alla chiusura stabile**. Alla sua consegna (2026-12-05, 21:48) erano stati rilanciati solo i 332 controlli dei calcoli e i controlli del popup (nei documenti di allora «32»; sono 31: correzione in `PROJECT_STATE.md` §10, n. 34), su richiesta dell'utente (`PROJECT_STATE.md` §10, n. 34). La V1.3.3 consegnata e la V1.3.3 stabile sono **lo stesso file** (stessi byte, stessa impronta).
+
+Per la V1.5 **è stata rifatta tutta la serie**: 344 controlli dei calcoli, 48 rotture del codice, 1.845 controlli nel browser in 16 file (206 sono nuovi, del tema; alla prima passata 3 controlli erano falliti perché tre test aspettavano ancora il vecchio ordine dei riquadri di Impostazioni, e rilanciati dopo la correzione passano), 20 rotture del popup e 20 rotture del tema nel browser, 33 controlli dell'aggiornamento dalla V1.4, ricostruzione e impronte. Esiti, ambiente e limiti: `docs/verifiche/2026-12-06_V1.5.md`.
 
 Per la V1.4 **non** è stata rifatta tutta la serie: sono stati rilanciati i 1.290 controlli dei dieci file del browser che leggono i nomi, i 333 dei calcoli e le 38 rotture del codice, più due prove nuove (aggiornamento dalla V1.3.3 e misura dell'intestazione); **non** sono stati rilanciati altri cinque file del browser (349 controlli) né le 20 rotture del popup. Il confronto byte per byte con la V1.3.3 (`tools/verify-rename.mjs`) dice che il resto del codice è identico. Esiti e limiti: `docs/verifiche/2026-12-06_V1.4.md`.
 
@@ -35,7 +39,8 @@ Servono per controllare che un file sia proprio quello della versione. Sono le s
 | V1.3.1 | `730681bdd307d0377ed3483ef4697432261c01eee353d03923092778824ecef6` |
 | V1.3.2 | `eb659bbf496411196c6e457b82550233de57b13855e62b799f073892e389a232` |
 | **V1.3.3 STABILE** | `d3f5ff261cd2fd31d45388c58be588fd865fc564d2a00cfdb85ea2279a4c7b6e` |
-| **V1.4** | `afa8a48b6cf67ff8b07dfd99e919016d241e8beeb24e3754e7396e2ff97bf967` |
+| V1.4 | `afa8a48b6cf67ff8b07dfd99e919016d241e8beeb24e3754e7396e2ff97bf967` |
+| **V1.5** | `5f232a1828f992886b5beb198b96a42d98a086a0ad34b6eeac814a38745a6919` |
 
 Dalla V1.3.1 in poi il file ufficiale è identico, byte per byte, a `release/index.html` (il file che si pubblica). Per la V1.0 e la V1.1 l'impronta è quella del file consegnato; la V1.0 è la build interna 7 senza modifiche, e per questo il suo piè di pagina dice ancora «versione 7».
 
@@ -51,19 +56,19 @@ Il nome è cambiato tre volte. Con le prime due i **contenuti** dei file non son
 
 I nomi dei file e delle cartelle:
 
-| Che cosa | Fino alla V1.3.3 consegnata | Chiusura stabile (2026-12-05/06) | Dalla V1.4 |
+| Che cosa | Fino alla V1.3.3 consegnata | Chiusura stabile (2026-12-05/06) | Dalla V1.4 (la V1.5 segue lo stesso schema) |
 |---|---|---|---|
-| cartella | `CiuchinoLevel-V1.3.3/` | `CiuchinoCamperLevel-V1.3.3-STABILE/` | `DonkeyLevel-V1.4/` |
-| ZIP del progetto | `Ciuchino-Level-V1.3.3.zip` | `Ciuchino-Camper-Level-V1.3.3-STABILE.zip` | `Donkey-Level-V1.4.zip` |
+| cartella | `CiuchinoLevel-V1.3.3/` | `CiuchinoCamperLevel-V1.3.3-STABILE/` | `DonkeyLevel-V1.4/`, poi `DonkeyLevel-V1.5/` |
+| ZIP del progetto | `Ciuchino-Level-V1.3.3.zip` | `Ciuchino-Camper-Level-V1.3.3-STABILE.zip` | `Donkey-Level-V1.4.zip`, poi `Donkey-Level-V1.5.zip` |
 | ZIP per GitHub (7 file) | `Ciuchino-Level-V1.3.3-GitHub.zip` | non rifatto: i 7 file erano identici | non rifatto: i 7 file di `release/` sono dentro lo ZIP del progetto |
-| file ufficiale | `CiuchinoLevel_V1.3.3.html` | `CiuchinoCamperLevel_V1.3.3.html` | `DonkeyLevel_V1.4.html` (la V1.3.3 sta in `archivio/DonkeyLevel_V1.3.3.html`) |
-| versioni in `archivio/` | `archivio/CiuchinoLevel_V1.0.html` … `_V1.3.2.html` | `archivio/CiuchinoCamperLevel_V1.0.html` … `_V1.3.2.html` | `archivio/DonkeyLevel_V1.0.html` … `_V1.3.3.html` |
+| file ufficiale | `CiuchinoLevel_V1.3.3.html` | `CiuchinoCamperLevel_V1.3.3.html` | `DonkeyLevel_V1.4.html`, poi `DonkeyLevel_V1.5.html` (la versione precedente va in `archivio/`, per esempio `archivio/DonkeyLevel_V1.3.3.html`) |
+| versioni in `archivio/` | `archivio/CiuchinoLevel_V1.0.html` … `_V1.3.2.html` | `archivio/CiuchinoCamperLevel_V1.0.html` … `_V1.3.2.html` | `archivio/DonkeyLevel_V1.0.html` … `_V1.4.html` |
 | immagine originale dell'icona | `ciuchino-level-originale.png` | `ciuchino-camper-level-originale.png` | `donkey-level-originale.png` |
 | `package.json`, campo `name` | `ciuchino-level` | `ciuchino-camper-level` | `donkey-level` |
-| cache del service worker | `camper-in-piano-v1.3.3` | (come prima) | `donkey-level-v1.4` |
+| cache del service worker | `camper-in-piano-v1.3.3` | (come prima) | `donkey-level-v1.4`, poi `donkey-level-v1.5` (cambia a ogni versione) |
 
 **Che cosa NON è stato rinominato nemmeno nella V1.4** (di proposito):
-* i **nomi interni**: `camper-in-piano.v1` (la chiave con cui l'app salva piani e impostazioni nel telefono) e `camper-in-piano` (il campo `app` della copia di sicurezza). Cambiarli farebbe «perdere» i dati già salvati e non farebbe più ripristinare le copie di sicurezza vecchie. Il **nome della cache** invece cambia a ogni versione: il service worker nuovo cancella da solo le memorie con un altro nome, e il passaggio `camper-in-piano-v1.3.3` → `donkey-level-v1.4` è stato provato (`tests/ui/upgrade_from_1_3_3.py`);
+* i **nomi interni**: `camper-in-piano.v1` (la chiave con cui l'app salva piani e impostazioni nel telefono) e `camper-in-piano` (il campo `app` della copia di sicurezza). Cambiarli farebbe «perdere» i dati già salvati e non farebbe più ripristinare le copie di sicurezza vecchie. Il **nome della cache** invece cambia a ogni versione: il service worker nuovo cancella da solo le memorie con un altro nome, e il passaggio `camper-in-piano-v1.3.3` → `donkey-level-v1.4` fu provato (`tests/ui/upgrade_from_1_3_3.py`, che sta nella cartella della V1.4) e quello `donkey-level-v1.4` → `donkey-level-v1.5` anche (`tests/ui/upgrade_from_1_4.py`);
 * l'indirizzo `SHARE_URL` (`https://tlprogames-blip.github.io/App_Livella_Pva_V2/`), che è quello del repository GitHub dell'utente: la rinomina del prodotto non lo cambia, e l'assistente non ha toccato né creato alcun repository;
 * l'**identità dell'app installata**: `start_url` e `scope` restano `./` e il manifest non ha `id`, quindi il telefono la tratta come la stessa app (cambiano solo `name` e `short_name`, e il cambio arriva con l'aggiornamento dell'app installata: `PROJECT_STATE.md` §10, n. 38);
 * le **schermate** in `docs/screenshots/` (mostrano ancora «Camper in Piano») e le voci vecchie di `CHANGELOG.md` e `PROJECT_STATE.md`, che dicono i nomi di allora.
@@ -101,11 +106,15 @@ Richiesta: «chiudiamo questa versione come stabile. Rinominiamo tutto il proget
 ### V1.4 — 2026-12-06 — il nome «Donkey Level»
 Richiesta: «rinominiamo il prodotto, l'app e tutti i riferimenti anche dentro le schermate in Donkey Level. Quando tradotto in italiano dentro l'app si legge Ciuchino Level ma se settata in inglese Donkey level. se in qualche parte dell'applicativo non si può tradurre il nome mostrato sarà Donkey Level». Prima l'utente aveva chiesto «Ciuchino Camper Level» anche dentro l'app e ha poi cambiato idea dopo aver visto che era troppo lungo (con quel nome, in una bozza scartata, il titolo di 21 lettere andava a capo sotto i 412 pixel e spingeva giù le misure di circa 35 pixel). **Che cosa cambia:** l'intestazione («Ciuchino Level» / «Donkey Level»), il piè di pagina («Ciuchino Level · versione 1.4» / «Donkey Level · version 1.4»), il pulsante «Ti piace…?» in inglese («Like Donkey Level?»), il titolo del menu «Condividi» (ora nella lingua dell'app), il titolo della pagina e il nome dell'app installata («Donkey Level»), la cache del service worker (`donkey-level-v1.4`), e le prove che citano i nomi. **Che cosa non cambia:** nient'altro nell'app, come dimostra `tools/verify-rename.mjs` (la V1.3.3 più 12 sostituzioni dichiarate = la V1.4, byte per byte; icone identiche), né i nomi interni (§3). Voce completa: `CHANGELOG.md`, «1.4»; esiti delle prove: `docs/verifiche/2026-12-06_V1.4.md`.
 
+### V1.5 — 2026-12-06 — il tema chiaro o scuro
+Richiesta: «Mettiamo il toggle tema chiaro o scuro di default parte il tena scuro. Mettiamola sempre in impostazioni». **Che cosa cambia:** in Impostazioni c'è un riquadro nuovo **«Tema»** (fra «Lingua» e «Visualizzazione») con due scelte, **Scuro** e **Chiaro**; l'app **parte sempre scura**, anche con il telefono in tema chiaro; la scelta si salva con le altre impostazioni (`settings.theme`) e il primo disegno ha già il tema giusto (nessun lampo scuro); il tema **non segue più quello del telefono**, nemmeno se il telefono lo cambia con l'app aperta; «Ripristina impostazioni predefinite» e il ripristino di una copia di sicurezza **non** lo cambiano (come la lingua); la barra del browser segue il tema scelto; la schermata di avvio dell'app installata è scura (`#0D1310` nel manifest, che ha un colore solo). **I colori dei due temi sono quelli della V1.4** (letti e confrontati: 18 colori per tema). **Conseguenza da sapere:** chi ha il telefono in tema chiaro e aggiorna dalla V1.4 vede l'app scura, finché non sceglie «Chiaro». **Che cosa non cambia:** calcoli, sensori, neon, domande, «Dona con PayPal» e «Dillo ad un amico!», popup per iPhone e iPad, icone, nomi interni. Prove: 344 / 1.845 / 48 su 48, più 20 rotture del popup e 20 del tema nel browser e l'aggiornamento dalla V1.4 (33 controlli). Una trappola dei test, **non dell'app**, trovata e corretta: il programmino di prova che forzava il tema faceva perdere a caso i dati preparati dalle prove (raccontata nel `CHANGELOG.md`). Voce completa: `CHANGELOG.md`, «1.5»; esiti delle prove: `docs/verifiche/2026-12-06_V1.5.md`.
+
 ## 5. Che cosa non è mai stato provato (in sintesi)
 
 * **Nessuna prova su telefoni veri fatta dall'assistente.** Tutte le prove sono simulazioni su Chrome del computer: sensori finti, schermi finti, dispositivi finti.
 * **Il nome nuovo della V1.4 sul telefono vero non è stato visto**: né l'icona e il nome sul Pixel, né l'aggiornamento del nome di un'app già installata (secondo la documentazione di Chrome il controllo del manifest è al più ogni 24 ore e il cambio si applica con l'aggiornamento dell'app installata; non provato), né l'installazione con il nome nuovo.
-* **Sulla V1.4 non è stata rifatta tutta la serie lunga**: restano da lanciare cinque file del browser (`ui_test_ext`, `ui_test_bray`, `ui_test_neon`, `ui_test_golandscape`, `ui_test_v13`) e le 20 rotture del popup (`tests/ui/mutate-ios.py`). Il confronto con la V1.3.3 dice che il loro codice non è cambiato, ma non sono state rilanciate.
+* **Il tema chiaro e scuro sul telefono vero non è stato visto**: né come si vedono i due temi sul Pixel, né la schermata di avvio scura dell'app installata, né l'aggiornamento del manifest (che ora ha due colori diversi da prima) su un'app già installata.
+* **Sulla V1.4 non fu rifatta tutta la serie lunga** (cinque file del browser e le 20 rotture del popup); **sulla V1.5 sì, tutta**, ma sempre con simulazioni su un computer.
 * **Il popup per iPhone e iPad non è mai stato visto su un iPhone o un iPad veri** (così dicono i documenti della V1.3.3): come Safari mostri l'immagine, il suono e la sfocatura è ipotesi (`PROJECT_STATE.md` §10, n. 32 e 35).
 * **Il link PayPal nuovo non è stato provato dall'assistente**: l'utente ha detto di averlo provato (n. 33).
 * **L'aggiornamento automatico dell'app installata** è stato osservato solo dall'utente, con la V1.3.1 (n. 28; esito in `CHANGELOG.md`, voce 1.3.2).
@@ -120,6 +129,7 @@ Richiesta: «rinominiamo il prodotto, l'app e tutti i riferimenti anche dentro l
 | Struttura, modello matematico, decisioni, problemi noti, come fare le modifiche più probabili | `PROJECT_STATE.md` (§0 stato, §10 problemi, §11 decisioni, §12 prove, §13 «come si fa», §14 glossario) |
 | Richieste dell'utente e novità di ogni versione | `CHANGELOG.md` |
 | Ogni file del progetto, a che cosa serve | `FILES.md` |
+| Esiti, ambiente e orari delle prove della V1.5 | `docs/verifiche/2026-12-06_V1.5.md` |
 | Esiti, ambiente e orari delle prove della V1.4 | `docs/verifiche/2026-12-06_V1.4.md` |
 | Esiti, ambiente e orari delle prove della chiusura stabile della V1.3.3 | `docs/verifiche/2026-12-05_V1.3.3-stabile.md` |
 | Impronte di tutti i file congelati | `SHA256SUMS.txt` |

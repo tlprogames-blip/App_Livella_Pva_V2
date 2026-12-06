@@ -6,6 +6,76 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 
 ---
 
+## [1.5] — 2026-12-06 — Tema chiaro o scuro, a scelta in Impostazioni (parte scuro)
+
+**Richiesta (2026-12-06, 15:04):** «Mettiamo il toggle tema chiaro o scuro di default parte il tena scuro. Mettiamola sempre in impostazioni» (testo com'è, con «tena» e «Mettiamola»).
+**Come l'ho letta:** un interruttore a **due** scelte, **Scuro** e **Chiaro**, in un riquadro nuovo **«Tema»** in Impostazioni (fra «Lingua» e «Visualizzazione»); l'app **parte sempre scura**; la scelta si **salva**. Non ho aggiunto una terza scelta «Automatico» (non richiesta): **dalla V1.5 il tema non segue più quello del telefono**, nemmeno se il telefono lo cambia mentre l'app è aperta.
+
+**File ufficiale:** `DonkeyLevel_V1.5.html` — 563.694 byte (2.931 più della V1.4) — SHA-256 `5f232a1828f992886b5beb198b96a42d98a086a0ad34b6eeac814a38745a6919`. È identico, byte per byte, a `release/index.html`. La V1.4 è in `archivio/DonkeyLevel_V1.4.html`, **intatta** (`afa8a48b…f967`). Dei 7 file di `release/` cambiano `index.html`, `sw.js` e `manifest.webmanifest`; le **quattro icone sono identiche**.
+
+### Che cosa vede e che cosa fa l'utente
+
+| | V1.4 | V1.5 |
+|---|---|---|
+| Tema alla prima apertura | quello del telefono (chiaro se il telefono è in tema chiaro) | **sempre scuro** |
+| Dove si cambia | non si poteva: solo con le impostazioni del telefono | **Impostazioni → Tema → Scuro / Chiaro** (lingua: Dark / Light) |
+| Il telefono cambia tema con l'app aperta | l'app lo seguiva | non cambia niente |
+| La scelta dopo la chiusura | — | resta (si salva con le altre impostazioni: `settings.theme`) |
+| «Ripristina impostazioni predefinite» | — | **non** cambia il tema (come la lingua) |
+| Copia di sicurezza | — | contiene il tema; **ripristinandola il tema di questo telefono non cambia** (come lingua e «Visualizzazione») |
+| Colore della barra del browser | seguiva il telefono (due colori) | segue il tema scelto: `#0D1310` scuro, `#EDF1EC` chiaro |
+| Schermata di avvio e barra di sistema dell'app installata (manifest) | `#EDF1EC` e `#16221C` | **`#0D1310` e `#0D1310`**: il manifest ha un solo colore e non può seguire l'interruttore; ho scelto lo scuro, che è quello di serie |
+
+**Chi ha un telefono in tema chiaro e ha già la V1.4 vedrà l'app scura dopo l'aggiornamento**, finché non sceglie «Chiaro». È la conseguenza voluta di «di default parte il tema scuro», ma è un cambiamento visibile: sta scritto qui, in `PROJECT_STATE.md` (§10, n. 39) e nel messaggio di consegna.
+
+### Cambia nell'app (`src/template.html`: 94 righe, più `sw.js` e il manifest)
+- **Colori:** lo scuro è il `:root` di serie, il chiaro è `:root[data-theme="light"]`. **I valori sono quelli della V1.4**: i 18 colori di ciascuno dei due temi, letti dalla V1.4 e dalla V1.5 e confrontati (`upgrade_from_1_4.py`, parte E). Spariscono la regola `@media (prefers-color-scheme: dark)`, il `color-scheme: light dark` e le due `theme-color` con `media`; resta una sola `theme-color` e un solo `color-scheme`, che `applyTheme()` aggiorna.
+- **Testa della pagina:** un piccolo script, prima del titolo e degli stili: se nel salvataggio c'è `settings.theme === 'light'` mette `data-theme="light"` su `<html>` prima del primo disegno (nessun lampo scuro). Qualunque errore (niente salvato, dati rovinati, memoria bloccata) → resta lo scuro.
+- **Impostazioni:** il riquadro `#themePanel` con due pulsanti (luna «Scuro», sole «Chiaro»), `role="radio"` e `aria-checked` come «Lingua» e «Visualizzazione»; alti più di 44 px, il testo si legge in tutti e due i temi (contrasto ≥ 14:1).
+- **Salvataggio (blocco puro `SETTINGS`):** `DEFAULTS.theme = 'dark'`, `THEMES = ['dark', 'light']` e `themeOf()`: **ciò che non è esattamente «dark» o «light»** (dati vecchi, rovinati, «Light», «auto», un numero…) **diventa scuro**. `sanitizeSettings` lo legge; il ripristino della copia di sicurezza e «Ripristina impostazioni predefinite» lo conservano, come la lingua.
+- **Funzioni nuove:** `themeIcon`, `applyTheme` (`data-theme`, `color-scheme`, `theme-color`), `renderThemeUI`, `setTheme`; le chiamano `init()` e `applyLang()` (cambiando lingua i nomi del tema si traducono, il tema resta).
+- **Dizionario inglese `EN`:** quattro voci in più (`Tema`, `Tema dell’app`, `Scuro`, `Chiaro` → *Theme*, *App theme*, *Dark*, *Light*): **382 voci** (erano 378).
+- **Piè di pagina** «versione 1.5» (HTML e `EN`); **`sw.js`:** cache `donkey-level-v1.5`; **manifest:** `background_color` e `theme_color` → `#0D1310`; **`package.json`:** versione 1.5.
+
+### Cambia nel progetto (non nell'app)
+- **Nomi:** cartella `DonkeyLevel-V1.5/`, file ufficiale `DonkeyLevel_V1.5.html`, ZIP `Donkey-Level-V1.5.zip`; la V1.4 ufficiale va in `archivio/DonkeyLevel_V1.4.html`.
+- **Test nuovi:** `tests/ui/ui_test_theme.py` (**206 controlli**, in `run-ui.py`), `tests/ui/mutate-theme.py` (**20 rotture** nel browser, a parte), **5 controlli** in `tests/test-pwa.mjs` (colori del tema e del manifest), **10 rotture** in `tests/mutation-check.mjs` (**48** in tutto); `tests/test-settings.mjs` e `tests/test-i18n.mjs` provano `THEMES`, `themeOf`, il tema di serie e le traduzioni nuove.
+- **Test adattati:** dalla V1.5 il tema **non segue più** il `color_scheme` del browser di prova, quindi le prove che chiedevano il «chiaro» lo avrebbero girato in scuro senza accorgersene. Perciò `tests/ui/_paths.py` ha ora **`theme_script(tema)`**, usato da undici file del browser (`uihelp.py`, `ui_test2`, `_bray`, `_ext`, `_golandscape`, `_install`, `_land`, `_lang`, `_share`, `_support`, `_v13`) per far girare il «chiaro» quando serve; le prove senza un tema dichiarato (neon, iPhone, PWA) girano nel tema di serie, lo scuro. Cambiano anche i nomi di versione in `ui_test_install.py`, `ui_test_v7.py` e `ui_test_support.py` (piè di pagina «versione 1.5»), `pwa_test.py` (memoria `donkey-level-v1.5`), `_paths.py` (file ufficiale), `tools/verify-release.mjs` e `run-ui.py` (che ha anche il file nuovo `ui_test_theme`). **Tre file hanno inoltre un'attesa nuova**, perché in Impostazioni c'è «Tema» in più, al secondo posto: `ui_test_land.py` (i primi tre riquadri), `ui_test_v7.py` (l'ordine dei riquadri) e `ui_test_support.py` (l'elenco degli elementi della scheda). **La prima passata della serie li aveva fatti fallire per questo** (un controllo ciascuno: attesa vecchia dei test, non un difetto dell'app); corretti e rilanciati, passano (469, 132 e 146 controlli).
+- **Tolti** (restano nella V1.4): `tools/verify-rename.mjs`, `tests/ui/layout_rename_check.py` e `tests/ui/upgrade_from_1_3_3.py`, che servivano solo al cambio di nome. **Nuovo** `tests/ui/upgrade_from_1_4.py` (**33 controlli**): l'aggiornamento dalla V1.4 con dati già salvati e con il telefono in tema chiaro.
+- **`SHA256SUMS.txt`** rifatto: 33 voci (25 file congelati + 8 versioni archiviate) con intestazione nuova. **Documenti:** nuovo `docs/verifiche/2026-12-06_V1.5.md`, due schermate nuove (`docs/screenshots/15-tema-scuro.png` e `16-tema-chiaro.png`) e il confronto `docs/verifiche/2026-12-06_V1.5_differenze-template.diff`; aggiornati `README.md`, `RIPARTIRE_QUI.md`, `STORICO_VERSIONI.md`, `PROJECT_STATE.md`, `FILES.md` e questo registro.
+
+### Non cambia (di proposito)
+- **I colori** (identici a quelli della V1.4), i calcoli, i sensori, il neon, le due domande, le due scelte «Dona con PayPal» e «Dillo ad un amico!», il popup per iPhone e iPad (il velo è `rgba(8,14,11,…)` in tutti e due i temi), le icone.
+- **I nomi interni:** `camper-in-piano.v1` (la chiave del salvataggio, che ora contiene anche `settings.theme`) e `camper-in-piano` (il campo `app` della copia di sicurezza). Chi aggiorna dalla V1.4 non perde niente: provato, il testo salvato resta identico finché non sceglie un tema.
+- **`SHARE_URL`** e il repository GitHub dell'utente: non toccati; **nessun repository creato, niente pubblicato**.
+- **La V1.4 consegnata** (cartella e ZIP del 2026-12-06) e la V1.3.3 stabile: non toccate (impronte controllate prima e dopo).
+
+### Interpretazioni da confermare (si cambiano con poco)
+1. **Due scelte, non tre.** Niente «Automatico»; se un giorno serve, `themeOf` e `applyTheme` si estendono con una riga e un `matchMedia`.
+2. **Ordine «Scuro | Chiaro»** (lo scuro per primo, perché è quello di serie); la richiesta diceva «chiaro o scuro».
+3. **«Ripristina» e la copia di sicurezza non cambiano il tema**, come per la lingua: scelta mia, per non far cambiare colore all'app a sorpresa.
+4. **La schermata di avvio dell'app installata è scura** anche con il tema chiaro (il manifest non segue l'interruttore): chi sceglie «Chiaro» vede un breve fondo scuro all'apertura. **Non provato su un telefono.**
+5. **Dopo l'aggiornamento** chi usava l'app con il telefono in tema chiaro la vede scura (sopra).
+
+### Una trappola trovata nei test (non nell'app)
+La prima versione di `theme_script()` scriveva il tema nel salvataggio all'apertura di ogni pagina. Misurato in due serie di prove (si apre l'app, si scrivono dei dati con `localStorage.setItem`, si ricarica la pagina): **8 volte su 120 e poi 18 su 100** il salvataggio preparato dalla prova **non veniva visto** dallo script, che lo sostituiva con uno senza piani; senza lo script l'app non perdeva mai niente (0 su 100). La memoria locale di Chrome non sempre vede subito una scrittura appena fatta dalla pagina precedente, e lo script legge prima di tutti, all'apertura della pagina; l'app legge più tardi. Riscritto: ora **non scrive niente**, aggiunge il tema a ciò che l'app legge quando parte (0 su 100). Senza questa correzione la serie nel browser avrebbe fallito a caso; il difetto non era dell'app, ma di un pezzo nuovo dei test.
+
+### Verifiche
+Tutte **simulazioni su un computer** (Chrome del computer che finge sensori, schermi e telefoni): **nessuna prova su un telefono vero**. Il browser di prova di oggi è Google Chrome for Testing 153.0.8010.12 (le versioni precedenti riportano Chromium 157.0.8103.78). A differenza della V1.4, **è stata rifatta tutta la serie**. Dettagli, orari e ambiente: `docs/verifiche/2026-12-06_V1.5.md`.
+
+| Prova | Esito |
+|---|---|
+| `node tests/run-all.mjs` | **344** controlli superati (333 della V1.4 + 11 nuovi) |
+| `node tests/mutation-check.mjs` | **48 su 48** rotture rilevate (38 + 10 sul tema) |
+| `python3 tests/ui/run-ui.py` (16 file) | **1.845** controlli superati (1.639 della V1.4 + 206 nuovi). **Alla prima passata 3 sono falliti**: tre test aspettavano ancora l'ordine dei riquadri di Impostazioni della V1.4 (ora il secondo è «Tema»); non erano difetti dell'app. Corretta l'attesa (nessun controllo tolto né allentato), i tre file sono stati rilanciati da soli e passano. **La serie intera non è stata rilanciata dopo la correzione.** |
+| `python3 tests/ui/mutate-ios.py` | **20 su 20** rotture del popup rilevate (7 minuti) |
+| `python3 tests/ui/mutate-theme.py` (nuovo) | **20 su 20** rotture del tema rilevate |
+| `python3 tests/ui/upgrade_from_1_4.py` (nuovo) | **33 su 33**: aggiornamento dalla V1.4 con dati salvati e telefono in tema chiaro |
+| Impronte, ricostruzione, icone, sintassi | 33 file congelati ok; la build dai sorgenti è identica alla release; 5 icone su 5; 13 file Node e 24 file Python ok |
+| Estrazione pulita dello ZIP provvisorio | impronte, ricostruzione, icone, sintassi, `run-all`, `mutation-check`, aggiornamento, `mutate-theme` e quattro file del browser (`ui_test_theme`, `_land`, `_v7`, `_support`: 953 controlli): tutto superato; **non** la serie intera né le rotture del popup |
+
+---
+
 ## [1.4] — 2026-12-06 — Il nome «Donkey Level»: il prodotto, l'app e le schermate
 
 **Richiesta (2026-12-06, 07:52):** «ho già visto che è troppo lungo. Cambio idea, rinominiamo il prodotto, l'app e tutti i riferimenti anche dentro le schermate in Donkey Level. Quando tradotto in italiano dentro l'app si legge Ciuchino Level ma se settata in inglese Donkey level. se in qualche parte dell'applicativo non si può tradurre il nome mostrato sarà Donkey Level»
