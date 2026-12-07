@@ -152,6 +152,14 @@ textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:
 .mini .mb{fill:none;stroke:var(--ink-2);stroke-width:1.5}
 .mini .mw{fill:var(--ink-2)}
 .mini .mw.hi{fill:var(--lift)}
+/* «Per stare ancora meglio» (V1.6): già in piano; i cm consigliati per scendere entro ±0,5° sono solo un consiglio, quindi in grigio e senza l'arancione dei cunei obbligati */
+.lifts .softh{font:700 13px/1 var(--font-display);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);padding:2px 2px 0}
+.lift.soft{background:transparent;border-style:dashed}
+.lift.soft .lv{color:var(--ink-2)}
+.lift.soft .mini .mw{fill:var(--rule)}
+.lift.soft .mini .mw.hi{fill:var(--ink-2)}
+#rig[data-state="level"] .wheel.soft .tyre{fill:var(--ink-2)}
+#rig[data-state="level"] .wheel.soft .wv,#rig[data-state="level"] .wheel.soft .wu{fill:var(--ink-2)}
 .notice{padding:12px 14px;border-radius:14px;border:1.5px solid var(--warn);color:var(--ink);background:var(--panel);font-size:15px}
 
 .steps{padding-left:20px;display:grid;gap:4px;font-size:15px}
@@ -642,7 +650,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
       </div>
       <div class="cap" id="shareMsg" role="status"></div>
-      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.5 · i dati restano su questo telefono</p>
+      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.6 · i dati restano su questo telefono</p>
     </section>
   </main>
 
@@ -804,7 +812,10 @@ function liftFor(raw, levels, maxLift) {
 //   le combinazioni che lasciano il camper oltre la tolleranza vengono dopo tutte le altre.
 // Così un cuneo solo basta quando una ruota sola è troppo bassa, non si propongono cunei enormi per qualche millimetro di scarto,
 // e se il gradino sopra farebbe sbandare oltre la tolleranza si propone quello sotto.
-// Se nessuna combinazione basta (serve più del gradino più alto) restano le altezze esatte, con over.
+// Se nessuna combinazione basta (serve più del gradino più alto) restano le altezze esatte, con over. Dalla V1.6 sono quelle che servono per
+// ENTRARE nella tolleranza scelta (il suo bordo), non per arrivare al centro perfetto: con una tolleranza larga basta molto meno (lifts[k].edge;
+// «raw» resta l’altezza per il centro perfetto). res.edge è l’altezza che serve sotto la ruota più bassa per entrare nella tolleranza
+// (con 1 mm di scarto verso l’interno, EDGE_IN: con la rampa l’arrotondamento al millimetro non deve riportare il camper fuori).
 // prev: i rialzi dati l’ultima volta; a pari qualità si tiene la stessa scelta, così i numeri non ballano.
 const CORNERS = ['FL', 'FR', 'RL', 'RR'];
 const FIT = 1 + 1e-9;      // «entro la tolleranza»: inclinazione che resta divisa per la tolleranza, non oltre 1
@@ -815,22 +826,28 @@ const W_OUT = 2;           // restare oltre la tolleranza costa il doppio di qua
 const OUT_TIER = 100;      // ...e viene dopo tutte le combinazioni che restano entro la tolleranza
 const MARGIN = 0.6;        // un’inclinazione che resta oltre il 60% della tolleranza ti lascia troppo vicino al limite...
 const W_MARG = 1;          // ...e conta ancora: così non si propone un gradino enorme solo perché «per eccesso»
+const IDEAL_TOL = 0.5;     // ° (V1.6): la «tolleranza bassa» a cui punta il suggerimento «per stare ancora meglio» quando si è già in piano con una tolleranza più larga (scelta dall'utente: 0,5°)
+const EDGE_IN = 0.1;       // cm (V1.6): le altezze esatte per ENTRARE nella tolleranza puntano 1 mm dentro il bordo, così l'arrotondamento al millimetro non riporta il camper fuori
 function computeLifts(u, cfg, prev) {
   const { pitch, roll } = tiltAngles(u);
   const P = cfg.wheelbase * Math.abs(u[0]), R = cfg.track * Math.abs(u[1]);   // cm da recuperare davanti/dietro e di lato
   const Pn = Math.abs(pitch) > cfg.tol ? P : 0, Rn = Math.abs(roll) > cfg.tol ? R : 0;   // entro la tolleranza un asse non va corretto
+  const sinTol = Math.sin(cfg.tol * DEG), tr = cfg.track * sinTol, tp = cfg.wheelbase * sinTol;   // la tolleranza in cm: di lato e davanti/dietro
+  // V1.6: per entrare nella tolleranza non serve arrivare al centro: basta recuperare quanto eccede il bordo (più 1 mm di scarto verso l'interno),
+  // Rt di lato e Pt davanti/dietro.
+  const Rt = Rn > 0 ? Math.max(0, R - tr + EDGE_IN) : 0, Pt = Pn > 0 ? Math.max(0, P - tp + EDGE_IN) : 0;
   const levels = wedgeLevels(cfg);
   const lifts = {};
-  for (const k of CORNERS) lifts[k] = { raw: 0, cm: 0, steps: levels ? 0 : null, over: false };
-  const res = { pitch, roll, lifts, needed: 0, level: false, fit: null };
+  for (const k of CORNERS) lifts[k] = { raw: 0, edge: 0, cm: 0, steps: levels ? 0 : null, over: false };
+  const res = { pitch, roll, lifts, needed: 0, level: false, fit: null, edge: Rt + Pt };
   if (Rn === 0 && Pn === 0) { res.level = true; return res; }
 
   const end = u[0] >= 0 ? 'R' : 'F', endO = end === 'R' ? 'F' : 'R', side = u[1] >= 0 ? 'R' : 'L', sideO = side === 'R' ? 'L' : 'R';
   const keys = [end + side, endO + side, end + sideO];   // c: la più bassa; s: vicina sullo stesso lato; e: vicina allo stesso capo
-  const rawW = [R + P, Math.max(0, R - P), Math.max(0, P - R)];
-  keys.forEach((k, i) => { lifts[k].raw = rawW[i]; });
+  const rawW = [R + P, Math.max(0, R - P), Math.max(0, P - R)];                  // altezze esatte per arrivare al centro perfetto
+  const rawE = [Rt + Pt, Math.max(0, Rt - Pt), Math.max(0, Pt - Rt)];            // altezze esatte per entrare nella tolleranza (V1.6)
+  keys.forEach((k, i) => { lifts[k].raw = rawW[i]; lifts[k].edge = rawE[i]; });
 
-  const sinTol = Math.sin(cfg.tol * DEG), tr = cfg.track * sinTol, tp = cfg.wheelbase * sinTol;
   const maxN = cfg.wedges === 2 ? 2 : 3;
   const kO = endO + sideO;
   const havePrev = !!prev && CORNERS.every(k => prev[k] && Number.isFinite(prev[k].cm));
@@ -874,21 +891,23 @@ function computeLifts(u, cfg, prev) {
   if (best && keep && keep !== best && best.err <= FIT && keep.err <= FIT && keep.cost <= best.cost + 0.15) best = keep;
 
   if (!best || (best.err > FIT && best.short > SHORT_E)) {
-    // Neanche le combinazioni migliori bastano: serve più di quanto danno i cunei. Si mostrano le altezze esatte.
-    // Il secondo cuneo (s o e) si propone solo se vale più del cuneo stesso: se senza di lui l’inclinazione che resta (più il rialzo che manca,
-    // che conta doppio) pesa meno di W_WEDGE tolleranze, basta il primo da solo — come con i gradini, e senza far apparire un cuneo in più per una differenza di pochi mm.
-    const half = rawW[0] / 2;   // il cuneo c da solo corregge metà dell’inclinazione, su ogni asse
-    const err1 = Math.max(Math.abs(R - half) / tr, Math.abs(P - half) / tp);
-    const sh1 = Math.max(0, Rn > 0 ? (Rn - half) / tr : 0, Pn > 0 ? (Pn - half) / tp : 0);
-    const single = err1 + W_SHORT * sh1 < W_WEDGE;
+    // Neanche le combinazioni migliori bastano: serve più di quanto danno i cunei. Si mostrano le altezze esatte che servono per ENTRARE nella
+    // tolleranza (V1.6; fino alla V1.5 erano quelle per arrivare al centro perfetto: con una tolleranza larga ne bastano molte meno).
+    // Il secondo cuneo (s o e) si propone solo se vale più del cuneo stesso: se il cuneo c da solo, alto abbastanza per l'asse che chiede di più
+    // (2·max(Rt, Pt): corregge metà di quell'altezza su ogni asse), lascia il camper a meno di W_WEDGE tolleranze oltre il bordo, basta lui —
+    // come con i gradini, e senza far apparire un cuneo in più per una differenza di pochi mm. Così una ruota sola in una buca resta UN cuneo solo
+    // (con R = P il solo Rt + Pt lascerebbe il rollio fuori: ne serve 2·Rt, perché di lato la tolleranza in cm è la metà).
+    const hOne = 2 * Math.max(Rt, Pt);
+    const err1 = Math.max(Math.abs(R - hOne / 2) / tr, Math.abs(P - hOne / 2) / tp);   // inclinazione che resta con il solo cuneo c, in tolleranze
+    const single = err1 - 1 < W_WEDGE;
     keys.forEach((k, i) => {
       if (i > 0 && single) return;
-      const l = liftFor(rawW[i], levels, cfg.maxLift); lifts[k] = { raw: rawW[i], cm: l.cm, steps: l.steps, over: l.over };
+      const l = liftFor(i === 0 && single ? hOne : rawE[i], levels, cfg.maxLift); lifts[k] = { raw: rawW[i], edge: rawE[i], cm: l.cm, steps: l.steps, over: l.over };
     });
   } else {
     keys.forEach((k, i) => {
       const w = best.w[i];
-      if (w > 0) lifts[k] = { raw: rawW[i], cm: w, steps: levels ? levels.indexOf(w) + 1 : null, over: false };
+      if (w > 0) lifts[k] = { raw: rawW[i], edge: rawE[i], cm: w, steps: levels ? levels.indexOf(w) + 1 : null, over: false };
     });
     res.fit = { e: best.err, short: best.short > SHORT_E };
   }
@@ -896,18 +915,30 @@ function computeLifts(u, cfg, prev) {
   return res;
 }
 
-// Neon: il camper lampeggia. Riferimento: l’altezza che serve sotto la ruota più bassa (R + P, in cm: «raw» della ruota c).
+// Neon: il camper lampeggia. Riferimento: l’altezza che serve sotto la ruota più bassa per ENTRARE nella tolleranza scelta (res.edge, in cm).
+// Fino alla V1.5 era quella per arrivare al centro perfetto (R + P): la tolleranza non contava, e con una tolleranza larga il rosso arrivava
+// troppo presto (niente cunei indicati) mentre il verde era già vicino, così l’arancione quasi non si vedeva.
 //   in piano → spento (null)
 //   serve più del gradino più alto + 15 cm → «red»: con i cunei scelti non si arriva in piano, nemmeno col margine;
 //                                          l’app dice «non è possibile mettere in piano» e non indica né ruote né centimetri
 //   altrimenti → «orange»: si può migliorare con i cunei; l’app indica quante ruote alzare e di quanto.
 // Per tornare da rosso ad arancione bisogna scendere di 2 cm sotto la soglia, così in movimento il colore non balla.
 const NEON_MARGIN = 15, NEON_HYST = 2;
-function neonNeed(res) { let m = 0; for (const k of CORNERS) m = Math.max(m, res.lifts[k].raw || 0); return m; }
+function neonNeed(res) { return res.edge || 0; }
 function neonKind(res, level, cfg, prev) {
   if (level) return null;
   const reach = wedgeTop(cfg) + NEON_MARGIN;
   return neonNeed(res) > reach - (prev === 'red' ? NEON_HYST : 0) ? 'red' : 'orange';
+}
+
+// «Per stare ancora meglio» (V1.6). Il camper è già in piano per la tolleranza scelta (verde), ma la tolleranza è più larga di IDEAL_TOL:
+// quali ruote alzare, e di quanto, per scendere entro ±IDEAL_TOL. Stesso calcolo dei cunei di computeLifts, con quella tolleranza.
+// Dà il piano oppure null: tolleranza scelta già bassa (≤ IDEAL_TOL), camper già entro IDEAL_TOL, oppure i cunei non bastano per arrivarci
+// (un consiglio che non porta entro IDEAL_TOL non serve: si resta in verde, senza nulla in grigio). prev: come per computeLifts.
+function idealPlan(u, cfg, prev) {
+  if (!(cfg.tol > IDEAL_TOL + 1e-9)) return null;
+  const r = computeLifts(u, { ...cfg, tol: IDEAL_TOL }, prev);
+  return !r.level && r.fit && r.fit.e <= FIT ? r : null;
 }
 
 // Media e dispersione dei campioni nell'ultima finestra (buf: [{t, g, mag, lin}]).
@@ -1161,7 +1192,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Ciuchino Level · versione 1.5 · i dati restano su questo telefono': 'Donkey Level · version 1.5 · your data stays on this phone',
+  'Ciuchino Level · versione 1.6 · i dati restano su questo telefono': 'Donkey Level · version 1.6 · your data stays on this phone',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1215,6 +1246,8 @@ const EN = {
   'Non è possibile mettere in piano': 'Not possible to level',
   'Cerca un punto meno inclinato.': 'Find a flatter spot.',
   'Inclinazione entro ±{tol}°. Fermati qui.': 'Tilt within ±{tol}°. Stop here.',
+  'Per stare ancora meglio (±{tol}°): cm in grigio.': 'To be even more level (±{tol}°): see the grey cm.',
+  'Per stare ancora meglio (±{tol}°)': 'To be even more level (±{tol}°)',
   'Solleva 1 ruota': 'Lift 1 wheel',
   'Solleva {n} ruote': 'Lift {n} wheels',
   'Serve più del cuneo: {w}': 'Needs more than the wedge: {w}',
@@ -2608,6 +2641,7 @@ function beep(freq, dur, vol) {
 }
 function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* niente */ } }
 let wasLevel = false, alertWas = false, lastBeep = 0, lastLifts = null;
+let wasIdeal = false, lastIdeal = null;   // V1.6, «per stare ancora meglio»: già entro IDEAL_TOL all’ultima misura, e i rialzi suggeriti l’ultima volta
 // done: il camper è in piano; err: inclinazione ancora da togliere (gradi, il valore maggiore fra beccheggio e rollio).
 function alertsTick(done, err, now) {
   if (!S.settings.alerts) { alertWas = done; return; }
@@ -2691,19 +2725,25 @@ function miniCar(hi) {
 let liftSig = '';
 // Quale gradino usare: «2 gradini» = il secondo gradino del cuneo; rampa continua se non ci sono gradini.
 const stepText = w => (w.steps != null ? t(w.steps === 1 ? '{n} gradino' : '{n} gradini', { n: w.steps }) : t('rampa continua'));
-function renderLifts(res, hide) {
+// soft (V1.6): è il consiglio «per stare ancora meglio» che si dà quando si è già in piano: le stesse righe, in grigio, con un titolo.
+function renderLifts(res, hide, soft) {
   const cfg = S.settings;
   const list = hide ? [] : WHEEL_KEYS.filter(k => res.lifts[k].cm > 0).sort((a, b) => res.lifts[b].cm - res.lifts[a].cm);
   const top = wedgeTop(cfg);
-  const sig = list.map(k => k + res.lifts[k].cm.toFixed(2) + ':' + res.lifts[k].steps + (res.lifts[k].over ? 'o' : '')).join('|') + '#' + top;
+  const sig = list.map(k => k + res.lifts[k].cm.toFixed(2) + ':' + res.lifts[k].steps + (res.lifts[k].over ? 'o' : '')).join('|') + '#' + top + (soft ? 's' : '');
   if (sig === liftSig) return;
   liftSig = sig;
   const box = $('#lifts');
   box.textContent = '';
+  if (soft && list.length) {
+    const h = document.createElement('div'); h.className = 'softh';
+    h.textContent = t('Per stare ancora meglio (±{tol}°)', { tol: fmt1(IDEAL_TOL) });
+    box.appendChild(h);
+  }
   list.forEach(k => {
     const w = res.lifts[k];
     const sub = w.over ? t('oltre il cuneo (max {top} cm)', { top: fmt0(top) }) : stepText(w);
-    const row = document.createElement('div'); row.className = 'lift';
+    const row = document.createElement('div'); row.className = soft ? 'lift soft' : 'lift';
     row.innerHTML = miniCar(k) + '<div class="lt"><b>' + t(WHEELS[k]) + '</b><span class="' + (w.over ? 'warn' : '') + '">' + sub + '</span></div><div class="lv">' + fmt1(w.cm) + '<small>cm</small></div>';
     box.appendChild(row);
   });
@@ -2778,9 +2818,9 @@ function renderNoSignal(waiting) {
   $('#extBtn').hidden = !(isExt && act);
   if (act) setText($('#extBtn'), act);
   bubbleEl.style.transform = 'translate(0px, 0px)';
-  WHEEL_KEYS.forEach(k => { setText(wheelEls[k].n, '–'); setText(wheelEls[k].u, ''); setText(wheelEls[k].s, ''); wheelEls[k].g.classList.remove('lift', 'over'); });
+  WHEEL_KEYS.forEach(k => { setText(wheelEls[k].n, '–'); setText(wheelEls[k].u, ''); setText(wheelEls[k].s, ''); wheelEls[k].g.classList.remove('lift', 'over', 'soft'); });
   setText($('#pN'), '–'); setText($('#rN'), '–'); setText($('#pD'), ''); setText($('#rD'), '');
-  $('#lifts').textContent = ''; liftSig = ''; lastLifts = null;
+  $('#lifts').textContent = ''; liftSig = ''; lastLifts = null; wasIdeal = false; lastIdeal = null;
   setNotice('');
   $('#app').classList.remove('is-moving');
 }
@@ -2806,6 +2846,15 @@ function renderCore() {
   let level = res.level;
   if (!level && wasLevel && err <= cfg.tol * 1.25) level = true;   // appena in piano: si esce dal verde solo oltre il 25% in più della tolleranza
   lastLifts = level ? null : res.lifts;
+  // «Per stare ancora meglio» (V1.6): in verde, con una tolleranza più larga di IDEAL_TOL, quali cunei porterebbero entro IDEAL_TOL (si mostrano in grigio).
+  // Come per il verde, da «già entro IDEAL_TOL» si esce solo oltre il 25% in più, così il consiglio non compare e sparisce a ogni misura.
+  let soft = null;
+  if (level && cfg.tol > IDEAL_TOL + 1e-9) {
+    const inIdeal = err <= IDEAL_TOL || (wasIdeal && err <= IDEAL_TOL * 1.25);
+    soft = inIdeal ? null : idealPlan(u, cfg, lastIdeal);
+    wasIdeal = inIdeal;
+  } else wasIdeal = false;
+  lastIdeal = soft ? soft.lifts : null;
   const moving = st.spread > 0.5 || (st.lin != null && st.lin > 0.3);
   $('#app').classList.toggle('is-moving', moving);
   if (bray.tick(S.settings.bray, level, !moving, now)) tryBray();
@@ -2829,9 +2878,14 @@ function renderCore() {
   WHEEL_KEYS.forEach(k => {
     const w = res.lifts[k], e = wheelEls[k];
     const lifting = !level && !stop && w.cm > 0;
+    const sw = soft ? soft.lifts[k] : null, softUp = !!sw && sw.cm > 0;   // V1.6: ruota da alzare «per stare ancora meglio» (in grigio)
     e.g.classList.toggle('lift', lifting);
     e.g.classList.toggle('over', lifting && w.over);
-    if (level) { setText(e.n, 'OK'); setText(e.u, ''); setText(e.s, ''); }
+    e.g.classList.toggle('soft', softUp);
+    if (level) {
+      if (softUp) { setText(e.n, fmt1(sw.cm)); setText(e.u, ' cm'); setText(e.s, stepText(sw)); }
+      else { setText(e.n, 'OK'); setText(e.u, ''); setText(e.s, ''); }
+    }
     else if (stop) { setText(e.n, ''); setText(e.u, ''); setText(e.s, ''); }
     else if (lifting) {
       setText(e.n, fmt1(w.cm)); setText(e.u, ' cm');
@@ -2850,14 +2904,14 @@ function renderCore() {
 
   // banner e elenco
   if (level) {
-    setBanner('level', t('In piano'), t('Inclinazione entro ±{tol}°. Fermati qui.', { tol: fmt1(cfg.tol) }));
+    setBanner('level', t('In piano'), t('Inclinazione entro ±{tol}°. Fermati qui.', { tol: fmt1(cfg.tol) }) + (soft ? '\n' + t('Per stare ancora meglio (±{tol}°): cm in grigio.', { tol: fmt1(IDEAL_TOL) }) : ''));
   } else if (stop) {
     setBanner('stop', t('Non è possibile mettere in piano'), t('Cerca un punto meno inclinato.'));
   } else {
     const up = WHEEL_KEYS.filter(k => res.lifts[k].cm > 0).sort((a, b) => res.lifts[b].cm - res.lifts[a].cm), names = up.map(k => t(WHEEL_SHORT[k]));
     setBanner('lift', t(names.length === 1 ? 'Solleva 1 ruota' : 'Solleva {n} ruote', { n: names.length }), names.length === 1 ? t(res.lifts[up[0]].over ? 'Serve più del cuneo: {w}' : 'Basta un cuneo: {w}', { w: names[0] }) : names.join(' · '));
   }
-  renderLifts(res, level || stop);
+  renderLifts(soft || res, (level && !soft) || stop, !!soft);
 
   // avvisi di contesto
   let note = sensorNote(st.g);
