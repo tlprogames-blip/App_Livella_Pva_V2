@@ -125,6 +125,11 @@ textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:
 .terr[data-k="wait"]{border-style:dotted}
 .terrattr{text-align:center}
 .field.dim .lbl{opacity:.55}
+/* Pulsante INFO (V1.7.1) a destra dell’etichetta «Token Mapbox»: apre le istruzioni per avere il token */
+.lblrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.infobtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px 0 10px;border-radius:12px;border:1.5px solid var(--ink-2);background:transparent;color:var(--ink);font:700 14px/1 var(--font-display);letter-spacing:.09em;text-transform:uppercase;cursor:pointer}
+.infobtn:active{background:var(--rule)}
+.infobtn svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #mbMsg:empty{display:none}
 input[type=range]:disabled{opacity:.4;cursor:default}
 #rig .axles line{stroke:var(--ink-2);stroke-width:3;opacity:.45}
@@ -256,6 +261,16 @@ details[open] summary{margin-bottom:10px}
 .dlgbtns .btn{display:grid;place-items:center;align-content:center;gap:4px;min-height:56px;padding:8px 6px}
 .dlgbtns .btn.wide{grid-column:1/-1}
 .dlgbtns .btn svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Popup INFO (V1.7.1): lo stesso dialogo, con un corpo che scorre (elenco e collegamento) e il pulsante sempre in vista */
+.dlgcard.rich{width:min(100%,440px);display:flex;flex-direction:column;overflow:hidden}
+.dlgcard.rich h2,.dlgcard.rich .dlgbtns{flex:none}
+.dlgrich{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;gap:10px;align-content:start}
+.dlgrich ol,.dlgrich ul{display:grid;gap:10px;padding-left:1.4em}
+.dlgrich ul{gap:6px;margin-top:6px;padding-left:1.2em}
+.dlgrich li,.dlgrich p{color:var(--ink-2);font-size:16px;line-height:1.35}
+.dlgrich b{color:var(--ink)}
+.dlgrich .nota{margin-top:6px;padding-left:10px;border-left:3px solid var(--ink-2)}
+.dlgrich a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 /* Popup dell’asino per iPhone e iPad (V1.3.3): copre tutto; l’app resta visibile sotto, scurita, ma non si può toccare. */
 .iosgate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,14,11,.6);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);overscroll-behavior:none;touch-action:none;
   padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -580,7 +595,10 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <label class="switch"><input type="checkbox" id="fAutoTol"><span class="track"></span><span>Tolleranza automatica (dal terreno)</span></label>
         <p class="hint">Con il camper fermo l’app chiede a Mapbox che terreno c’è e adatta la tolleranza: da ±0,5° sull’asfalto fino a ±2° sulla roccia. Serve la rete.</p>
         <div class="stack" id="autoBox" hidden>
-          <label class="field" for="fMbToken"><span class="lbl">Token Mapbox</span><input id="fMbToken" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <div class="field">
+            <div class="lblrow"><label class="lbl" for="fMbToken">Token Mapbox</label><button class="infobtn" type="button" id="mbInfo" aria-label="Info: come ottenere il token Mapbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.2h.01"/></svg><span>INFO</span></button></div>
+            <input id="fMbToken" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
           <p class="hint">Serve un tuo token pubblico di Mapbox (inizia con pk.). Resta solo su questo telefono e non entra nella copia di sicurezza. A Mapbox arrivano il token e le coordinate del punto in cui sei, al massimo una volta ogni 15 secondi e solo con il camper fermo; l’app non salva le sue risposte.</p>
           <button class="btn alt small" type="button" id="mbTest">Prova il token</button>
           <div class="cap" id="mbMsg" role="status"></div>
@@ -682,7 +700,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
       </div>
       <div class="cap" id="shareMsg" role="status"></div>
-      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.7 · i dati restano su questo telefono</p>
+      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.7.1 · i dati restano su questo telefono</p>
     </section>
   </main>
 
@@ -703,6 +721,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
   <div class="dlgcard" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgText" tabindex="-1">
     <h2 id="dlgTitle"></h2>
     <p id="dlgText"></p>
+    <div class="dlgrich" id="dlgRich" hidden></div>
     <div class="dlgbtns" id="dlgBtns"></div>
   </div>
 </div>
@@ -1224,7 +1243,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Ciuchino Level · versione 1.7 · i dati restano su questo telefono': 'Donkey Level · version 1.7 · your data stays on this phone',
+  'Ciuchino Level · versione 1.7.1 · i dati restano su questo telefono': 'Donkey Level · version 1.7.1 · your data stays on this phone',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1579,6 +1598,23 @@ const EN = {
   'Mapbox ha risposto con un errore ({code}).': 'Mapbox answered with an error ({code}).',
   'Mapbox ha risposto in modo inatteso.': 'Mapbox answered in an unexpected way.',
   'Nessuna risposta da Mapbox: controlla la rete.': 'No answer from Mapbox: check the network.',
+  // V1.7.1: pulsante INFO e popup «come avere il token»
+  'INFO': 'Info',
+  'Info: come ottenere il token Mapbox': 'Info: how to get the Mapbox token',
+  'Creare l’account Mapbox e ottenere il token': 'Create a Mapbox account and get the token',
+  'Vai alla registrazione:': 'Go to sign-up:',
+  'Apri {link} dal browser.': 'Open {link} in your browser.',
+  'Inserisci i dati:': 'Enter your details:',
+  'Compila username, email e password, poi accetta i termini di servizio.': 'Fill in username, email and password, then accept the terms of service.',
+  'Nota sulla carta di credito:': 'Note on the credit card:',
+  'per il piano gratuito standard (Pay-as-you-go con soglia gratuita mensile fino a 100.000 richieste Tilequery), di norma basta confermare l’indirizzo email senza dover inserire metodi di pagamento.': 'for the standard free plan (pay-as-you-go with a free monthly allowance of up to 100,000 Tilequery requests), you usually only need to confirm your email address, without having to enter any payment method.',
+  'Conferma l’email:': 'Confirm your email:',
+  'Apri la mail ricevuta da Mapbox e clicca sul link di verifica.': 'Open the email you received from Mapbox and click the verification link.',
+  'Copia il token dalla Dashboard:': 'Copy the token from the Dashboard:',
+  'Appena entri su console.mapbox.com (o nella sezione Tokens / Access tokens):': 'As soon as you sign in at console.mapbox.com (or in the Tokens / Access tokens section):',
+  'Trovi subito il riquadro Default public token con una stringa che inizia con pk.eyJ1....': 'You will see the Default public token box right away, with a string that starts with pk.eyJ1....',
+  'Clicca sull’icona Copy per copiarlo e inseriscilo nel riquadro di Ciuchino Level! Funziona!': 'Click the Copy icon to copy it and paste it into the Donkey Level box. It works!',
+  'Chiudi': 'Close',
   // Nomi uguali in italiano e in inglese
   'Bluetooth': 'Bluetooth',
   'USB': 'USB',
@@ -2454,7 +2490,12 @@ function openDialog(o) {
   dlgOpen = true;
   return new Promise(resolve => {
     const root = $('#dlg'), box = $('#dlgBtns'), app = $('#app'), back = document.activeElement, t0 = performance.now();
-    setText($('#dlgTitle'), o.title); setText($('#dlgText'), o.text);
+    const card = $('.dlgcard', root), rich = $('#dlgRich');
+    setText($('#dlgTitle'), o.title); setText($('#dlgText'), o.text || '');
+    // V1.7.1: al posto del solo testo si può dare un corpo con elenco e collegamento (o.rich riempie il contenitore): serve al popup INFO; le altre domande restano com’erano
+    rich.textContent = ''; rich.hidden = !o.rich; $('#dlgText').hidden = !!o.rich;
+    card.classList.toggle('rich', !!o.rich); card.setAttribute('aria-describedby', o.rich ? 'dlgRich' : 'dlgText');
+    if (o.rich) o.rich(rich);
     box.textContent = '';
     const btns = o.buttons.map(b => {
       const el = document.createElement('button');
@@ -2468,7 +2509,7 @@ function openDialog(o) {
     function close(v) {
       document.removeEventListener('keydown', onKey, true);
       root.removeEventListener('click', onOut);
-      root.hidden = true; box.textContent = '';
+      root.hidden = true; box.textContent = ''; rich.textContent = '';
       try { app.inert = false; } catch (e) { /* niente */ }
       dlgOpen = false;
       try { if (back && back.isConnected && back.focus) back.focus(); } catch (e) { /* niente */ }
@@ -2476,7 +2517,7 @@ function openDialog(o) {
     }
     function onKey(e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(o.cancel); }
-      else if (e.key === 'Tab') { e.preventDefault(); const i = btns.indexOf(document.activeElement); btns[(i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus(); }
+      else if (e.key === 'Tab') { e.preventDefault(); const f = $$('a[href], button', card), i = f.indexOf(document.activeElement); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }   // i pulsanti e, nel popup INFO, anche il collegamento
     }
     function onOut(e) { if (e.target === root && performance.now() - t0 > 500) close(o.cancel); }
     root.hidden = false;
@@ -2485,6 +2526,35 @@ function openDialog(o) {
     root.addEventListener('click', onOut);
     (btns.find(b => b.dataset.v === String(o.focus)) || btns[0]).focus();
   });
+}
+
+/* ===== Popup INFO del token Mapbox (V1.7.1) ===== */
+// Come avere un token pubblico di Mapbox: registrazione, conferma dell’email, copia dalla Dashboard. Il collegamento si apre fuori dall’app.
+// È una finestra come le domande qui sopra (openDialog), solo con un corpo più lungo: elenco numerato e collegamento. Niente rete, niente salvataggi.
+const TOKEN_SIGNUP = 'https://account.mapbox.com/auth/signup/';
+function tokenInfoBody(box) {
+  const mk = (tag, txt) => { const e = document.createElement(tag); if (txt) e.textContent = txt; return e; };
+  const step = (list, lead, ...rest) => { const li = mk('li'); li.append(mk('b', lead), ' ', ...rest); list.appendChild(li); return li; };
+  const link = mk('a');
+  link.append('account.mapbox.com/', document.createElement('wbr'), 'auth/', document.createElement('wbr'), 'signup/');   // su uno schermo stretto va a capo dopo una barra, non in mezzo a una parola
+  link.href = TOKEN_SIGNUP; link.target = '_blank'; link.rel = 'noopener noreferrer';
+  const [pre, post] = t('Apri {link} dal browser.').split('{link}');
+  const ol = mk('ol');
+  step(ol, t('Vai alla registrazione:'), pre, link, post);
+  const s2 = step(ol, t('Inserisci i dati:'), t('Compila username, email e password, poi accetta i termini di servizio.'));
+  const nota = mk('p'); nota.className = 'nota';
+  nota.append(mk('b', t('Nota sulla carta di credito:')), ' ', t('per il piano gratuito standard (Pay-as-you-go con soglia gratuita mensile fino a 100.000 richieste Tilequery), di norma basta confermare l’indirizzo email senza dover inserire metodi di pagamento.'));
+  s2.appendChild(nota);
+  step(ol, t('Conferma l’email:'), t('Apri la mail ricevuta da Mapbox e clicca sul link di verifica.'));
+  const s4 = step(ol, t('Copia il token dalla Dashboard:'), t('Appena entri su console.mapbox.com (o nella sezione Tokens / Access tokens):'));
+  const ul = mk('ul');
+  ul.appendChild(mk('li', t('Trovi subito il riquadro Default public token con una stringa che inizia con pk.eyJ1....')));
+  ul.appendChild(mk('li', t('Clicca sull’icona Copy per copiarlo e inseriscilo nel riquadro di Ciuchino Level! Funziona!')));
+  s4.appendChild(ul);
+  box.appendChild(ol);
+}
+function openTokenInfo() {
+  return openDialog({ title: t('Creare l’account Mapbox e ottenere il token'), rich: tokenInfoBody, buttons: [{ value: 'ok', label: t('Chiudi'), wide: true }], cancel: 'ok', focus: 'ok' });
 }
 
 /* ===== Memorizzare un piano ===== */
@@ -3751,6 +3821,7 @@ function init() {
   $('#terrBtn').addEventListener('click', () => terrSetOn(!S.terrain.on, true));
   $('#fMbToken').addEventListener('change', terrTokenChanged);
   $('#mbTest').addEventListener('click', terrTest);
+  $('#mbInfo').addEventListener('click', openTokenInfo);
   window.addEventListener('online', () => { terrRefresh(); terrTick(); });
   window.addEventListener('offline', terrRefresh);
   document.addEventListener('visibilitychange', () => { if (terrVisible()) terrResume(); else terrPause(); });
