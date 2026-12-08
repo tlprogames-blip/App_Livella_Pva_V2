@@ -1,0 +1,702 @@
+--- V1.6/src/template.html
++++ V1.7/src/template.html
+@@ -109,6 +109,23 @@
+ .fsland{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+ .fsland svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .fsland:active{background:var(--rule)}
++/* Tolleranza automatica dal terreno (V1.7): l’icona del terreno (in verticale in una riga sopra il camper, in orizzontale in alto a sinistra del disegno); il cursore della tolleranza diventa grigio quando l’automatico è acceso */
++.terr{position:relative;grid-column:1;grid-row:1;justify-self:start;align-self:start;z-index:2;display:flex;align-items:center;gap:7px;min-height:44px;max-width:152px;padding:3px 11px 3px 7px;border-radius:12px;border:1.5px solid var(--ink-2);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
++/* in verticale l’icona ha una riga sua sopra il camper (44 px + 10 di distanza), così non copre mai né «FRONTE» né le scritte delle ruote; con l’icona nascosta (servizio spento) il disegno non si sposta di un pixel */
++.terr:not([hidden])~#neon,.terr:not([hidden])~#rig{margin-top:54px}
++.terr:active{background:var(--rule)}
++.terr svg{flex:none;width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
++.terr svg .ko{stroke:var(--panel);stroke-width:5.5}
++.terr .tt{display:grid;gap:2px;min-width:0}
++.terr b{font:700 14px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.terr small{font:600 12.5px/1 var(--font-text);color:var(--ink-2);font-variant-numeric:tabular-nums}
++.terr[data-k="unknown"],.terr[data-k="offline"],.terr[data-k="nopos"]{border-color:var(--warn);color:var(--warn)}
++.terr[data-k="off"]{border-style:dashed;color:var(--ink-2)}
++.terr[data-k="wait"]{border-style:dotted}
++.terrattr{text-align:center}
++.field.dim .lbl{opacity:.55}
++#mbMsg:empty{display:none}
++input[type=range]:disabled{opacity:.4;cursor:default}
+ #rig .axles line{stroke:var(--ink-2);stroke-width:3;opacity:.45}
+ #rig .body rect{fill:var(--panel);stroke:var(--ink-2);stroke-width:2}
+ #rig .body .glass{fill:none;stroke:var(--rule);stroke-width:2.5}
+@@ -279,6 +296,8 @@
+ html[data-view="land"] .banner .sub{font-size:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ html[data-view="land"] .banner[data-state="stop"] .big{font-size:38px}
+ html[data-view="land"] #goLandBtn{display:none}
++html[data-view="land"] .terr{position:absolute;grid-area:auto;top:62px;left:18px}
++html[data-view="land"] .terr:not([hidden])~#neon,html[data-view="land"] .terr:not([hidden])~#rig{margin-top:0}
+ html[data-view="land"] #mvTxt{grid-column:2;grid-row:2;margin-top:6px;font-size:16px}
+ html[data-view="land"] #notice{grid-column:2;grid-row:3;margin-top:8px;padding:8px 12px;font-size:16px;line-height:1.3}
+ html[data-view="land"] #sigBtns{grid-column:2;grid-row:4;margin-top:8px}
+@@ -400,6 +419,7 @@
+       <div class="mv" id="mvTxt">In movimento: attendi che il camper sia fermo</div>
+ 
+       <figure class="fig panel">
++        <button class="terr" type="button" id="terrBtn" data-k="off" hidden><svg id="terrIco" viewBox="0 0 32 32" aria-hidden="true"></svg><span class="tt"><b id="terrName"></b><small id="terrTolTxt"></small></span></button>
+         <svg id="neon" viewBox="0 0 360 366" aria-hidden="true" focusable="false">
+           <defs>
+             <radialGradient id="nLight" class="lamp" gradientUnits="userSpaceOnUse" cx="180" cy="190" r="250">
+@@ -447,6 +467,7 @@
+         </svg>
+         <button class="fsland" type="button" id="goLandBtn" aria-label="Schermo intero in orizzontale" title="Schermo intero in orizzontale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="9" width="10" height="6" rx="1.6"/></svg></button>
+         <p class="hint" style="text-align:center">La bolla va verso il lato più alto del camper.</p>
++        <p class="hint terrattr" id="terrAttr" hidden>Terreno: dati © Mapbox © OpenStreetMap</p>
+         <div class="readouts">
+           <div class="ro"><span class="lbl">Beccheggio</span><span class="n" id="pN">–</span><span class="d" id="pD"></span></div>
+           <div class="ro"><span class="lbl">Rollio</span><span class="n" id="rN">–</span><span class="d" id="rD"></span></div>
+@@ -553,9 +574,20 @@
+           <span class="hint">L’app consiglia un cuneo solo quando una ruota sola è troppo bassa e le altre sono alla stessa altezza, altrimenti due. Il terzo cuneo serve solo se i tuoi gradini sono molto distanziati.</span>
+         </div>
+         <p class="hint">Le altezze si arrotondano per eccesso: tra due gradini l’app propone quello più alto. Scende di un gradino solo se ti lascia comunque in piano (entro la tolleranza) e quello sopra ti farebbe sbandare molto di più dall’altra parte.</p>
+-        <label class="field" for="fTol"><span class="lbl">Tolleranza <output id="fTolOut">±0,7°</output></span>
++        <label class="switch"><input type="checkbox" id="fAutoTol"><span class="track"></span><span>Tolleranza automatica (dal terreno)</span></label>
++        <p class="hint">Con il camper fermo l’app chiede a Mapbox che terreno c’è e adatta la tolleranza: da ±0,5° sull’asfalto fino a ±2° sulla roccia. Serve la rete.</p>
++        <div class="stack" id="autoBox" hidden>
++          <label class="field" for="fMbToken"><span class="lbl">Token Mapbox</span><input id="fMbToken" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
++          <p class="hint">Serve un tuo token pubblico di Mapbox (inizia con pk.). Resta solo su questo telefono e non entra nella copia di sicurezza. A Mapbox arrivano il token e le coordinate del punto in cui sei, al massimo una volta ogni 15 secondi e solo con il camper fermo; l’app non salva le sue risposte.</p>
++          <button class="btn alt small" type="button" id="mbTest">Prova il token</button>
++          <div class="cap" id="mbMsg" role="status"></div>
++          <div class="extstat" id="terrStat" role="status" data-state=""><b id="terrStatT"></b><span id="terrStatD"></span></div>
++          <p class="hint">Dati della mappa: © Mapbox © OpenStreetMap. Il terreno è una stima dalla mappa: può non coincidere con quello vero.</p>
++        </div>
++        <label class="field" id="tolField" for="fTol"><span class="lbl">Tolleranza <output id="fTolOut">±0,7°</output></span>
+           <input id="fTol" type="range" min="0.2" max="2" step="0.1"></label>
+-        <p class="hint">Oltre questa inclinazione il camper non è considerato in piano. Con cunei a gradini non serve scendere sotto 0,5°.</p>
++        <p class="hint" id="tolHint">Oltre questa inclinazione il camper non è considerato in piano. Con cunei a gradini non serve scendere sotto 0,5°.</p>
++        <p class="hint" id="tolAutoHint" hidden>Con la tolleranza automatica accesa questo valore non si usa: la decide il terreno. Torna valido quando la spegni.</p>
+       </div>
+ 
+       <div class="panel stack" id="srcPanel">
+@@ -647,7 +679,7 @@
+         <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
+       </div>
+       <div class="cap" id="shareMsg" role="status"></div>
+-      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.6 · i dati restano su questo telefono</p>
++      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.7 · i dati restano su questo telefono</p>
+     </section>
+   </main>
+ 
+@@ -1189,7 +1221,7 @@
+   'Diagnostica sensori': 'Sensor diagnostics',
+   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
+   'Ripristina impostazioni predefinite': 'Restore default settings',
+-  'Ciuchino Level · versione 1.6 · i dati restano su questo telefono': 'Donkey Level · version 1.6 · your data stays on this phone',
++  'Ciuchino Level · versione 1.7 · i dati restano su questo telefono': 'Donkey Level · version 1.7 · your data stays on this phone',
+   'Livella': 'Level',
+   'Piani': 'References',
+   'Impostazioni': 'Settings',
+@@ -1483,6 +1515,67 @@
+   'Dispersione: {v}°': 'Spread: {v}°',
+   ' · accelerazione lineare: {v} m/s²': ' · linear acceleration: {v} m/s²',
+   'Nessun campione recente.': 'No recent samples.',
++  // Tolleranza automatica dal terreno (V1.7)
++  'Tolleranza automatica (dal terreno)': 'Automatic tolerance (from the ground)',
++  'Con il camper fermo l’app chiede a Mapbox che terreno c’è e adatta la tolleranza: da ±0,5° sull’asfalto fino a ±2° sulla roccia. Serve la rete.': 'With the camper stopped, the app asks Mapbox what the ground is and adjusts the tolerance: from ±0.5° on asphalt up to ±2° on rock. It needs a network connection.',
++  'Token Mapbox': 'Mapbox token',
++  'Serve un tuo token pubblico di Mapbox (inizia con pk.). Resta solo su questo telefono e non entra nella copia di sicurezza. A Mapbox arrivano il token e le coordinate del punto in cui sei, al massimo una volta ogni 15 secondi e solo con il camper fermo; l’app non salva le sue risposte.': 'You need your own public Mapbox token (it starts with pk.). It stays only on this phone and is not part of the backup. Mapbox receives the token and the coordinates of where you are, at most once every 15 seconds and only while the camper is stopped; the app does not save its answers.',
++  'Prova il token': 'Test the token',
++  'Dati della mappa: © Mapbox © OpenStreetMap. Il terreno è una stima dalla mappa: può non coincidere con quello vero.': 'Map data: © Mapbox © OpenStreetMap. The ground type is an estimate from the map: it may differ from the real one.',
++  'Con la tolleranza automatica accesa questo valore non si usa: la decide il terreno. Torna valido quando la spegni.': 'With automatic tolerance on, this value is not used: the ground decides it. It applies again when you turn it off.',
++  'Terreno: dati © Mapbox © OpenStreetMap': 'Ground: data © Mapbox © OpenStreetMap',
++  'Asfalto': 'Asphalt',
++  'Ghiaia': 'Gravel',
++  'Terra o erba': 'Dirt or grass',
++  'Sabbia': 'Sand',
++  'Dissestato': 'Rough',
++  'Roccia': 'Rock',
++  'Asfalto o parcheggio': 'Asphalt or parking lot',
++  'Ghiaia o sterrato compatto': 'Gravel or firm dirt road',
++  'Terreno dissestato': 'Rough ground',
++  'In attesa': 'Waiting',
++  'Niente GPS': 'No GPS',
++  'Senza rete': 'No network',
++  'Sconosciuto': 'Unknown',
++  'Auto spento': 'Auto off',
++  'Terreno non riconosciuto': 'Ground not recognized',
++  'Tolleranza automatica ±{tol}°.': 'Automatic tolerance ±{tol}°.',
++  'Il camper si muove: appena è fermo chiedo a Mapbox che terreno c’è. Intanto vale ±{tol}°.': 'The camper is moving: as soon as it stops I ask Mapbox what the ground is. Meanwhile ±{tol}° applies.',
++  'Chiedo a Mapbox che terreno c’è (una richiesta ogni 15 secondi al massimo). Intanto vale ±{tol}°.': 'Asking Mapbox what the ground is (one request every 15 seconds at most). Meanwhile ±{tol}° applies.',
++  'Cerco il segnale GPS. Intanto vale ±{tol}°.': 'Looking for a GPS signal. Meanwhile ±{tol}° applies.',
++  'Il telefono non permette a questa app di usare la posizione: attivala nelle impostazioni del sito o del browser. Vale ±{tol}°.': 'The phone does not let this app use the location: turn it on in the site or browser settings. ±{tol}° applies.',
++  'Questo telefono o browser non offre la posizione. Vale ±{tol}°.': 'This phone or browser has no location feature. ±{tol}° applies.',
++  'Il segnale GPS è troppo debole (incertezza oltre 30 m). Vale ±{tol}°.': 'The GPS signal is too weak (uncertainty over 30 m). ±{tol}° applies.',
++  'Nessuna posizione recente dal GPS. Vale ±{tol}°.': 'No recent position from the GPS. ±{tol}° applies.',
++  'Nessuna rete: non posso chiedere il terreno a Mapbox. Vale ±{tol}°.': 'No network: I cannot ask Mapbox about the ground. ±{tol}° applies.',
++  'Manca il token Mapbox: incollalo qui sopra. Vale ±{tol}°.': 'The Mapbox token is missing: paste it above. ±{tol}° applies.',
++  'Mapbox non ha strade né aree vicino a questo punto. Vale ±{tol}°.': 'Mapbox has no roads or areas near this point. ±{tol}° applies.',
++  'Mapbox ha solo elementi che non dicono niente sul terreno. Vale ±{tol}°.': 'Mapbox only has features that say nothing about the ground. ±{tol}° applies.',
++  'La risposta di Mapbox è diversa da quella attesa. Vale ±{tol}°.': 'The Mapbox answer is different from the expected one. ±{tol}° applies.',
++  'Mapbox rifiuta il token ({code}): controlla che sia giusto e pubblico. Vale ±{tol}°.': 'Mapbox rejects the token ({code}): check that it is correct and public. ±{tol}° applies.',
++  'Troppe richieste a Mapbox: aspetto un minuto. Vale ±{tol}°.': 'Too many requests to Mapbox: waiting a minute. ±{tol}° applies.',
++  'Mapbox ha risposto con un errore ({code}). Vale ±{tol}°.': 'Mapbox answered with an error ({code}). ±{tol}° applies.',
++  'Risposta di Mapbox non utilizzabile. Vale ±{tol}°.': 'The Mapbox answer cannot be used. ±{tol}° applies.',
++  '{name}, tolleranza ±{tol}°. {act}': '{name}, tolerance ±{tol}°. {act}',
++  'Tocca per spegnere la tolleranza automatica.': 'Tap to turn off automatic tolerance.',
++  'Tocca per accendere la tolleranza automatica.': 'Tap to turn on automatic tolerance.',
++  'Attivare la tolleranza automatica?': 'Turn on automatic tolerance?',
++  'Con il camper fermo l’app manda a Mapbox il tuo token e le coordinate del punto in cui sei (al massimo ogni 15 secondi) per sapere che terreno c’è, e usa il GPS del telefono. Le risposte non vengono salvate.': 'While the camper is stopped, the app sends Mapbox your token and the coordinates of where you are (at most every 15 seconds) to find out what the ground is, and it uses the phone’s GPS. The answers are not saved.',
++  'Attiva': 'Turn on',
++  'Metti prima il token.': 'Enter the token first.',
++  'Questo è un token segreto (sk. o tk.): in un’app non va mai messo. Crea un token pubblico, che inizia con pk.': 'This is a secret token (sk. or tk.): it must never go into an app. Create a public token, which starts with pk.',
++  'Non sembra un token pubblico di Mapbox: deve cominciare con pk.': 'This does not look like a public Mapbox token: it must start with pk.',
++  'Token cancellato.': 'Token deleted.',
++  'Token salvato.': 'Token saved.',
++  'Nessuna rete: non posso provare il token adesso.': 'No network: I cannot test the token now.',
++  'Aspetta qualche secondo: tra due richieste a Mapbox passano almeno 15 secondi.': 'Wait a few seconds: Mapbox requests are at least 15 seconds apart.',
++  'Provo…': 'Testing…',
++  'Il token funziona: Mapbox ha risposto.': 'The token works: Mapbox answered.',
++  'Mapbox rifiuta il token ({code}). Controlla che sia giusto, pubblico e che le sue restrizioni di indirizzo (URL) includano questa pagina.': 'Mapbox rejects the token ({code}). Check that it is correct, public, and that its address (URL) restrictions include this page.',
++  'Troppe richieste a Mapbox: riprova fra un minuto.': 'Too many requests to Mapbox: try again in a minute.',
++  'Mapbox ha risposto con un errore ({code}).': 'Mapbox answered with an error ({code}).',
++  'Mapbox ha risposto in modo inatteso.': 'Mapbox answered in an unexpected way.',
++  'Nessuna risposta da Mapbox: controlla la rete.': 'No answer from Mapbox: check the network.',
+   // Nomi uguali in italiano e in inglese
+   'Bluetooth': 'Bluetooth',
+   'USB': 'USB',
+@@ -1546,6 +1639,190 @@
+ }
+ // ==== PLATFORM END ====
+ 
++// ==== TERRAIN START ====
++/* ===== Tolleranza automatica dal terreno (V1.7): i calcoli, senza pagina e senza rete ===== */
++// Con la tolleranza automatica accesa, quando il camper è fermo l’app chiede a Mapbox che cosa c’è lì sotto (Tilequery API sul tileset
++// Mapbox Streets v8) e ne ricava uno di sei tipi di terreno, ognuno con la sua tolleranza. La risposta del servizio è un elenco di elementi
++// vicini al punto: strade (layer «road»: classe, tipo e, per le piste, il grado da 1 a 5) e aree (layer «landuse»: parcheggi, erba, sabbia, roccia…).
++// Se la risposta non è quella documentata, o non dice niente di utile, non si decide nulla: resta la tolleranza delle impostazioni.
++// Qui ci sono solo calcoli e regole (si provano con i test Node); la rete e il GPS stanno più sotto, in «Terreno: il servizio».
++const TERRAIN_HOST = 'https://api.mapbox.com';
++const TERRAIN_TILESET = 'mapbox.mapbox-streets-v8';
++const TERRAIN_LAYERS = 'road,landuse';
++const TERRAIN_RADIUS = 25;          // m: strade e aree entro 25 m dal punto (le aree che contengono il punto hanno distanza 0)
++const TERRAIN_LIMIT = 30;           // elementi richiesti al massimo (il servizio ne ammette fino a 50)
++const TERRAIN_GAP_MS = 15000;       // tra una richiesta e la successiva passano almeno 15 secondi (richiesta dell’utente)
++const TERRAIN_RATE_MS = 60000;      // dopo una risposta «troppe richieste» (429) si aspetta un minuto
++const TERRAIN_TIMEOUT_MS = 10000;   // oltre 10 secondi senza risposta si considera che la rete non ci sia
++const TERRAIN_MOVE_M = 10;          // m: se il camper fermo si è spostato di più dall’ultima risposta se ne chiede una nuova
++const TERRAIN_KEEP_M = 25;          // m: fino a questa distanza l’ultima risposta vale ancora per il punto in cui si è (oltre: «in attesa»)
++const TERRAIN_MAX_ACC = 30;         // m: con un GPS meno preciso non si chiede nulla
++const TERRAIN_SPEED_MAX = 1;        // m/s (3,6 km/h): da qui in su il camper non è fermo
++const TERRAIN_FIX_AGE_MS = 10000;   // una posizione più vecchia di così non conta
++const TERRAIN_STILL_MS = 8000;      // finestra su cui si guarda se la posizione si muove
++const TERRAIN_STILL_MIN_MS = 3000;  // senza la velocità del GPS servono almeno 3 secondi di posizioni quasi uguali per dire «fermo»
++const TERRAIN_RANGE = 4;            // ° a fondo corsa della bolla con il terreno riconosciuto: fisso, così l’anello della tolleranza cresce da 0,5° a 2° (a mano varia con la tolleranza)
++const TERRAIN_TEST_PT = Object.freeze({ lat: 41.9028, lon: 12.4964 });   // punto fisso (Roma) per «Prova il token»: così non si manda la posizione dell’utente
++
++// I sei tipi di terreno, dal più liscio al più duro, e la tolleranza di ognuno (°). La roccia è il massimo che l’app ammette (il cursore va da 0,2° a 2°).
++const TERRAIN_IDS = ['asfalto', 'ghiaia', 'terra', 'sabbia', 'dissestato', 'roccia'];
++const TERRAIN_TOL = Object.freeze({ asfalto: 0.5, ghiaia: 0.8, terra: 1, sabbia: 1.2, dissestato: 1.5, roccia: 2 });
++const TERRAIN_NAME = { asfalto: 'Asfalto', ghiaia: 'Ghiaia', terra: 'Terra o erba', sabbia: 'Sabbia', dissestato: 'Dissestato', roccia: 'Roccia' };
++const TERRAIN_DESC = { asfalto: 'Asfalto o parcheggio', ghiaia: 'Ghiaia o sterrato compatto', terra: 'Terra o erba', sabbia: 'Sabbia', dissestato: 'Terreno dissestato', roccia: 'Roccia' };
++
++// Strade (layer «road»): le classi su cui un camper può stare; si presumono asfaltate, perché il layer «road» di Streets v8 non ha un campo «fondo» (asfaltata o no non si sa). Fanno eccezione le piste («track»), che hanno un grado.
++const TERRAIN_ROAD_PAVED = new Set(['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link',
++  'street', 'street_limited', 'service', 'pedestrian', 'roundabout', 'mini_roundabout', 'turning_circle', 'turning_loop', 'intersection', 'traffic_signals']);
++// Le piste (classe «track») hanno un grado, preso da OpenStreetMap: da 1 (fondo solido) a 5 (fondo molle). Senza grado: terra.
++const TERRAIN_TRACK = { 'track:grade1': 'ghiaia', 'track:grade2': 'ghiaia', 'track:grade3': 'terra', 'track:grade4': 'dissestato', 'track:grade5': 'dissestato', track: 'terra' };
++// Aree (layer «landuse»): il tipo di terreno di ogni classe; null = classe che non dice niente sul suolo.
++const TERRAIN_LANDUSE = { parking: 'asfalto', rock: 'roccia', sand: 'sabbia', wood: 'dissestato', scrub: 'dissestato', grass: 'terra', park: 'terra', pitch: 'terra', agriculture: 'terra',
++  residential: 'asfalto', commercial_area: 'asfalto', industrial: 'asfalto', airport: 'asfalto', facility: 'asfalto', school: 'asfalto', hospital: 'asfalto',
++  cemetery: null, glacier: null, piste: null, aboriginal_lands: null };
++// Se più aree contengono il punto vince la prima di questo elenco: il parcheggio è la più precisa, le aree di città le più vaghe.
++const TERRAIN_LANDUSE_ORDER = ['parking', 'rock', 'sand', 'wood', 'scrub', 'grass', 'park', 'pitch', 'agriculture', 'residential', 'commercial_area', 'industrial', 'airport', 'facility', 'school', 'hospital'];
++
++const terrainOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
++// Quanto lontano dal centro di una strada si può stare ed essere «sulla strada»: la strada è una linea, il camper ci sta di lato e il GPS sbaglia di qualche metro.
++const terrainReach = acc => Math.min(15, Math.max(8, 4 + (Number.isFinite(acc) ? acc : 5)));
++
++// Token: l’app ne vuole uno pubblico (pk.…). Uno segreto (sk.…) o temporaneo (tk.…) in un’app che chiunque può aprire non va messo mai.
++function terrainTokenKind(s) {
++  const v = String(s == null ? '' : s).trim();
++  if (!v) return 'empty';
++  if (/^[st]k\./i.test(v)) return 'secret';
++  return /^pk\.[A-Za-z0-9._-]{20,400}$/.test(v) ? 'ok' : 'bad';
++}
++// Impostazioni del servizio (si salvano a parte da «settings», non entrano nella copia di sicurezza).
++// on: servizio acceso; btn: l’icona è sulla pagina della livella (resta anche a servizio spento con un tocco sull’icona); ok: l’utente ha letto che cosa si manda a Mapbox.
++const TERRAIN_DEFAULT = Object.freeze({ on: false, btn: false, ok: false, token: '' });
++function sanitizeTerrain(o) {
++  const s = { ...TERRAIN_DEFAULT };
++  if (o && typeof o === 'object') {
++    if (typeof o.token === 'string' && terrainTokenKind(o.token) === 'ok') s.token = o.token.trim();
++    if (typeof o.ok === 'boolean') s.ok = o.ok;
++    if (typeof o.on === 'boolean') s.on = o.on && s.ok;   // acceso solo se l’avviso è stato accettato
++    if (typeof o.btn === 'boolean') s.btn = o.btn;
++    if (s.on) s.btn = true;   // acceso = l’icona c’è
++  }
++  return s;
++}
++
++// L’indirizzo della richiesta (le coordinate vanno prima la longitudine e poi la latitudine, con 5 decimali: circa 1 metro).
++function terrainUrl(lat, lon, token) {
++  return TERRAIN_HOST + '/v4/' + TERRAIN_TILESET + '/tilequery/' + lon.toFixed(5) + ',' + lat.toFixed(5) + '.json?radius=' + TERRAIN_RADIUS + '&limit=' + TERRAIN_LIMIT
++    + '&dedupe=true&layers=' + TERRAIN_LAYERS + '&access_token=' + encodeURIComponent(token);
++}
++
++// Una strada: il tipo di terreno, oppure null se non è una strada su cui un camper possa stare (sentieri, binari, cantieri, traghetti…).
++function terrainRoad(p) {
++  const c = typeof p.class === 'string' ? p.class : '', ty = typeof p.type === 'string' ? p.type : '';
++  if (c === 'track') return terrainOwn(TERRAIN_TRACK, ty) ? TERRAIN_TRACK[ty] : 'terra';
++  return TERRAIN_ROAD_PAVED.has(c) ? 'asfalto' : null;
++}
++// La risposta di Mapbox → { ok: true, id, why } con il tipo di terreno, oppure { ok: false, why }:
++//   'schema' = la risposta non ha la forma documentata (FeatureCollection con properties.tilequery.layer e .distance in ogni elemento);
++//   'empty' = nessun elemento vicino; 'unknown' = elementi che non dicono niente sul suolo.
++// Prima conta una strada carrabile entro «reach» metri (la più vicina); altrimenti le aree che contengono il punto (distanza 0).
++function terrainClassify(json, reach) {
++  if (!json || typeof json !== 'object' || json.type !== 'FeatureCollection' || !Array.isArray(json.features)) return { ok: false, why: 'schema' };
++  const items = [];
++  for (const f of json.features) {
++    const p = f && typeof f === 'object' ? f.properties : null, q = p && typeof p === 'object' ? p.tilequery : null;
++    if (!q || typeof q !== 'object' || typeof q.layer !== 'string' || typeof q.distance !== 'number' || !(q.distance >= 0)) return { ok: false, why: 'schema' };
++    items.push({ layer: q.layer, d: q.distance, p });
++  }
++  if (!items.length) return { ok: false, why: 'empty' };
++  const rch = Number.isFinite(reach) ? reach : terrainReach(null);
++  let best = null;
++  for (const it of items) {
++    if (it.layer !== 'road' || it.d > rch) continue;
++    const id = terrainRoad(it.p);
++    if (id && (!best || it.d < best.d)) best = { id, d: it.d, why: 'road:' + it.p.class + (typeof it.p.type === 'string' && it.p.type ? '/' + it.p.type : '') };
++  }
++  if (best) return { ok: true, id: best.id, why: best.why };
++  const inside = new Set();
++  for (const it of items) {
++    if (it.layer === 'landuse' && it.d === 0 && typeof it.p.class === 'string' && terrainOwn(TERRAIN_LANDUSE, it.p.class) && TERRAIN_LANDUSE[it.p.class]) inside.add(it.p.class);
++  }
++  for (const c of TERRAIN_LANDUSE_ORDER) if (inside.has(c)) return { ok: true, id: TERRAIN_LANDUSE[c], why: 'landuse:' + c };
++  return { ok: false, why: 'unknown' };
++}
++
++// Distanza in metri fra due punti { lat, lon }.
++function terrainDist(a, b) {
++  const R = 6371000, r = Math.PI / 180;
++  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
++  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
++  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
++}
++// Posizioni del GPS: fixes = [{ t (ms), lat, lon, acc (m o null), speed (m/s o null) }] dalla più vecchia alla più nuova.
++const terrainFix = (fixes, now) => (fixes.length && now - fixes[fixes.length - 1].t <= TERRAIN_FIX_AGE_MS ? fixes[fixes.length - 1] : null);
++// Il camper è fermo? Con la velocità del GPS: sotto 1 m/s; e comunque le posizioni degli ultimi 8 secondi non si devono allontanare dall’ultima (più di 5 m,
++// o 1,5 volte l’incertezza del GPS, al massimo 12 m). Senza la velocità servono almeno 3 secondi di posizioni; con una velocità sotto 0,5 m/s ne basta una.
++function terrainStill(fixes, now) {
++  const last = terrainFix(fixes, now);
++  if (!last) return false;
++  const hasSpeed = Number.isFinite(last.speed);
++  if (hasSpeed && last.speed >= TERRAIN_SPEED_MAX) return false;
++  const win = fixes.filter(f => last.t - f.t <= TERRAIN_STILL_MS);
++  const lim = Math.min(12, Math.max(5, 1.5 * (Number.isFinite(last.acc) ? last.acc : 10)));
++  for (const f of win) if (terrainDist(f, last) > lim) return false;
++  return last.t - win[0].t >= TERRAIN_STILL_MIN_MS || (hasSpeed && last.speed < 0.5);
++}
++// Fra una richiesta e la successiva: 15 secondi; dopo errori di fila 30 e poi 60 (non si insiste a vuoto).
++const terrainGap = fails => TERRAIN_GAP_MS * (fails <= 1 ? 1 : Math.min(4, 2 ** (fails - 1)));
++// Si deve fare la richiesta adesso? st = { on, token, online, visible, fix, still, busy, fatal, out, lastReq, fails, backoffUntil }, now in ms.
++// out = l’ultimo esito { kind, id, why, code, pt } (pt = il punto della richiesta).
++function terrainDue(st, now) {
++  if (!st.on || !st.token || !st.visible || !st.online || st.busy || st.fatal) return false;
++  const f = st.fix;
++  if (!f || !st.still || (Number.isFinite(f.acc) && f.acc > TERRAIN_MAX_ACC)) return false;
++  if (now < st.backoffUntil) return false;
++  if (st.lastReq != null && now - st.lastReq < terrainGap(st.fails)) return false;
++  const o = st.out;
++  if (o && o.kind === 'ok' && o.pt && terrainDist(f, o.pt) < TERRAIN_MOVE_M) return false;   // stesso punto e risposta già arrivata: si riusa
++  return true;
++}
++// Che cosa mostrare: { kind: 'off' | 'wait' | 'nopos' | 'offline' | 'unknown' | 'terrain', id?, why?, code? }.
++// st: come sopra, più geoErr ('denied' | 'unavailable' | null) e hadFix (almeno una posizione già arrivata).
++// wait: why = 'gps' (cerco la posizione), 'move' (il camper si muove), 'ask' (fermo: la richiesta sta per partire o è in corso).
++function terrainView(st) {
++  if (!st.on) return { kind: 'off' };
++  if (!st.token) return { kind: 'unknown', why: 'token' };
++  if (st.geoErr) return { kind: 'nopos', why: st.geoErr };
++  if (!st.online) return { kind: 'offline' };
++  const f = st.fix;
++  if (!f) return st.hadFix ? { kind: 'nopos', why: 'nofix' } : { kind: 'wait', why: 'gps' };
++  if (Number.isFinite(f.acc) && f.acc > TERRAIN_MAX_ACC) return { kind: 'nopos', why: 'poor' };
++  const o = st.out;
++  if (o && o.pt && terrainDist(f, o.pt) < TERRAIN_KEEP_M) {
++    if (o.kind === 'ok') return o.id && terrainOwn(TERRAIN_TOL, o.id) ? { kind: 'terrain', id: o.id } : { kind: 'unknown', why: o.why || 'unknown' };
++    if (o.kind === 'net') return { kind: 'offline' };
++    return { kind: 'unknown', why: o.kind, code: o.code };
++  }
++  return { kind: 'wait', why: st.still ? 'ask' : 'move' };
++}
++// La tolleranza che vale adesso: quella del terreno riconosciuto, altrimenti quella delle impostazioni (manual).
++const terrainTol = (view, manual) => (view && view.kind === 'terrain' && terrainOwn(TERRAIN_TOL, view.id) ? TERRAIN_TOL[view.id] : manual);
++
++// Le icone (viewBox 32 × 32, tratto «currentColor» 2): una per tipo di terreno e una per ogni altro stato. «ko» è il bordo di fondo che stacca la barra dal disegno.
++const TERRAIN_SLASH = '<path class="ko" d="M5 5l22 22"/><path d="M5 5l22 22"/>';
++const TERRAIN_ICON = {
++  asfalto: '<path d="M4 27 11 5h10l7 22z"/><path d="M16 8v3M16 15v4M16 23v3"/>',
++  ghiaia: '<path d="M3 24h26"/><circle cx="7" cy="22" r="2"/><circle cx="14" cy="21" r="3"/><circle cx="22" cy="22" r="2"/><circle cx="27" cy="22.5" r="1.5"/><path d="M8 28h3M17 28h4M25 28h2"/>',
++  terra: '<path d="M3 25h26"/><path d="M9 25q-1-5-4-8M9 25V14M9 25q1-5 4-8"/><path d="M22 25q-1-5-4-8M22 25V15M22 25q1-5 4-8"/>',
++  sabbia: '<path d="M3 22c4-8 9-8 13-1 3 5 7 4 13-3"/><path d="M6 27h.01M12 28h.01M19 27h.01M25 28h.01"/>',
++  dissestato: '<path d="M3 20h8l2 6h6l2-6h8"/><circle cx="7" cy="15" r="2.5"/><circle cx="25" cy="14" r="3.5"/><circle cx="15.5" cy="12" r="1.8"/>',
++  roccia: '<path d="M4 27l3-11 8-8 9 4 4 15z"/><path d="M7 16l8 5 9-9M15 21l-2 6"/>',
++  unknown: '<circle cx="16" cy="16" r="12"/><path d="M12.4 12.6a3.7 3.7 0 1 1 5.3 3.3c-1.3.8-1.7 1.4-1.7 3"/><path d="M16 23.2h.01"/>',
++  offline: '<path d="M6 26v-4M12 26v-8M18 26v-12M24 26V10"/>' + TERRAIN_SLASH,
++  nopos: '<path d="M16 29s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15z"/><circle cx="16" cy="14" r="3.2"/>' + TERRAIN_SLASH,
++  wait: '<circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/>',
++  off: '<path d="M16 4v10M9.2 8.2a9.5 9.5 0 1 0 13.6 0"/>'
++};
++// ==== TERRAIN END ====
++
+ /* ===== Sorgenti dei sensori ===== */
+ const SOURCES = ['phone', 'ble', 'serial'];
+ const SRC_NAME = { phone: 'Telefono', ble: 'Bluetooth', serial: 'USB' };
+@@ -1590,7 +1867,7 @@
+ // ==== SETTINGS END ====
+ const EXT_DEFAULTS = Object.freeze({ profile: 'text', baud: 115200, mountX: 'front', mountZ: 'up', skip: 0, unit: 'auto',
+   cSvc: '', cChar: '', cFmt: 'i16le', cOff: 0, cDiv: 16384, cUnit: 'g' });
+-const S = { settings: { ...DEFAULTS }, planes: [], planeId: null, orient: 'front', src: 'phone', ext: { ...EXT_DEFAULTS } };
++const S = { settings: { ...DEFAULTS }, planes: [], planeId: null, orient: 'front', src: 'phone', ext: { ...EXT_DEFAULTS }, terrain: { ...TERRAIN_DEFAULT } };
+ let storageOK = true;
+ 
+ function sanitizeExt(o) {
+@@ -1656,11 +1933,12 @@
+     S.orient = ORIENTS.includes(o.orient) ? o.orient : 'front';
+     S.src = SOURCES.includes(o.src) ? o.src : 'phone';
+     S.ext = sanitizeExt(o.ext);
++    S.terrain = sanitizeTerrain(o.terrain);   // V1.7: a parte da «settings», così il token non finisce nella copia di sicurezza
+   } catch (e) { /* dati rovinati: si riparte dai valori predefiniti */ }
+ }
+ function save() {
+   try {
+-    window.localStorage.setItem(LS_KEY, JSON.stringify({ dv: DATA_VER, settings: S.settings, planes: S.planes, planeId: S.planeId, orient: S.orient, src: S.src, ext: S.ext }));
++    window.localStorage.setItem(LS_KEY, JSON.stringify({ dv: DATA_VER, settings: S.settings, planes: S.planes, planeId: S.planeId, orient: S.orient, src: S.src, ext: S.ext, terrain: S.terrain }));
+     storageOK = true;
+   } catch (e) { storageOK = false; }
+   $('#storeWarn').hidden = storageOK;
+@@ -2331,7 +2609,7 @@
+ async function askTol() {
+   tolTimer = null;
+   const nv = parseFloat($('#fTol').value), old = S.settings.tol;
+-  if (!Number.isFinite(nv) || Math.abs(nv - old) < 1e-9 || $('#tab-setup').hidden) { tolRevert(); return; }
++  if (!Number.isFinite(nv) || Math.abs(nv - old) < 1e-9 || $('#tab-setup').hidden || S.terrain.on) { tolRevert(); return; }
+   const ans = await openDialog({
+     title: t('Salvare la nuova tolleranza?'),
+     text: t('Da ±{from}° a ±{to}°. Se hai toccato il cursore senza volerlo, scegli Non salvare.', { from: fmt1(old), to: fmt1(nv) }),
+@@ -2386,6 +2664,238 @@
+   $('#fCDiv').value = dec(S.ext.cDiv);
+   $('#fCUnit').value = S.ext.cUnit;
+   renderSrcUI();
++  renderTerrUI();
++}
++
++/* ===== Terreno: il servizio (V1.7) ===== */
++// Il GPS dice dove si è e se si è fermi; quando si è fermi, passati 15 secondi dall’ultima richiesta, si chiede a Mapbox che terreno c’è lì
++// (le regole sono nel blocco TERRAIN, provate senza browser). Le risposte di Mapbox restano solo in memoria: non si salvano e spariscono chiudendo l’app.
++// Il token si salva sul telefono ma non nella copia di sicurezza. Con il servizio spento non si usano né il GPS né la rete.
++const terr = { fixes: [], watch: null, geoErr: null, hadFix: false, busy: false, ctrl: null, gen: 0, out: null, lastReq: null, fails: 0, backoffUntil: 0, fatal: false,
++  timer: null, view: { kind: 'off' }, sig: '', icon: '' };
++const terrOnline = () => navigator.onLine !== false;
++const terrVisible = () => document.visibilityState !== 'hidden';
++function terrEnv(now) {
++  const T = S.terrain;
++  return { on: T.on, token: T.token, online: terrOnline(), visible: terrVisible(), fix: terrainFix(terr.fixes, now), still: terrainStill(terr.fixes, now), busy: terr.busy, fatal: terr.fatal,
++    out: terr.out, lastReq: terr.lastReq, fails: terr.fails, backoffUntil: terr.backoffUntil, geoErr: terr.geoErr, hadFix: terr.hadFix };
++}
++// La tolleranza che vale adesso: quella del terreno riconosciuto (con l’automatico acceso), altrimenti quella delle impostazioni.
++const terrTol = () => terrainTol(terr.view, S.settings.tol);
++// Le impostazioni con quella tolleranza (le stesse, se non cambia): è la configurazione che usano i calcoli della livella.
++function terrCfg() { const tol = terrTol(); return tol === S.settings.tol ? S.settings : { ...S.settings, tol }; }
++
++// GPS: una posizione ogni circa secondo. «Permesso negato» si dice; «posizione non trovata» e «tempo scaduto» sono momenti: il GPS continua a provare,
++// e senza posizioni recenti la pagina lo mostra.
++function terrGeoStart() {
++  if (terr.watch != null) return;
++  if (!navigator.geolocation) { terr.geoErr = 'unavailable'; return; }
++  try { terr.watch = navigator.geolocation.watchPosition(terrOnFix, terrOnGeoErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 }); }
++  catch (e) { terr.geoErr = 'unavailable'; }
++}
++function terrGeoStop() {
++  if (terr.watch != null) { try { navigator.geolocation.clearWatch(terr.watch); } catch (e) { /* niente */ } }
++  terr.watch = null; terr.fixes.length = 0;
++}
++function terrOnFix(pos) {
++  const c = pos && pos.coords;
++  if (!c || !Number.isFinite(c.latitude) || !Number.isFinite(c.longitude)) return;
++  const now = performance.now();
++  terr.geoErr = null; terr.hadFix = true;
++  terr.fixes.push({ t: now, lat: c.latitude, lon: c.longitude, acc: Number.isFinite(c.accuracy) ? c.accuracy : null, speed: Number.isFinite(c.speed) ? c.speed : null });
++  while (terr.fixes.length > 1 && now - terr.fixes[0].t > TERRAIN_STILL_MS + 1000) terr.fixes.shift();
++  terrTick();
++}
++function terrOnGeoErr(err) {
++  if (err && err.code === 1) { terr.geoErr = 'denied'; terr.fixes.length = 0; }
++  terrRefresh();
++}
++
++// Una richiesta a Mapbox. Ritorna { kind: 'ok' (id, why) | 'schema' | 'auth' | 'rate' | 'http' | 'net', code }; non lancia mai errori.
++// Niente cache del browser e niente cookie; il service worker non la vede (è un altro sito).
++async function terrRequest(lat, lon, token, reach) {
++  const ctrl = new AbortController();
++  terr.ctrl = ctrl;
++  const to = setTimeout(() => ctrl.abort(), TERRAIN_TIMEOUT_MS);
++  try {
++    const r = await fetch(terrainUrl(lat, lon, token), { signal: ctrl.signal, cache: 'no-store', credentials: 'omit' });
++    if (r.status === 401 || r.status === 403) return { kind: 'auth', code: r.status };
++    if (r.status === 429) return { kind: 'rate', code: 429 };
++    if (!r.ok) return { kind: 'http', code: r.status };
++    let json;
++    try { json = await r.json(); } catch (e) { return ctrl.signal.aborted ? { kind: 'net' } : { kind: 'schema' }; }
++    const c = terrainClassify(json, reach);
++    if (c.ok) return { kind: 'ok', id: c.id, why: c.why };
++    return c.why === 'schema' ? { kind: 'schema' } : { kind: 'ok', id: null, why: c.why };
++  } catch (e) { return { kind: 'net' }; }
++  finally { clearTimeout(to); if (terr.ctrl === ctrl) terr.ctrl = null; }
++}
++// La richiesta del servizio: parte solo se terrainDue() lo dice. L’esito (con il punto) resta in memoria e decide l’icona e la tolleranza.
++async function terrFetch(fix, now) {
++  const gen = terr.gen, pt = { lat: fix.lat, lon: fix.lon };
++  terr.busy = true; terr.lastReq = now;
++  const res = await terrRequest(pt.lat, pt.lon, S.terrain.token, terrainReach(fix.acc));
++  if (gen !== terr.gen) return;   // nel frattempo il servizio è stato spento, messo in pausa o il token è cambiato: la risposta non vale più
++  terr.busy = false;
++  res.pt = pt; terr.out = res;
++  if (res.kind === 'ok') { terr.fails = 0; terr.backoffUntil = 0; }
++  else if (res.kind === 'auth') terr.fatal = true;   // token rifiutato: non si insiste finché non cambia
++  else { terr.fails++; if (res.kind === 'rate') terr.backoffUntil = performance.now() + TERRAIN_RATE_MS; }
++  terrRefresh();
++}
++// Ogni secondo, e a ogni posizione nuova: si guarda se è ora di chiedere, poi si aggiorna ciò che si vede.
++function terrTick() {
++  if (!S.terrain.on) return;
++  const now = performance.now(), env = terrEnv(now);
++  if (terrainDue(env, now)) terrFetch(env.fix, now);
++  terrRefresh();
++}
++function terrRefresh() {
++  terr.view = terrainView(terrEnv(performance.now()));
++  const v = terr.view, sig = [v.kind, v.id, v.why, v.code, S.settings.tol, S.terrain.on, S.terrain.btn, LANG].join('|');
++  if (sig !== terr.sig) { terr.sig = sig; terrUI(); }
++}
++// Pausa (pagina nascosta) e ripresa: il GPS e il controllo si fermano; le risposte già arrivate restano.
++function terrPause() {
++  terr.gen++;
++  if (terr.ctrl) { try { terr.ctrl.abort(); } catch (e) { /* niente */ } }
++  terr.busy = false; terr.hadFix = false;
++  clearInterval(terr.timer); terr.timer = null;
++  terrGeoStop();
++}
++function terrResume() {
++  const T = S.terrain;
++  if (!T.on || !T.token || !terrVisible() || terr.timer != null) { terrRefresh(); return; }
++  terr.geoErr = null;
++  terrGeoStart();
++  terr.timer = setInterval(terrTick, 1000);
++  terrRefresh();
++}
++// Applica le impostazioni del terreno (all’avvio e a ogni cambio: interruttore, icona, token): ferma tutto, dimentica le risposte e riparte se serve.
++// L’ultimo istante di richiesta resta: spegnere e riaccendere non permette di chiedere più spesso di ogni 15 secondi.
++function terrApply() {
++  terrPause();
++  terr.out = null; terr.fails = 0; terr.backoffUntil = 0; terr.fatal = false; terr.geoErr = null;
++  terrResume();
++}
++
++// Nome corto per l’icona e testo che spiega lo stato nelle impostazioni.
++function terrShort(v) {
++  switch (v.kind) {
++    case 'terrain': return t(TERRAIN_NAME[v.id]);
++    case 'wait': return t('In attesa');
++    case 'nopos': return t('Niente GPS');
++    case 'offline': return t('Senza rete');
++    case 'unknown': return t('Sconosciuto');
++    default: return t('Auto spento');
++  }
++}
++// { s: 'live' | 'error' | '' (colore del riquadro), a: riga in evidenza, b: spiegazione }; man = la tolleranza delle impostazioni, già scritta.
++function terrStatus(v, man) {
++  const p = { tol: man, code: v.code };
++  switch (v.kind) {
++    case 'terrain': return { s: 'live', a: t(TERRAIN_DESC[v.id]), b: t('Tolleranza automatica ±{tol}°.', { tol: fmt1(TERRAIN_TOL[v.id]) }) };
++    case 'wait': return { s: '', a: t('In attesa'),
++      b: v.why === 'move' ? t('Il camper si muove: appena è fermo chiedo a Mapbox che terreno c’è. Intanto vale ±{tol}°.', p)
++        : v.why === 'ask' ? t('Chiedo a Mapbox che terreno c’è (una richiesta ogni 15 secondi al massimo). Intanto vale ±{tol}°.', p)
++          : t('Cerco il segnale GPS. Intanto vale ±{tol}°.', p) };
++    case 'nopos': return { s: 'error', a: t('Niente GPS'),
++      b: v.why === 'denied' ? t('Il telefono non permette a questa app di usare la posizione: attivala nelle impostazioni del sito o del browser. Vale ±{tol}°.', p)
++        : v.why === 'unavailable' ? t('Questo telefono o browser non offre la posizione. Vale ±{tol}°.', p)
++          : v.why === 'poor' ? t('Il segnale GPS è troppo debole (incertezza oltre 30 m). Vale ±{tol}°.', p)
++            : t('Nessuna posizione recente dal GPS. Vale ±{tol}°.', p) };
++    case 'offline': return { s: 'error', a: t('Senza rete'), b: t('Nessuna rete: non posso chiedere il terreno a Mapbox. Vale ±{tol}°.', p) };
++    case 'unknown': return { s: 'error', a: t('Terreno non riconosciuto'),
++      b: v.why === 'token' ? t('Manca il token Mapbox: incollalo qui sopra. Vale ±{tol}°.', p)
++        : v.why === 'empty' ? t('Mapbox non ha strade né aree vicino a questo punto. Vale ±{tol}°.', p)
++          : v.why === 'unknown' ? t('Mapbox ha solo elementi che non dicono niente sul terreno. Vale ±{tol}°.', p)
++            : v.why === 'schema' ? t('La risposta di Mapbox è diversa da quella attesa. Vale ±{tol}°.', p)
++              : v.why === 'auth' ? t('Mapbox rifiuta il token ({code}): controlla che sia giusto e pubblico. Vale ±{tol}°.', p)
++                : v.why === 'rate' ? t('Troppe richieste a Mapbox: aspetto un minuto. Vale ±{tol}°.', p)
++                  : v.why === 'http' ? t('Mapbox ha risposto con un errore ({code}). Vale ±{tol}°.', p)
++                    : t('Risposta di Mapbox non utilizzabile. Vale ±{tol}°.', p) };
++    default: return { s: '', a: t('Auto spento'), b: '' };
++  }
++}
++// Disegna l’icona sulla pagina del camper, il riquadro dello stato nelle impostazioni e la nota sui dati.
++function terrUI() {
++  const T = S.terrain, v = terr.view, btn = $('#terrBtn');
++  btn.hidden = !T.btn;
++  $('#terrAttr').hidden = !T.on;
++  if (T.btn) {
++    const key = v.kind === 'terrain' ? v.id : v.kind;
++    if (terr.icon !== key) { terr.icon = key; $('#terrIco').innerHTML = TERRAIN_ICON[key] || TERRAIN_ICON.unknown; }
++    btn.dataset.k = v.kind;
++    const name = terrShort(v), tol = fmt1(terrTol());
++    setText($('#terrName'), name); setText($('#terrTolTxt'), '±' + tol + '°');
++    const lab = t('{name}, tolleranza ±{tol}°. {act}', { name, tol, act: t(T.on ? 'Tocca per spegnere la tolleranza automatica.' : 'Tocca per accendere la tolleranza automatica.') });
++    btn.setAttribute('aria-label', lab); btn.setAttribute('title', lab); btn.setAttribute('aria-pressed', String(T.on));
++  }
++  const st = terrStatus(v, fmt1(S.settings.tol));
++  $('#terrStat').dataset.state = st.s;
++  setText($('#terrStatT'), st.a); setText($('#terrStatD'), st.b);
++}
++// Impostazioni: interruttore, riquadro del token, cursore grigio quando l’automatico è acceso.
++function renderTerrUI() {
++  const T = S.terrain, fld = $('#fMbToken');
++  $('#fAutoTol').checked = T.on;
++  $('#autoBox').hidden = !T.on;
++  $('#fTol').disabled = T.on;
++  $('#tolField').classList.toggle('dim', T.on);
++  $('#tolHint').hidden = T.on; $('#tolAutoHint').hidden = !T.on;
++  if (document.activeElement !== fld) fld.value = T.token;
++  terr.sig = ''; terrRefresh();
++}
++// Accende o spegne. Dall’icona (keepBtn) l’icona resta, per poter riaccendere; dall’interruttore spento l’icona sparisce.
++// La prima volta si dice che cosa si manda a Mapbox e si chiede conferma.
++async function terrSetOn(on, keepBtn) {
++  const T = S.terrain;
++  if (on && !T.ok) {
++    const ans = await openDialog({
++      title: t('Attivare la tolleranza automatica?'),
++      text: t('Con il camper fermo l’app manda a Mapbox il tuo token e le coordinate del punto in cui sei (al massimo ogni 15 secondi) per sapere che terreno c’è, e usa il GPS del telefono. Le risposte non vengono salvate.'),
++      buttons: [{ value: 'no', label: t('Annulla'), alt: true }, { value: 'yes', label: t('Attiva') }],
++      cancel: 'no', focus: 'no'
++    });
++    if (ans !== 'yes') { renderTerrUI(); return; }
++    T.ok = true;
++  }
++  T.on = on;
++  if (on) T.btn = true; else if (!keepBtn) T.btn = false;
++  save(); terrApply(); renderTerrUI(); render();
++}
++const terrSay = (s, err) => { const m = $('#mbMsg'); setText(m, s); m.classList.toggle('err', !!err); };
++const terrTokenMsg = k => (k === 'empty' ? t('Metti prima il token.')
++  : k === 'secret' ? t('Questo è un token segreto (sk. o tk.): in un’app non va mai messo. Crea un token pubblico, che inizia con pk.')
++    : t('Non sembra un token pubblico di Mapbox: deve cominciare con pk.'));
++function terrTokenChanged(e) {
++  const el = e.target, v = el.value.trim(), k = terrainTokenKind(v), T = S.terrain;
++  if (k === 'empty') {
++    if (T.token) { T.token = ''; save(); terrApply(); terrSay(t('Token cancellato.')); } else terrSay('');
++    renderTerrUI(); return;
++  }
++  if (k !== 'ok') { terrSay(terrTokenMsg(k), true); return; }   // il testo resta nel campo (così si corregge); non si salva, e «Prova il token» lo rifiuta con lo stesso messaggio
++  if (v === T.token) { terrSay(''); return; }
++  T.token = v; save(); terrApply(); terrSay(t('Token salvato.')); renderTerrUI();
++}
++// «Prova il token»: una richiesta a un punto fisso (Roma), non alla posizione dell’utente; rispetta anche lei i 15 secondi.
++let terrTesting = false;
++async function terrTest() {
++  if (terrTesting) return;
++  const v = $('#fMbToken').value.trim(), k = terrainTokenKind(v);
++  if (k !== 'ok') { terrSay(terrTokenMsg(k), true); return; }
++  if (!terrOnline()) { terrSay(t('Nessuna rete: non posso provare il token adesso.'), true); return; }
++  const now = performance.now();
++  if (terr.lastReq != null && now - terr.lastReq < TERRAIN_GAP_MS) { terrSay(t('Aspetta qualche secondo: tra due richieste a Mapbox passano almeno 15 secondi.'), true); return; }
++  terrTesting = true; terr.lastReq = now; $('#mbTest').disabled = true; terrSay(t('Provo…'));
++  const r = await terrRequest(TERRAIN_TEST_PT.lat, TERRAIN_TEST_PT.lon, v, terrainReach(null));
++  terrTesting = false; $('#mbTest').disabled = false;
++  if (r.kind === 'ok') terrSay(t('Il token funziona: Mapbox ha risposto.'));
++  else if (r.kind === 'auth') terrSay(t('Mapbox rifiuta il token ({code}). Controlla che sia giusto, pubblico e che le sue restrizioni di indirizzo (URL) includano questa pagina.', { code: r.code }), true);
++  else if (r.kind === 'rate') terrSay(t('Troppe richieste a Mapbox: riprova fra un minuto.'), true);
++  else if (r.kind === 'http') terrSay(t('Mapbox ha risposto con un errore ({code}).', { code: r.code }), true);
++  else if (r.kind === 'schema') terrSay(t('Mapbox ha risposto in modo inatteso.'), true);
++  else terrSay(t('Nessuna risposta da Mapbox: controlla la rete.'), true);
+ }
+ 
+ // ==== BRAY START ====
+@@ -2640,11 +3150,11 @@
+ let wasLevel = false, alertWas = false, lastBeep = 0, lastLifts = null;
+ let wasIdeal = false, lastIdeal = null;   // V1.6, «per stare ancora meglio»: già entro IDEAL_TOL all’ultima misura, e i rialzi suggeriti l’ultima volta
+ // done: il camper è in piano; err: inclinazione ancora da togliere (gradi, il valore maggiore fra beccheggio e rollio).
+-function alertsTick(done, err, now) {
++function alertsTick(done, err, now, tol = S.settings.tol) {
+   if (!S.settings.alerts) { alertWas = done; return; }
+   if (done) {
+     if (!alertWas) { beep(880, 0.12, 0.25); setTimeout(() => beep(1175, 0.18, 0.25), 150); buzz([120, 80, 120]); }
+-  } else if (now - lastBeep > clamp(220 + (err - S.settings.tol) * 420, 220, 1600)) {
++  } else if (now - lastBeep > clamp(220 + (err - tol) * 420, 220, 1600)) {
+     beep(660, 0.07, 0.18); lastBeep = now;
+   }
+   alertWas = done;
+@@ -2836,7 +3346,7 @@
+   showFix(null);
+   setChip(sim.on ? 'sim' : 'live', t(sim.on ? 'Simulazione' : (S.src === 'phone' ? 'Sensori attivi' : 'Sensore esterno')));
+ 
+-  const cfg = S.settings;
++  const cfg = terrCfg();   // V1.7: con la tolleranza automatica e un terreno riconosciuto, la tolleranza è quella del terreno; altrimenti sono le impostazioni
+   const u = chassisUp(st.g, currentMount(), currentPlane());
+   const res = computeLifts(u, cfg, lastLifts);
+   const err = Math.max(Math.abs(res.pitch), Math.abs(res.roll));
+@@ -2857,7 +3367,7 @@
+   if (bray.tick(S.settings.bray, level, !moving, now)) tryBray();
+ 
+   // bolla
+-  const range = Math.max(3, cfg.tol * 3), travel = 49;
++  const range = terr.view.kind === 'terrain' ? TERRAIN_RANGE : Math.max(3, cfg.tol * 3), travel = 49;   // con il terreno la scala è fissa: l’anello cresce da 0,5° a 2°
+   let vx = -res.roll / range, vy = -res.pitch / range;
+   const len = Math.hypot(vx, vy);
+   if (len > 1) { vx /= len; vy /= len; }
+@@ -2921,7 +3431,7 @@
+   else if (cfg.bray && !audioRunning()) note = t('Tocca lo schermo una volta per attivare il raglio: il telefono tiene i suoni bloccati finché non lo tocchi.');
+   setNotice(note);
+ 
+-  alertsTick(level, err, now);
++  alertsTick(level, err, now, cfg.tol);
+   wasLevel = level;
+   updateDiag(st, now);
+ }
+@@ -3153,7 +3663,7 @@
+   liftSig = '';
+   initSettings();
+   renderOrientAll(); renderPlaneSelect(); renderPlaneList(); renderViewUI(); renderThemeUI(); renderLangUI(); renderResetLabel();
+-  ['#capMsg', '#bkMsg', '#mountMsg', '#brayMsg', '#appMsg'].forEach(s => { if (!(s === '#capMsg' && capturing)) setText($(s), ''); });
++  ['#capMsg', '#bkMsg', '#mountMsg', '#brayMsg', '#appMsg', '#mbMsg'].forEach(s => { if (!(s === '#capMsg' && capturing)) setText($(s), ''); });
+   appRender();
+   if (!appState.standalone && appHttp()) appRunChecks();   // i controlli dell’installazione si riscrivono nella nuova lingua
+   render();
+@@ -3234,6 +3744,13 @@
+     try { await loadBray(); if (actx.state !== 'running') await actx.resume(); } catch (e) { /* lo dice il messaggio qui sotto */ }
+     setText(msg, playBray() ? '' : t('Il suono non parte: controlla il volume multimediale del telefono.'));
+   });
++  $('#fAutoTol').addEventListener('change', e => terrSetOn(e.target.checked, false));
++  $('#terrBtn').addEventListener('click', () => terrSetOn(!S.terrain.on, true));
++  $('#fMbToken').addEventListener('change', terrTokenChanged);
++  $('#mbTest').addEventListener('click', terrTest);
++  window.addEventListener('online', () => { terrRefresh(); terrTick(); });
++  window.addEventListener('offline', terrRefresh);
++  document.addEventListener('visibilitychange', () => { if (terrVisible()) terrResume(); else terrPause(); });
+   $('#fWake').addEventListener('change', e => { S.settings.wake = e.target.checked; save(); if (e.target.checked) keepAwake(); else releaseAwake(); });
+   $('#fInvert').addEventListener('change', e => { S.settings.invert = e.target.checked; buf.length = 0; save(); render(); });
+   $('#simOn').addEventListener('change', e => setSim(e.target.checked));
+@@ -3245,6 +3762,7 @@
+     if (!resetArmed) { resetArmed = true; renderResetLabel(); resetTimer = setTimeout(() => { resetArmed = false; renderResetLabel(); }, 4000); return; }
+     clearTimeout(resetTimer); resetArmed = false; renderResetLabel();
+     S.settings = { ...DEFAULTS, lang: S.settings.lang, theme: S.settings.theme };   // la lingua e il tema restano quelli scelti
++    S.terrain = { ...S.terrain, on: false, btn: false }; terrApply();   // la tolleranza automatica torna spenta (il token resta)
+     initSettings(); save(); render();
+   });
+ 
+@@ -3264,6 +3782,7 @@
+   keepAwake();
+   if (navigator.serial && navigator.serial.addEventListener) navigator.serial.addEventListener('connect', () => serialAuto());
+   serialAuto();
++  terrApply();
+   applyView(false);
+   let last = 0;
+   const frame = ts => { if (ts - last > 90) { last = ts; render(); } requestAnimationFrame(frame); };
