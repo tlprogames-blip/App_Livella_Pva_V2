@@ -49,6 +49,7 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 - `node tests/run-all.mjs`: tutti i controlli superati, con il file nuovo `tests/test-dash.mjs` (38 controlli: telefono piatto escluso, alzato da 30° a 100° in verticale e in orizzontale, supporto storto, zero nel punto di salvataggio, «Parte alta» ignorata, sensore esterno, copia di sicurezza).
 - `node tests/mutation-check.mjs`: tutte le 167 mutazioni rilevate.
 - Nel browser `tests/ui/ui_test_dash.py` (nuovo): telefono in piedi con sensori finti, piano memorizzato, 2,0° e 1,5° letti giusti e uguali al telefono piatto, riapertura, copia di sicurezza, faccia in giù, telefono girato di lato, vista orizzontale (avviso e rifiuto), inglese.
+- Serie completa nel browser (`python3 tests/ui/run-ui.py`, Chromium 1243): 19 file su 20 superati. In `ui_test_terrain.py` 6 controlli di contrasto del tema chiaro falliscono (icona del terreno spenta, 4,41:1 invece di 4,5:1): **falliscono uguali sulla V1.7.1** con lo stesso Chromium, quindi non vengono da questa modifica; non corretti (fuori dalla richiesta).
 - **Mai provato su un telefono vero né su un cruscotto vero**: tutto è Chrome del computer con sensori finti. Da provare sul Pixel: memorizzare il piano sul supporto con il camper in piano, poi controllare con una livella a bolla o con il telefono piatto sul pavimento.
 
 ---
