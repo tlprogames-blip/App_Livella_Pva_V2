@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Controlla che i file congelati della versione 1.8 non siano stati modificati: ricalcola gli SHA-256 e li confronta con SHA256SUMS.txt.
+// Controlla che i file congelati della versione 1.9 non siano stati modificati: ricalcola gli SHA-256 e li confronta con SHA256SUMS.txt.
 //   node tools/verify-release.mjs
-// Controlla anche che DonkeyLevel_V1.8.html (il file ufficiale) sia identico a release/index.html.
+// Controlla anche che DonkeyLevel_V1.9.html (il file ufficiale) sia identico a release/index.html.
 // Le versioni precedenti (archivio/DonkeyLevel_V1.0.html, _V1.1.html, _V1.2.html, _V1.3.html, _V1.3.1.html, _V1.3.2.html, _V1.3.3.html, _V1.4.html, _V1.5.html, _V1.6.html e _V1.7.html) sono nell'elenco: devono restare intatte.
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -21,8 +21,8 @@ for (const line of readFileSync(join(ROOT, 'SHA256SUMS.txt'), 'utf8').split(/\r?
   else if (sha(p) !== m[1]) { console.log('MODIFICATO ' + m[2]); bad++; }
   else console.log('OK        ' + m[2]);
 }
-const same = existsSync(join(ROOT, 'DonkeyLevel_V1.8.html')) && sha(join(ROOT, 'DonkeyLevel_V1.8.html')) === sha(join(ROOT, 'release/index.html'));
-console.log((same ? 'OK        ' : 'DIVERSI   ') + 'DonkeyLevel_V1.8.html e release/index.html');
+const same = existsSync(join(ROOT, 'DonkeyLevel_V1.9.html')) && sha(join(ROOT, 'DonkeyLevel_V1.9.html')) === sha(join(ROOT, 'release/index.html'));
+console.log((same ? 'OK        ' : 'DIVERSI   ') + 'DonkeyLevel_V1.9.html e release/index.html');
 if (!same) bad++;
-console.log(bad ? '\nATTENZIONE: ' + bad + ' problemi: la release non coincide più con la versione 1.8 congelata.' : '\nTutti i ' + n + ' file congelati coincidono con la versione 1.8.');
+console.log(bad ? '\nATTENZIONE: ' + bad + ' problemi: la release non coincide più con la versione 1.9 congelata.' : '\nTutti i ' + n + ' file congelati coincidono con la versione 1.9.');
 process.exit(bad ? 1 : 0);

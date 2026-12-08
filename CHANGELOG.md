@@ -6,6 +6,50 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 
 ---
 
+## [1.9] — 2026-12-08 — Sicurezza in viaggio, motore acceso e silenzio mentre si memorizza il piano
+
+**Richiesta (2026-12-08, 15:14):** «1 quando registriamo un nuovo piano disabilitiamo il suono e vibrazione perché muovono il telefono. 2 quando viene rilevata una vibrazione (motore che vibra) attiviamo il filtro motori vintage e mostriamo una icona accesa col simbolo del motore che vibra nella cabina del camper. […] Quando l'app rileva che il camper è in viaggio (oltre 10 km orari) mostra le schermate di sicurezza […] e torna alla bolla quando si rallenta.» Con le immagini (zona dell'icona, esempio dell'icona neon, quattro schermate di sicurezza) in `/mnt/project-files/prossima-versione/`.
+**Decisioni dell'utente (15:16–15:20):** GPS per i 10 km/h **acceso di serie**; **senza dati di velocità non si mostra lo sfondo scuro**; «filtro motori vintage» = con il motore acceso una media più lunga delle misure, così la bolla non balla; per l'orizzontale inglese la versione nuova.
+
+**File ufficiale:** `DonkeyLevel_V1.9.html` — 798.704 (177.165 più della V1.8) byte — SHA-256 `823f28d70e458148956dbf01d3f750aabe4664113eeb4fd85a5d134609d90716`. Identico a `release/index.html` e a `index.html` nella radice. La V1.8 è in `archivio/DonkeyLevel_V1.8.html` (intatta). Cache del service worker: `donkey-level-v1.9`. **Non dichiarata stabile.** Quasi tutto l’aumento sono le quattro schermate di sicurezza (WebP incorporate, circa 121 KB prima della codifica base64).
+
+### Che cosa cambia per l'utente
+1. **«Memorizza piano» in silenzio.** Dal tocco su «Memorizza piano» fino al risultato: niente bip, niente vibrazione «in piano», niente raglio; un raglio o una vibrazione già in corso si fermano subito. Dopo, tutto torna come prima.
+2. **Motore acceso.** Quando il telefono vibra come con il motore acceso (per almeno 2 secondi, con il telefono fermo «in media»), nella cabina del camper disegnato si accende un'**icona neon del motore che vibra** (arancione come l'esempio; nel tema chiaro arancione scuro) e parte il **«filtro motori vintage»**: la bolla e i numeri usano la media degli ultimi **3 secondi** (invece di 0,8), fatta a blocchi di 0,25 s, così la vibrazione si annulla e non compare «In movimento». Con il filtro si può anche memorizzare un piano. L'icona si spegne dopo 4 secondi senza vibrazione (niente lampeggi). In Impostazioni › Diagnostica sensori c'è una riga nuova: «Vibrazione: … m/s² · motore: acceso/spento».
+3. **Sicurezza in viaggio.** Con il GPS, quando il camper supera **10 km/h** (due posizioni di fila) l'app viene coperta dalla **schermata di sicurezza** («Ciuchino Level · disponibile solo quando rallenterai» / «Donkey Level · locked until you slow down»): l'immagine segue la lingua dell'app e il verso dello schermo (verticale o orizzontale). Sotto **8 km/h** torna la bolla. La schermata copre tutto, l'app sotto è ferma e muta.
+   - **Acceso di serie**, con l'interruttore nuovo in Impostazioni › Uso: «Sicurezza in viaggio: oltre 10 km/h (GPS) l'app si blocca e torna alla bolla quando rallenti». Alla prima apertura il telefono chiede il permesso della posizione.
+   - **Senza dati non c'è sfondo scuro:** permesso negato, GPS assente, posizioni senza velocità o nessuna posizione da 20 secondi → la livella resta usabile. Con il permesso negato Impostazioni lo dice e spiega dove consentirlo.
+   - Il GPS si ascolta solo con l'app in vista e mai su iPhone/iPad (dove compare il popup dell'asino).
+
+### Cambia nel codice (`src/template.html`, 231 righe aggiunte e 10 tolte rispetto alla V1.8)
+- **Nuovo blocco puro `DRIVE`** (prima di `SETTINGS`): `vibLevel` (media quadratica delle differenze fra misure consecutive), `blockStats` (media a blocchi), `engineNext` (acceso/spento con isteresi), `fixSpeed` (velocità da `coords.speed` o, solo con posizioni precise, da due posizioni), `driveNext`/`driveLocked` (blocco oltre 10 km/h, sblocco sotto 8, nessun dato da 20 s = libero).
+- `renderCore`: `engineUpdate` e `liveStats` (con il motore acceso la media lunga a blocchi), icona `#engIco` nel disegno `#rig`; raglio e avvisi tacciono con `quiet()` (misura in corso o schermata di sicurezza); `hush()` ferma raglio e vibrazione.
+- `capturePlane`: `hush()` all'inizio e, con il motore acceso, la media a blocchi per la misura.
+- Controllore «In viaggio» (`driveApply`, `driveStart`, `driveStop`, `driveOnFix`, `driveRender`), `#driveLock` con le due immagini; `render()` chiama `driveRender()` a ogni disegno.
+- Impostazioni: voce nuova `drive` (di serie `true`; chi ha dati salvati senza questa voce la trova accesa). **La chiave del salvataggio `camper-in-piano.v1` e il campo `app` della copia di sicurezza non cambiano.**
+- `tools/build.mjs`: quattro segnaposto nuovi (`__DRIVE_IT_P_B64__`, `__DRIVE_IT_L_B64__`, `__DRIVE_EN_P_B64__`, `__DRIVE_EN_L_B64__`) per le immagini di `src/assets/sicurezza/` (WebP qualità 70 fatte dagli originali dell'utente, conservati in `src/assets/originali/sicurezza/`; l'esempio dell'icona in `src/assets/originali/icona-motore-esempio.jpg`).
+- Sette testi nuovi, ognuno con la sua voce inglese (`EN`).
+
+### Interpretazioni da confermare
+- **Soglie della vibrazione stimate, non misurate:** acceso sopra 0,07 m/s², spento sotto 0,045 m/s² (il rumore di un telefono fermo è circa 0,02–0,03). Vanno controllate sul camper: la riga in Diagnostica sensori mostra il valore con il motore spento e acceso.
+- **Sblocco sotto 8 km/h** (non 10): così a 9–11 km/h la schermata non va e viene. Blocco alla **seconda** posizione oltre 10 km/h (circa 1–2 secondi), per non bloccare per un salto del GPS.
+- Nessun pulsante per uscire dalla schermata di sicurezza (anche per il passeggero): si esce rallentando o, da fermi, spegnendo l'interruttore.
+
+### Limiti noti
+- In galleria o senza segnale per più di 20 secondi la schermata sparisce anche se si sta guidando (regola «senza dati niente sfondo scuro»).
+- La vibrazione si misura solo con almeno 20 misure al secondo (il Pixel ne dà circa 60). Con il telefono tenuto in mano l'icona di solito non si accende (serve il telefono fermo «in media»), ma non è garantito.
+- Il motore che vibra pochissimo (o un supporto molto morbido) può non essere riconosciuto: in quel caso tutto resta come nella V1.8.
+
+### Prove
+- `node tests/run-all.mjs`: tutti i controlli superati, con il file nuovo `tests/test-drive.mjs` (41 controlli: vibrazione con motore finto a 13 e 27 Hz, filtro a blocchi, isteresi dell'icona, velocità dal GPS, viaggio simulato con semaforo e parcheggio).
+- Nel browser `tests/ui/ui_test_drive.py` (nuovo, sensori e GPS finti): schermata a 15 km/h e via a 5, le quattro immagini giuste per lingua e verso, app ferma sotto, permesso negato, interruttore spento; icona del motore con vibrazione finta, bolla non «in movimento», piano memorizzato con il motore acceso, icona spenta dopo la vibrazione; nessuna vibrazione mentre si memorizza il piano e avvisi di nuovo attivi dopo.
+- Serie completa nel browser (`python3 tests/ui/run-ui.py`, Chromium 1243, 21 file): tutti i file superati tranne i 6 controlli di contrasto del tema chiaro in `ui_test_terrain.py` (icona del terreno spenta, 4,41:1), che **falliscono uguali dalla V1.7.1** con questo Chromium (1243) e non vengono da questa modifica. Tre prove vecchie sono state adattate al comportamento nuovo, non allentate: `ui_test_theme.py` (le impostazioni di serie hanno la voce `drive`), `ui_test_terrain.py` (spegne la sicurezza in viaggio nelle sue pagine, perché conta gli ascolti del GPS del terreno; dopo «Ripristina» resta acceso solo il GPS della sicurezza in viaggio), `test-i18n.mjs` e `test-settings.mjs` (la voce `drive`).
+- `node tests/mutation-check.mjs`: tutte le 181 mutazioni rilevate (14 rotture nuove per il blocco `DRIVE`; le tre del tema e del GPS del terreno cercano ora un testo più lungo, perché il GPS è usato in due punti).
+- Un dettaglio trovato con le prove: nella **simulazione** (Impostazioni › Diagnostica) il motore non viene mai riconosciuto. Una prova del raglio fa oscillare la bolla simulata di 3° otto volte al secondo e il filtro la scambiava per il motore; sul telefono vero un'oscillazione così del camper non è realistica, ma nella simulazione il motore semplicemente non c'è. La serie completa era girata prima di questa correzione di una riga (che vale solo in simulazione); dopo sono stati rifatti `ui_test_bray`, `ui_test_theme`, `ui_test_terrain` e `ui_test_drive`.
+- **Mai provato su un telefono vero né su un camper vero**: GPS, sensori e vibrazione del motore sono tutti simulati in Chrome del computer. Da provare sul Pixel: guidare oltre 10 km/h e rallentare; motore acceso con il telefono sul supporto (guardare la riga «Vibrazione» in Diagnostica con il motore spento e acceso); memorizzare un piano con i bip attivi.
+
+---
+
 ## [1.8] — 2026-12-08 — Piano di riferimento anche con il telefono in piedi (sul cruscotto)
 
 **Richiesta (2026-12-08):** «Vorrei poter creare un piano di riferimento anche con il telefono quasi verticale per permettere l'utilizzo su un cruscotto.»

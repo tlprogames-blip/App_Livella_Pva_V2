@@ -22,11 +22,11 @@ Il file vuoto `.nojekyll` dice a GitHub Pages di pubblicare i file così come so
 | `tools/` | `build.mjs`, `verify-release.mjs`, `check-pages.mjs` e altri strumenti |
 | `tests/` | prove dei calcoli (Node) e `ui/` prove nel browser (Python + Playwright) |
 | `release/` | i 7 file della versione attuale, prodotti dalla build |
-| `archivio/` | i file ufficiali delle versioni passate (V1.0–V1.7.1), da non modificare |
+| `archivio/` | i file ufficiali delle versioni passate (V1.0–V1.8), da non modificare |
 | `docs/` | ricerca su Mapbox, schermate, verbali delle prove |
-| `DonkeyLevel_V1.8.html` | il file ufficiale della versione attuale (= `release/index.html`) |
+| `DonkeyLevel_V1.9.html` | il file ufficiale della versione attuale (= `release/index.html`) |
 | `SHA256SUMS.txt` | le impronte che congelano le versioni consegnate |
-| `CHANGELOG.md`, `RIEPILOGO_PASSAGGIO_V1.7.1.md`, `RIPARTIRE_QUI.md`, `PROJECT_STATE.md`, `README.md`, `FILES.md`, `STORICO_VERSIONI.md` | i documenti (`CHANGELOG.md` arriva alla V1.8, il riepilogo alla V1.7.1, gli altri alla V1.7) |
+| `CHANGELOG.md`, `RIEPILOGO_PASSAGGIO_V1.7.1.md`, `RIPARTIRE_QUI.md`, `PROJECT_STATE.md`, `README.md`, `FILES.md`, `STORICO_VERSIONI.md` | i documenti (`CHANGELOG.md` arriva alla V1.9, il riepilogo alla V1.7.1, gli altri alla V1.7) |
 
 ## Controlli
 

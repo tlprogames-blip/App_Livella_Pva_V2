@@ -9,6 +9,7 @@
 //   <!--__ICON__-->      la piccola icona della linguetta del browser (favicon 64 px) in base64 e il collegamento all'icona di Apple
 //   __BRAY_B64__         il file mp3 del raglio in base64
 //   __DONKEY_B64__       l’immagine dell’asino del popup per iPhone e iPad (WebP) in base64
+//   __DRIVE_xx_y_B64__   (V1.9) le quattro schermate di sicurezza in viaggio (WebP): italiano e inglese, verticale (P) e orizzontale (L)
 // Poi copia accanto a index.html: sw.js, manifest.webmanifest e le quattro icone (servono all'installazione).
 // Non ci sono dipendenze: basta Node 18 o più recente.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -27,15 +28,17 @@ const css = [
 ].join('\n');
 
 const tpl = readFileSync(src('template.html'), 'utf8');
-for (const marker of ['/*__FONTS__*/', '<!--__ICON__-->', '__BRAY_B64__', '__DONKEY_B64__']) {
+const DRIVE = { __DRIVE_IT_P_B64__: 'it-verticale', __DRIVE_IT_L_B64__: 'it-orizzontale', __DRIVE_EN_P_B64__: 'en-verticale', __DRIVE_EN_L_B64__: 'en-orizzontale' };
+for (const marker of ['/*__FONTS__*/', '<!--__ICON__-->', '__BRAY_B64__', '__DONKEY_B64__', ...Object.keys(DRIVE)]) {
   if (!tpl.includes(marker)) throw new Error('segnaposto mancante in src/template.html: ' + marker);
 }
 const iconTags = `<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,${b64('assets/favicon-64.png')}">\n<link rel="apple-touch-icon" href="icon-maskable-512.png">`;
-const html = tpl
+let html = tpl
   .replace('/*__FONTS__*/', () => css)
   .replace('<!--__ICON__-->', () => iconTags)
   .replace('__BRAY_B64__', () => b64('assets/raglio_originale.mp3'))
   .replace('__DONKEY_B64__', () => b64('assets/ciuchino-android.webp'));
+for (const [marker, file] of Object.entries(DRIVE)) html = html.replace(marker, () => b64('assets/sicurezza/' + file + '.webp'));
 
 const out = {
   'index.html': Buffer.from(html, 'utf8'),
