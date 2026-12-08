@@ -1,0 +1,20 @@
+# Controlli automatici a ogni modifica: impronte delle versioni, build dai sorgenti,
+# prove dei calcoli e file pubblicati identici a release/. Solo Node, nessun pacchetto.
+name: Controlli
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  controlli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/verify-release.mjs
+      - run: node tools/build.mjs --check
+      - run: node tests/run-all.mjs
+      - run: node tools/check-pages.mjs

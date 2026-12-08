@@ -1,0 +1,207 @@
+--- V1.4/src/template.html
++++ V1.5/src/template.html
+@@ -3,30 +3,33 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+-<meta name="color-scheme" content="light dark">
+-<meta name="theme-color" content="#EDF1EC" media="(prefers-color-scheme: light)">
+-<meta name="theme-color" content="#0D1310" media="(prefers-color-scheme: dark)">
++<meta name="color-scheme" content="dark">
++<meta name="theme-color" content="#0D1310">
++<script>
++/* Tema (V1.5): se nel telefono è salvato il chiaro, lo metto prima del primo disegno, così non lampeggia lo scuro. Stessa regola di applyTheme(): vale solo «light», ogni altra cosa è scuro. */
++try { if (JSON.parse(localStorage.getItem('camper-in-piano.v1')).settings.theme === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { /* niente di salvato: resta lo scuro */ }
++</script>
+ <title>Donkey Level</title>
+ <!--__ICON__-->
+ <link rel="manifest" href="manifest.webmanifest">
+ <style>
+ /* Strumento da campo: stato in alto, livella a bolla al centro con le ruote annotate in cm di cuneo, tre schede in basso. */
++/* Colori (V1.5): di serie lo scuro; il chiaro si sceglie in Impostazioni e mette data-theme="light" sull’elemento <html>. Fino alla V1.4 il tema seguiva quello del telefono. */
+ :root{
++  --bg:#0D1310; --panel:#16201A; --ink:#E6EEE8; --ink-2:#9BAEA2; --rule:#27352C;
++  --vial:#6E8420; --vial-edge:#A7BE3A; --bubble:#F2F8CF;
++  --go:#4BD488; --go-bg:#11301F; --lift:#FF8A3D; --lift-bg:#3B2312; --warn:#FDBA74; --stop:#FF7085; --stop-bg:#3A121A;
++  --btn:#E6EEE8; --btn-ink:#0D1310; --tyre:#62786A;
++  --font-text:"Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
++  --font-display:"Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
++  color-scheme:dark;
++}
++:root[data-theme="light"]{
+   --bg:#EDF1EC; --panel:#FAFBF8; --ink:#16221C; --ink-2:#4F6158; --rule:#CBD6CE;
+   --vial:#D9E77A; --vial-edge:#8FA52C; --bubble:#FBFFE6;
+   --go:#17803F; --go-bg:#D9F2E2; --lift:#C84700; --lift-bg:#FFE6D4; --warn:#9A3412; --stop:#C0102B; --stop-bg:#FFE4E8;
+   --btn:#16221C; --btn-ink:#FAFBF8; --tyre:#16221C;
+-  --font-text:"Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+-  --font-display:"Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+-  color-scheme:light dark;
+-}
+-@media (prefers-color-scheme: dark){
+-  :root{
+-    --bg:#0D1310; --panel:#16201A; --ink:#E6EEE8; --ink-2:#9BAEA2; --rule:#27352C;
+-    --vial:#6E8420; --vial-edge:#A7BE3A; --bubble:#F2F8CF;
+-    --go:#4BD488; --go-bg:#11301F; --lift:#FF8A3D; --lift-bg:#3B2312; --warn:#FDBA74; --stop:#FF7085; --stop-bg:#3A121A;
+-    --btn:#E6EEE8; --btn-ink:#0D1310; --tyre:#62786A;
+-  }
++  color-scheme:light;
+ }
+ *{box-sizing:border-box}
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@@ -490,6 +493,11 @@
+         <div class="seg s2 txt" role="radiogroup" aria-label="Lingua · Language" id="langSeg"></div>
+       </div>
+ 
++      <div class="panel stack" id="themePanel">
++        <h2>Tema</h2>
++        <div class="seg s2" role="radiogroup" aria-label="Tema dell’app" id="themeSeg"></div>
++      </div>
++
+       <div class="panel stack" id="viewPanel">
+         <h2>Visualizzazione</h2>
+         <div class="seg s2" role="radiogroup" aria-label="Come mostrare l’app" id="viewSeg"></div>
+@@ -631,7 +639,7 @@
+         <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
+       </div>
+       <div class="cap" id="shareMsg" role="status"></div>
+-      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.4 · i dati restano su questo telefono</p>
++      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.5 · i dati restano su questo telefono</p>
+     </section>
+   </main>
+ 
+@@ -1150,7 +1158,7 @@
+   'Diagnostica sensori': 'Sensor diagnostics',
+   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
+   'Ripristina impostazioni predefinite': 'Restore default settings',
+-  'Ciuchino Level · versione 1.4 · i dati restano su questo telefono': 'Donkey Level · version 1.4 · your data stays on this phone',
++  'Ciuchino Level · versione 1.5 · i dati restano su questo telefono': 'Donkey Level · version 1.5 · your data stays on this phone',
+   'Livella': 'Level',
+   'Piani': 'References',
+   'Impostazioni': 'Settings',
+@@ -1164,6 +1172,10 @@
+   'Incolla qui i dati da ripristinare': 'Paste the data to restore here',
+   'Dati da ripristinare': 'Data to restore',
+   'Come mostrare l’app': 'How to show the app',
++  'Tema': 'Theme',
++  'Tema dell’app': 'App theme',
++  'Scuro': 'Dark',
++  'Chiaro': 'Light',
+   'Da dove arrivano le misure': 'Where the measurements come from',
+   'es. ffe5 o il codice completo': 'e.g. ffe5 or the full code',
+   'es. ffe4 o il codice completo': 'e.g. ffe4 or the full code',
+@@ -1525,11 +1537,13 @@
+ // Nome interno: NON rinominare (con un altro nome l'app non troverebbe più i piani e le impostazioni già salvati sul telefono).
+ const LS_KEY = 'camper-in-piano.v1';
+ const VIEWS = ['portrait', 'land'];
++const THEME_NAME = { dark: 'Scuro', light: 'Chiaro' };
++const THEME_COLOR = { dark: '#0D1310', light: '#EDF1EC' };   // colore della barra del browser: lo stesso dello sfondo (--bg)
+ // ==== SETTINGS START ====
+ // Valori predefiniti delle impostazioni e tre regole della V1.3 che non toccano la pagina (si provano senza browser):
+ // il vecchio predefinito della tolleranza, la parte alta del telefono scelta per l’orizzontale, quella di quando si torna in verticale.
+ // preset: 'custom' (gradino e altezza max scritti a mano) oppure l’id di un modello di WEDGE_PRESETS. wedges: quanti cunei hai (2 o 3).
+-const DEFAULTS = Object.freeze({ wheelbase: 330, track: 170, step: 2.5, maxLift: 10, preset: 'custom', wedges: 3, tol: 0.7, alerts: false, bray: false, wake: true, invert: false, view: 'portrait', lang: 'it' });
++const DEFAULTS = Object.freeze({ wheelbase: 330, track: 170, step: 2.5, maxLift: 10, preset: 'custom', wedges: 3, tol: 0.7, alerts: false, bray: false, wake: true, invert: false, view: 'portrait', lang: 'it', theme: 'dark' });
+ const OLD_TOL = 0.6;           // il valore predefinito fino alla V1.2
+ const DATA_VER = 1;            // «dv» dei dati salvati: dalla V1.3 vale 1 (prima il campo non c’era)
+ const PORTRAIT_ORIENT = 'front';   // tornando in verticale la parte alta del telefono è di nuovo verso la cabina
+@@ -1537,6 +1551,9 @@
+ const landOrient = side => (side === 'left' ? 'left' : side === 'right' ? 'right' : null);
+ // Dati scritti prima della V1.3 (senza «dv»): il vecchio predefinito (0,6°) diventa il nuovo (0,7°); ogni altro valore resta com’è.
+ const migrateTol = (tol, dv) => (!(Number(dv) >= DATA_VER) && tol === OLD_TOL ? DEFAULTS.tol : tol);
++// Tema (V1.5): parte lo scuro; il chiaro si sceglie in Impostazioni. Vale solo uno dei due: ogni altra cosa (dati rovinati, vecchi o inventati) diventa lo scuro.
++const THEMES = ['dark', 'light'];
++const themeOf = v => (THEMES.includes(v) ? v : DEFAULTS.theme);
+ // ==== SETTINGS END ====
+ const EXT_DEFAULTS = Object.freeze({ profile: 'text', baud: 115200, mountX: 'front', mountZ: 'up', skip: 0, unit: 'auto',
+   cSvc: '', cChar: '', cFmt: 'i16le', cOff: 0, cDiv: 16384, cUnit: 'g' });
+@@ -1589,6 +1606,7 @@
+     if (typeof o.invert === 'boolean') s.invert = o.invert;
+     if (VIEWS.includes(o.view)) s.view = o.view;
+     if (LANGS.includes(o.lang)) s.lang = o.lang;
++    s.theme = themeOf(o.theme);
+   }
+   return s;
+ }
+@@ -2204,7 +2222,7 @@
+     const incoming = (Array.isArray(o.planes) ? o.planes : []).map(sanitizePlane).filter(Boolean);
+     let added = 0;
+     incoming.forEach(p => { if (!S.planes.some(x => x.id === p.id)) { S.planes.push(p); added++; } });
+-    if (o.settings) { const keepView = S.settings.view, keepLang = S.settings.lang; S.settings = sanitizeSettings(o.settings); S.settings.tol = migrateTol(S.settings.tol, o.dv); S.settings.view = keepView; S.settings.lang = keepLang; }
++    if (o.settings) { const keepView = S.settings.view, keepLang = S.settings.lang, keepTheme = S.settings.theme; S.settings = sanitizeSettings(o.settings); S.settings.tol = migrateTol(S.settings.tol, o.dv); S.settings.view = keepView; S.settings.lang = keepLang; S.settings.theme = keepTheme; }
+     if (o.ext) { S.ext = sanitizeExt(o.ext); }
+     if (o.settings || o.ext) initSettings();
+     if (!S.planeId && S.planes.length) S.planeId = S.planes[0].id;
+@@ -3025,6 +3043,38 @@
+   staticText.forEach(x => { if (x.n.isConnected) x.n.nodeValue = tr(x.it); });
+   staticAttr.forEach(x => x.el.setAttribute(x.a, tr(x.it)));
+ }
++/* ===== Tema chiaro o scuro (V1.5) ===== */
++function themeIcon(th) {
++  const body = th === 'light'
++    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'
++    : '<path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/>';
++  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
++}
++// Mette il tema scelto: i colori (data-theme su <html>), lo schema dei controlli e il colore della barra del browser. Non segue più il tema del telefono.
++function applyTheme() {
++  const th = themeOf(S.settings.theme);
++  document.documentElement.dataset.theme = th;
++  const cs = $('meta[name="color-scheme"]'), tc = $('meta[name="theme-color"]');
++  if (cs) cs.setAttribute('content', th);
++  if (tc) tc.setAttribute('content', THEME_COLOR[th]);
++}
++function renderThemeUI() {
++  const seg = $('#themeSeg');
++  if (!seg.children.length) {
++    THEMES.forEach(th => {
++      const b = document.createElement('button');
++      b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.th = th;
++      b.innerHTML = themeIcon(th) + '<span>' + t(THEME_NAME[th]) + '</span>';
++      b.addEventListener('click', () => setTheme(th));
++      seg.appendChild(b);
++    });
++  }
++  Array.from(seg.children).forEach(b => b.setAttribute('aria-checked', String(b.dataset.th === S.settings.theme)));
++}
++function setTheme(th) {
++  if (!THEMES.includes(th) || S.settings.theme === th) return;
++  S.settings.theme = th; save(); applyTheme(); renderThemeUI();
++}
+ function renderLangUI() {
+   const seg = $('#langSeg');
+   if (!seg.children.length) LANGS.forEach(l => {
+@@ -3045,10 +3095,10 @@
+   setLocale();
+   translateStatic();
+   $('#fixBox').dataset.kind = '';
+-  ['#wedgeSeg', '#viewSeg', '#fPreset'].forEach(s => { $(s).textContent = ''; });   // si ricostruiscono da soli
++  ['#wedgeSeg', '#viewSeg', '#themeSeg', '#fPreset'].forEach(s => { $(s).textContent = ''; });   // si ricostruiscono da soli
+   liftSig = '';
+   initSettings();
+-  renderOrientAll(); renderPlaneSelect(); renderPlaneList(); renderViewUI(); renderLangUI(); renderResetLabel();
++  renderOrientAll(); renderPlaneSelect(); renderPlaneList(); renderViewUI(); renderThemeUI(); renderLangUI(); renderResetLabel();
+   ['#capMsg', '#bkMsg', '#mountMsg', '#brayMsg', '#appMsg'].forEach(s => { if (!(s === '#capMsg' && capturing)) setText($(s), ''); });
+   appRender();
+   if (!appState.standalone && appHttp()) appRunChecks();   // i controlli dell’installazione si riscrivono nella nuova lingua
+@@ -3062,10 +3112,11 @@
+ /* ===== Avvio ===== */
+ function init() {
+   load();
++  applyTheme();
+   LANG = S.settings.lang; setLocale(); registerStatic(); translateStatic(); document.documentElement.lang = LANG;   // prima di costruire il resto, così i testi fissi sono quelli originali
+   if (isAppleMobile(navigator.userAgent, navigator.platform, navigator.maxTouchPoints) || location.hash === '#iphone') showIosGate();
+   initSettings();
+-  renderLangUI(); renderResetLabel();
++  renderLangUI(); renderThemeUI(); renderResetLabel();
+   renderOrientAll();
+   renderPlaneSelect();
+   renderPlaneList();
+@@ -3139,7 +3190,7 @@
+   $('#resetBtn').addEventListener('click', () => {
+     if (!resetArmed) { resetArmed = true; renderResetLabel(); resetTimer = setTimeout(() => { resetArmed = false; renderResetLabel(); }, 4000); return; }
+     clearTimeout(resetTimer); resetArmed = false; renderResetLabel();
+-    S.settings = { ...DEFAULTS, lang: S.settings.lang };   // la lingua resta quella scelta
++    S.settings = { ...DEFAULTS, lang: S.settings.lang, theme: S.settings.theme };   // la lingua e il tema restano quelli scelti
+     initSettings(); save(); render();
+   });
+ 

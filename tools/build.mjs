@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+// Donkey Level: costruisce la PWA dai sorgenti di src/.
+//
+//   node tools/build.mjs            scrive i 7 file in build/ (index.html, sw.js, manifest.webmanifest, 4 icone)
+//   node tools/build.mjs --check    costruisce in memoria e confronta, byte per byte, con release/ (esce con 1 se qualcosa differisce)
+//
+// Cosa fa: prende src/template.html e vi incorpora quattro cose, così index.html funziona anche da solo e senza rete:
+//   /*__FONTS__*/        i tre caratteri (Barlow 400 e 600, Barlow Condensed 700) in base64
+//   <!--__ICON__-->      la piccola icona della linguetta del browser (favicon 64 px) in base64 e il collegamento all'icona di Apple
+//   __BRAY_B64__         il file mp3 del raglio in base64
+//   __DONKEY_B64__       l’immagine dell’asino del popup per iPhone e iPad (WebP) in base64
+// Poi copia accanto a index.html: sw.js, manifest.webmanifest e le quattro icone (servono all'installazione).
+// Non ci sono dipendenze: basta Node 18 o più recente.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const src = p => join(ROOT, 'src', p);
+const b64 = p => readFileSync(src(p)).toString('base64');
+const face = (family, weight, file) =>
+  `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64('fonts/' + file)}) format("woff2")}`;
+const css = [
+  face('Barlow', 400, 'barlow-latin-400-normal.woff2'),
+  face('Barlow', 600, 'barlow-latin-600-normal.woff2'),
+  face('Barlow Condensed', 700, 'barlow-condensed-latin-700-normal.woff2'),
+].join('\n');
+
+const tpl = readFileSync(src('template.html'), 'utf8');
+for (const marker of ['/*__FONTS__*/', '<!--__ICON__-->', '__BRAY_B64__', '__DONKEY_B64__']) {
+  if (!tpl.includes(marker)) throw new Error('segnaposto mancante in src/template.html: ' + marker);
+}
+const iconTags = `<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,${b64('assets/favicon-64.png')}">\n<link rel="apple-touch-icon" href="icon-maskable-512.png">`;
+const html = tpl
+  .replace('/*__FONTS__*/', () => css)
+  .replace('<!--__ICON__-->', () => iconTags)
+  .replace('__BRAY_B64__', () => b64('assets/raglio_originale.mp3'))
+  .replace('__DONKEY_B64__', () => b64('assets/ciuchino-android.webp'));
+
+const out = {
+  'index.html': Buffer.from(html, 'utf8'),
+  'sw.js': readFileSync(src('pwa/sw.js')),
+  'manifest.webmanifest': readFileSync(src('pwa/manifest.webmanifest')),
+};
+for (const n of ['icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png']) out[n] = readFileSync(src('assets/icons/' + n));
+
+if (process.argv.includes('--check')) {
+  let diff = 0;
+  for (const [name, data] of Object.entries(out)) {
+    const p = join(ROOT, 'release', name);
+    const same = existsSync(p) && readFileSync(p).equals(data);
+    if (!same) diff++;
+    console.log((same ? 'OK   ' : 'DIVERSO ') + 'release/' + name + (same ? '' : '  (la build dai sorgenti non coincide con la release)'));
+  }
+  console.log(diff ? '\n' + diff + ' file diversi dalla release.' : '\nLa build dai sorgenti è identica, byte per byte, alla release.');
+  process.exit(diff ? 1 : 0);
+}
+
+const dir = join(ROOT, 'build');
+mkdirSync(dir, { recursive: true });
+for (const [name, data] of Object.entries(out)) writeFileSync(join(dir, name), data);
+console.log('Scritti ' + Object.keys(out).length + ' file in build/ (index.html: ' + out['index.html'].length + ' byte).');
