@@ -106,6 +106,12 @@ textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:
 
 .fig{display:grid;gap:10px;padding:10px 10px 12px}
 #rig{display:block;width:100%;height:auto;max-height:min(50vh,430px)}
+/* V1.10: «?» delle istruzioni (il fumetto): in verticale in basso a destra del camper, in orizzontale in basso a sinistra */
+.helpbtn{position:relative;grid-column:1;grid-row:1;justify-self:end;align-self:end;z-index:2;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.helpbtn svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.helpbtn:active{background:var(--rule)}
+.dlgcard.comic{width:min(100%,560px)}
+.dlgrich img.comic{display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - 190px);border-radius:10px}
 .fsland{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
 .fsland svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fsland:active{background:var(--rule)}
@@ -325,6 +331,7 @@ html[data-view="land"] .banner .big{font-size:52px}
 html[data-view="land"] .banner .sub{font-size:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 html[data-view="land"] .banner[data-state="stop"] .big{font-size:38px}
 html[data-view="land"] #goLandBtn{display:none}
+html[data-view="land"] .helpbtn{position:absolute;grid-area:auto;left:18px;bottom:14px}
 html[data-view="land"] .terr{position:absolute;grid-area:auto;top:62px;left:18px}
 html[data-view="land"] .terr:not([hidden])~#neon,html[data-view="land"] .terr:not([hidden])~#rig{margin-top:0}
 html[data-view="land"] #mvTxt{grid-column:2;grid-row:2;margin-top:6px;font-size:16px}
@@ -474,7 +481,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
           </g>
           <defs><filter id="engGlow" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
           <!-- V1.9: motore acceso (vibrazione rilevata), neon nella cabina; si accende con la classe «on» -->
-          <g id="engIco" transform="translate(180 99) scale(1.05)" filter="url(#engGlow)">
+          <g id="engIco" transform="translate(180 99) scale(0.89)" filter="url(#engGlow)">
             <g class="eg">
               <rect x="-8" y="-18" width="16" height="5.5" rx="1.6"/><path d="M-4.5 -12.5v3.5M4.5 -12.5v3.5"/>
               <rect x="-13" y="-9" width="26" height="19" rx="3"/>
@@ -512,6 +519,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
           </g>
         </svg>
         <button class="fsland" type="button" id="goLandBtn" aria-label="Schermo intero in orizzontale" title="Schermo intero in orizzontale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="9" width="10" height="6" rx="1.6"/></svg></button>
+        <button class="helpbtn" type="button" id="helpBtn" aria-label="Istruzioni: come mettere in piano il camper" title="Istruzioni"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 21.5a4 4 0 0 1-1.6-7.7 4.5 4.5 0 0 1 6-5.6 5 5 0 0 1 8.6 1.2 4.2 4.2 0 0 1 3.2 6.6 3.6 3.6 0 0 1-3.2 5.5h-3.4c-.2 1.9.3 3.6 1.4 5-2.2-.7-4-2.4-4.9-5H9z"/><path d="M13.9 12.7a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2 1-1.2 1.8v.4"/><path d="M16.2 19.3h.02" stroke-width="2.4"/><path d="M4.2 9.8l1.6.9M6.6 6.6l1 1.4M27.8 9.6l-1.6.9"/></svg></button>
         <p class="hint" style="text-align:center">La bolla va verso il lato più alto del camper.</p>
         <p class="hint terrattr" id="terrAttr" hidden>Terreno: dati © Mapbox © OpenStreetMap</p>
         <div class="readouts">
@@ -730,7 +738,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
       </div>
       <div class="cap" id="shareMsg" role="status"></div>
-      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.9 · i dati restano su questo telefono</p>
+      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.10 · i dati restano su questo telefono</p>
     </section>
   </main>
 
@@ -1291,6 +1299,10 @@ const EN = {
   'Tieni lo schermo acceso': 'Keep the screen on',
   'Sicurezza in viaggio: oltre 10 km/h (GPS) l’app si blocca e torna alla bolla quando rallenti': 'Safety while driving: above 10 km/h (GPS) the app locks and goes back to the bubble when you slow down',
   'Ciuchino Level: disponibile solo quando rallenterai': 'Donkey Level: locked until you slow down',
+  'Istruzioni: come mettere in piano il camper': 'Instructions: how to level the camper',
+  'Istruzioni': 'Instructions',
+  'Come mettere in piano il camper': 'How to level the camper',
+  'Fumetto in quattro vignette: 1. l’app dice quante ruote sollevare; 2. fai retromarcia di circa 1 metro; 3. metti i cunei davanti alle ruote consigliate; 4. sali sui cunei: in piano.': 'Four-panel comic: 1. the app tells you how many wheels to lift; 2. reverse about 1 meter; 3. place the chocks in front of the recommended wheels; 4. drive onto the chocks: level.',
   'Il GPS è bloccato per questo sito, quindi la sicurezza in viaggio non può attivarsi. In Chrome: ⋮ › Impostazioni › Impostazioni sito › Posizione, poi consenti.': 'GPS is blocked for this site, so safety while driving cannot turn on. In Chrome: ⋮ › Settings › Site settings › Location, then allow.',
   'Questo browser non dà la posizione: la sicurezza in viaggio non può attivarsi.': 'This browser does not provide the location: safety while driving cannot turn on.',
   'Vibrazione: {v} m/s² · motore: {m}': 'Vibration: {v} m/s² · engine: {m}',
@@ -1308,7 +1320,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Ciuchino Level · versione 1.9 · i dati restano su questo telefono': 'Donkey Level · version 1.9 · your data stays on this phone',
+  'Ciuchino Level · versione 1.10 · i dati restano su questo telefono': 'Donkey Level · version 1.10 · your data stays on this phone',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1961,16 +1973,17 @@ const THEME_COLOR = { dark: '#0D1310', light: '#EDF1EC' };   // colore della bar
 // V1.9: motore acceso e camper in viaggio. Funzioni pure (niente pagina, niente sensori): si provano senza browser (tests/test-drive.mjs).
 //
 // Motore acceso. Con il motore acceso il telefono vibra: le misure dell’accelerazione saltano da una all’altra molto più del rumore del sensore.
-// vibLevel misura proprio questo: la media quadratica della differenza fra due misure consecutive (m/s²), nell’ultimo secondo e mezzo.
+// vibLevel misura proprio questo: la media quadratica della differenza fra due misure consecutive (m/s²), nell’ultimo mezzo secondo.
 // Le soglie sono stime (il rumore di un telefono fermo sul tavolo è circa 0,02–0,03 m/s²): vanno controllate sul camper vero
 // (Impostazioni › Diagnostica sensori mostra la vibrazione misurata).
-const VIB_WIN = 1500;          // ms: finestra della misura della vibrazione
+const VIB_WIN = 500;           // ms: finestra della misura della vibrazione (V1.10: era 1,5 s; più corta, così si vede presto che è finita)
 const VIB_ON = 0.07;           // m/s²: sopra, per VIB_ON_MS di fila, il motore si considera acceso
 const VIB_OFF = 0.045;         // m/s²: sotto, per VIB_OFF_MS di fila, spento (isteresi: l’icona non lampeggia)
-const VIB_ON_MS = 2000, VIB_OFF_MS = 4000;
+const VIB_ON_MS = 2000, VIB_OFF_MS = 1500;   // V1.10: spento circa 2 s dopo la fine della vibrazione (0,5 s di misura + 1,5 s), richiesta dell’utente; era 4 s
 const VIB_MIN_RATE = 20;       // misure al secondo: sotto, la vibrazione non si può misurare (il motore risulta spento)
+const VIB_STEADY_WIN = 1500;   // ms: finestra per giudicare se il telefono è fermo «in media»
 const VIB_STEADY = 1.0;        // gradi: per accendersi il telefono deve essere fermo «in media» (vibra ma non lo si sta muovendo con la mano)
-const ENGINE_WIN = 3000;       // «filtro motori vintage»: con il motore acceso la media dura 3 secondi (invece di 0,8)…
+const ENGINE_WIN = 1000;       // «filtro motori vintage»: con il motore acceso la media dura 1 secondo (V1.10: era 3, richiesta dell’utente)…
 const ENGINE_BLOCK = 250;      // …ed è fatta a blocchi di 0,25 s: il movimento si giudica dalle medie dei blocchi, non dalle singole misure che vibrano
 function vibLevel(buf, now, windowMs = VIB_WIN) {
   let n = 0, ss = 0;
@@ -2178,7 +2191,7 @@ let engine = ENGINE_OFF, engineVib = null;
 function engineUpdate(now, rate) {
   engineVib = rate >= VIB_MIN_RATE && !sim.on ? vibLevel(buf, now) : null;   // nella simulazione il motore non c’è
   let steady = engine.on;
-  if (!engine.on && engineVib != null && engineVib > VIB_ON) { const b = blockStats(buf, now, VIB_WIN); steady = !!b && b.spread < VIB_STEADY; }
+  if (!engine.on && engineVib != null && engineVib > VIB_ON) { const b = blockStats(buf, now, VIB_STEADY_WIN); steady = !!b && b.spread < VIB_STEADY; }
   engine = engineNext(engine, engineVib, steady, now);
 }
 const liveStats = (now, rate) => (engine.on ? blockStats(buf, now, ENGINE_WIN) : windowStats(buf, now, winFor(rate)));
@@ -2662,7 +2675,7 @@ function openDialog(o) {
     setText($('#dlgTitle'), o.title); setText($('#dlgText'), o.text || '');
     // V1.7.1: al posto del solo testo si può dare un corpo con elenco e collegamento (o.rich riempie il contenitore): serve al popup INFO; le altre domande restano com’erano
     rich.textContent = ''; rich.hidden = !o.rich; $('#dlgText').hidden = !!o.rich;
-    card.classList.toggle('rich', !!o.rich); card.setAttribute('aria-describedby', o.rich ? 'dlgRich' : 'dlgText');
+    card.classList.toggle('rich', !!o.rich); card.classList.toggle('comic', !!o.comic); card.setAttribute('aria-describedby', o.rich ? 'dlgRich' : 'dlgText');
     if (o.rich) o.rich(rich);
     box.textContent = '';
     const btns = o.buttons.map(b => {
@@ -2723,6 +2736,20 @@ function tokenInfoBody(box) {
 }
 function openTokenInfo() {
   return openDialog({ title: t('Creare l’account Mapbox e ottenere il token'), rich: tokenInfoBody, buttons: [{ value: 'ok', label: t('Chiudi'), wide: true }], cancel: 'ok', focus: 'ok' });
+}
+
+/* ===== Istruzioni: il fumetto (V1.10) ===== */
+// Il «?» accanto al camper apre il fumetto in quattro vignette, nella lingua dell’app. Niente rete, niente salvataggi.
+const HELP_IMG = { it: { b64: '__HELP_IT_B64__', w: 734, h: 732 }, en: { b64: '__HELP_EN_B64__', w: 800, h: 798 } };   // WebP, incorporate dalla build
+function openHelp() {
+  const im = HELP_IMG[LANG === 'en' ? 'en' : 'it'];
+  return openDialog({ title: t('Come mettere in piano il camper'), comic: true, rich: box => {
+    const img = document.createElement('img');
+    img.className = 'comic'; img.width = im.w; img.height = im.h; img.decoding = 'async';
+    img.alt = t('Fumetto in quattro vignette: 1. l’app dice quante ruote sollevare; 2. fai retromarcia di circa 1 metro; 3. metti i cunei davanti alle ruote consigliate; 4. sali sui cunei: in piano.');
+    img.src = 'data:image/webp;base64,' + im.b64;
+    box.appendChild(img);
+  }, buttons: [{ value: 'ok', label: t('Chiudi'), wide: true }], cancel: 'ok', focus: 'ok' });
 }
 
 /* ===== In viaggio (V1.9) ===== */
@@ -4075,6 +4102,7 @@ function init() {
   $('#fMbToken').addEventListener('change', terrTokenChanged);
   $('#mbTest').addEventListener('click', terrTest);
   $('#mbInfo').addEventListener('click', openTokenInfo);
+  $('#helpBtn').addEventListener('click', openHelp);   // V1.10: il fumetto delle istruzioni
   window.addEventListener('online', () => { terrRefresh(); terrTick(); });
   window.addEventListener('offline', terrRefresh);
   document.addEventListener('visibilitychange', () => { if (terrVisible()) terrResume(); else terrPause(); });

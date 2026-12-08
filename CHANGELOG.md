@@ -6,6 +6,44 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 
 ---
 
+## [1.10] — 2026-12-08 — Fumetto di istruzioni e correzioni dalla prova in auto della V1.9
+
+**Richieste (2026-12-08, dopo la prova della V1.9 sul telefono e in auto):**
+- 17:09: «Il nuovo Vibrazione motore vintage ha icona troppo grande (diminuire in scale del 15 %) […] smettere dopo 2 secondi senza vibrazioni. La media delle letture può essere accorciata direi che se ora è 3 secondi la facciamo a 1. […] Il muto durante la programmazione del piano invece è ok.»
+- 17:25: «Appena accendo il motore il vintage motor si accende quindi direi che va bene […] rimane che si spegne dopo troppo tempo […] Ho provato anche gli screen saver sicurezza e funzionano. Solo quello wide italiano va sostituito con questo.»
+- 18:02: «Aggiungiamo […] questo fumetto di spiegazioni. Crea una icona a tema simile al mio punto interrogativo da posizionare dove ho indicato nelle frecce. Si aprono le istruzioni.» Poi «Facciamolo».
+
+**Il numero:** dopo la 1.9 viene la **1.10** (dieci, non uno e dieci). Il file ufficiale è `DonkeyLevel_V1.10.html`, diverso da `archivio/DonkeyLevel_V1.1.html`.
+
+**File ufficiale:** `DonkeyLevel_V1.10.html` — 1.161.149 (362.445 più della V1.9) byte — SHA-256 `7482e5346685c2620ec4f8cd1edc2a5a6d759534f3c6985fbad03f0bad24eecd`. Identico a `release/index.html` e a `index.html` nella radice. La V1.9 è in `archivio/DonkeyLevel_V1.9.html` (intatta). Cache del service worker: `donkey-level-v1.10`. **Non dichiarata stabile.** Quasi tutto l'aumento sono il fumetto in due lingue e la nuova schermata italiana (WebP incorporate).
+
+### Che cosa cambia per l'utente
+1. **Il «filtro motori vintage» si spegne prima:** circa **2 secondi** dopo la fine della vibrazione (prima circa 5,5). L'accensione è come nella V1.9 (provata in auto dall'utente: si accende appena parte il motore).
+2. **La media del filtro dura 1 secondo** (prima 3): la bolla segue prima i cambiamenti veri.
+3. **L'icona del motore è più piccola del 15 %.**
+4. **Nuova schermata di sicurezza orizzontale in italiano** (quella inviata dall'utente, 1344×756 come l'inglese). Le altre tre non cambiano.
+5. **Fumetto di istruzioni:** nella scheda Livella c'è un pulsante nuovo con una nuvoletta e il «?» (disegnato a linee come le altre icone, ispirato al disegno dell'utente). In verticale sta in basso a destra del camper, in orizzontale in basso a sinistra. Un tocco apre «Come mettere in piano il camper» con il fumetto in 4 vignette, in italiano o in inglese secondo la lingua dell'app; si chiude con «Chiudi», con Esc o toccando fuori.
+6. «Memorizza piano» in silenzio: confermato dall'utente, non cambia.
+
+### Cambia nel codice (`src/template.html`, 37 righe aggiunte e 9 tolte rispetto alla V1.9)
+- Blocco `DRIVE`: `VIB_WIN` 1500 → 500 ms (la misura della vibrazione), `VIB_OFF_MS` 4000 → 1500 ms, `ENGINE_WIN` 3000 → 1000 ms; nuovo `VIB_STEADY_WIN` = 1500 ms (la finestra per dire se il telefono è fermo «in media» resta quella di prima, così l'accensione non cambia).
+- `#engIco`: `scale(1.05)` → `scale(0.89)`.
+- Nuovo pulsante `#helpBtn`, `openHelp()` (il fumetto in un popup `openDialog` con l'opzione nuova `comic`, che allarga la finestra), CSS `.helpbtn`, `.dlgcard.comic`, `img.comic`.
+- `tools/build.mjs`: due segnaposto nuovi, `__HELP_IT_B64__` e `__HELP_EN_B64__` (`src/assets/istruzioni/fumetto-it.webp` 734×732 e `fumetto-en.webp` 800×798, fatti dagli originali dell'utente in `src/assets/originali/istruzioni/`); `src/assets/sicurezza/it-orizzontale.webp` rifatta dalla nuova immagine (originale in `src/assets/originali/sicurezza/sicurezza-IT-orizzontale-V1.10.jpg`; quella vecchia resta).
+- Quattro testi nuovi, ognuno con la sua voce inglese (`EN`); quello della descrizione del fumetto per i lettori di schermo è mio.
+
+### Interpretazioni da confermare
+- Il fumetto si apre in una finestra come le altre dell'app. In orizzontale (960×432) il fumetto resta piccolo (circa 220 px di altezza) perché la finestra deve stare nello schermo con il titolo e «Chiudi».
+
+### Prove
+- `node tests/run-all.mjs`: tutti i controlli superati (`test-drive.mjs` adattato ai tempi nuovi: spento dopo 1,5 s sotto la soglia, ancora acceso dopo 1,4 s).
+- Nel browser `tests/ui/ui_test_drive.py`: in più l'icona spenta 2,7 s dopo la fine della vibrazione finta, la nuova schermata italiana orizzontale, il «?» al suo posto in verticale e in orizzontale, il fumetto italiano e inglese, «Chiudi» ed Esc.
+- Serie completa nel browser (`python3 tests/ui/run-ui.py`, Chromium 1243, 21 file): tutti superati tranne i soliti 6 controlli di contrasto del tema chiaro in `ui_test_terrain.py` (4,41:1), che falliscono uguali dalla V1.7.1.
+- `node tests/mutation-check.mjs`: tutte le 183 mutazioni rilevate (due nuove: lo spegnimento ancora dopo 4 s e la media ancora di 3 s).
+- **Solo simulato**: niente di questa versione è stato provato sul telefono vero.
+
+---
+
 ## [1.9] — 2026-12-08 — Sicurezza in viaggio, motore acceso e silenzio mentre si memorizza il piano
 
 **Richiesta (2026-12-08, 15:14):** «1 quando registriamo un nuovo piano disabilitiamo il suono e vibrazione perché muovono il telefono. 2 quando viene rilevata una vibrazione (motore che vibra) attiviamo il filtro motori vintage e mostriamo una icona accesa col simbolo del motore che vibra nella cabina del camper. […] Quando l'app rileva che il camper è in viaggio (oltre 10 km orari) mostra le schermate di sicurezza […] e torna alla bolla quando si rallenta.» Con le immagini (zona dell'icona, esempio dell'icona neon, quattro schermate di sicurezza) in `/mnt/project-files/prossima-versione/`.

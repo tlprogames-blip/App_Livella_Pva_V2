@@ -1,25 +1,27 @@
-# SHA-256 dei file congelati di Donkey Level V1.9 (2026-12-08): la V1.8 con il silenzio mentre si memorizza un piano, il motore acceso (icona nella cabina e «filtro motori vintage») e la sicurezza in viaggio (schermata oltre 10 km/h dal GPS, acceso di serie). Il resto dell’app non è cambiato (voce «1.9» di CHANGELOG.md).
-# Per la V1.9 (come per la V1.8) è aggiornato CHANGELOG.md; README, RIPARTIRE_QUI, PROJECT_STATE, FILES, STORICO_VERSIONI e docs/ sono ancora quelli della V1.7. I nomi interni (chiave del salvataggio «camper-in-piano.v1», campo app della copia di sicurezza «camper-in-piano») NON sono stati rinominati.
+# SHA-256 dei file congelati di Donkey Level V1.10 (2026-12-08): la V1.9 con il fumetto di istruzioni (il «?» accanto al camper), il «filtro motori vintage» che si spegne 2 s dopo la vibrazione con una media di 1 s, l’icona del motore più piccola e la nuova schermata di sicurezza orizzontale italiana (voce «1.10» di CHANGELOG.md).
+# Per la V1.10 (come per la V1.8 e la V1.9) è aggiornato CHANGELOG.md; README, RIPARTIRE_QUI, PROJECT_STATE, FILES, STORICO_VERSIONI e docs/ sono ancora quelli della V1.7. I nomi interni (chiave del salvataggio «camper-in-piano.v1», campo app della copia di sicurezza «camper-in-piano») NON sono stati rinominati.
 # Controllo: node tools/verify-release.mjs   (oppure: sha256sum -c SHA256SUMS.txt, dalla cartella principale)
-# FILE UFFICIALE: DonkeyLevel_V1.9.html (identico a release/index.html)
-823f28d70e458148956dbf01d3f750aabe4664113eeb4fd85a5d134609d90716  DonkeyLevel_V1.9.html
-823f28d70e458148956dbf01d3f750aabe4664113eeb4fd85a5d134609d90716  release/index.html
-869094163b7b7d6ba0bfd2d81ca297ba5c8ad0fc33f1a1ac0ffe83521edf02cd  release/sw.js
+# FILE UFFICIALE: DonkeyLevel_V1.10.html (identico a release/index.html)
+7482e5346685c2620ec4f8cd1edc2a5a6d759534f3c6985fbad03f0bad24eecd  DonkeyLevel_V1.10.html
+7482e5346685c2620ec4f8cd1edc2a5a6d759534f3c6985fbad03f0bad24eecd  release/index.html
+defe8678429d7ca7cc50ba741ba27820bd3f208479c587a81423c67141932e05  release/sw.js
 240753413bb858e3c0aad241de7314316b6dcb28640ba6a639ef369a8cd724ca  release/manifest.webmanifest
 1c96509bdd568b9172c4f6fce3eea8a6dae9cb4ea7971ccc85c090961bc3bd26  release/icon-192.png
 d05f9aa38d6a741625a7d112952760c15857b128497d1fd576a2149ef94cec30  release/icon-512.png
 f0b2241d407bbd6de6a04599356eff2d1ea4abd35317fec14fb29444e640db4d  release/icon-maskable-192.png
 bd9d8344f374b64c26f810eb3f0213281f86624b2273c45a2dadff0e0b0c311f  release/icon-maskable-512.png
-6f1251bcb11bad4713b59d588abf73e4acf45d9dd4f9c285542fe497ed710a05  src/template.html
-869094163b7b7d6ba0bfd2d81ca297ba5c8ad0fc33f1a1ac0ffe83521edf02cd  src/pwa/sw.js
+0187e201dfe5ea1c3029f0f21a9b8f382b3a2ad5bd2db95d9e35aad96ea5529d  src/template.html
+defe8678429d7ca7cc50ba741ba27820bd3f208479c587a81423c67141932e05  src/pwa/sw.js
 240753413bb858e3c0aad241de7314316b6dcb28640ba6a639ef369a8cd724ca  src/pwa/manifest.webmanifest
 5bbc3d0172016b8ce8c86006fd21e6c0d533f1b303e833927158866ab45a20d6  src/assets/favicon-64.png
 c58a401587fe69fc925f017f08372bca8839421ce7afcc9c34f7f7d679ba8530  src/assets/raglio_originale.mp3
 82da86535ea9937184a14b59c37fab32d75765e6c0caaeff2f69c2231ffdea1e  src/assets/ciuchino-android.webp
 51cf5124f2e1ac21a6f769fa341c9f0bb779f2bf7c3bde34d8dd691bdbabbe82  src/assets/sicurezza/it-verticale.webp
-ce39e93c80a3e2235fa924d108ae7ed957791a37ef96ec7759f4e84c999f0143  src/assets/sicurezza/it-orizzontale.webp
+d2b7c739cee86e0e08fbaabb4a936db3cd891b59a24c2ab701e660de27412608  src/assets/sicurezza/it-orizzontale.webp
 e32cbc1cefc3d3b3f9dda477137989dab1e664fbc83e55047dee642372cc9930  src/assets/sicurezza/en-verticale.webp
 8c8070a36e0efc4679a9e887badfcb7139003523db69894678bd7c14408c8e49  src/assets/sicurezza/en-orizzontale.webp
+d8cc28d53702c7557794f15cc7d72224e1ba20b9ad08c85651b9ace6192bf2f9  src/assets/istruzioni/fumetto-it.webp
+6788de663a1244797fbf231af3d113af0c6ea6abf586b687c4961aee618351c7  src/assets/istruzioni/fumetto-en.webp
 1c96509bdd568b9172c4f6fce3eea8a6dae9cb4ea7971ccc85c090961bc3bd26  src/assets/icons/icon-192.png
 d05f9aa38d6a741625a7d112952760c15857b128497d1fd576a2149ef94cec30  src/assets/icons/icon-512.png
 f0b2241d407bbd6de6a04599356eff2d1ea4abd35317fec14fb29444e640db4d  src/assets/icons/icon-maskable-192.png
@@ -31,12 +33,16 @@ ce3d18c8f271e29925d48016edbe1ce6f575b83761c06212bea3fbc2377c868a  src/assets/ori
 0f7ded31bba04aa8e98194f765bfae872421f7ecf986af281ce99971290470b5  src/assets/originali/sicurezza/sicurezza-EN-verticale.jpg
 3c1f1c11925f2fdcc1c858c630e8cf763b15be191f5d002afbd4633529b11107  src/assets/originali/sicurezza/sicurezza-IT-orizzontale.png
 bde6bf6cf8a363a1a31330379a7482e2e657c090a33e42c9bc08df6cae0b7348  src/assets/originali/sicurezza/sicurezza-IT-verticale.jpg
+c57dada0dcb219fe1fd514d18f82f042776030d0eb5bfdf59a22a84f1afc225b  src/assets/originali/sicurezza/sicurezza-IT-orizzontale-V1.10.jpg
+27a43fbc47112d880e2dd3c05ca96aa42ad96c982dd92dae87a3802bc1632afb  src/assets/originali/istruzioni/fumetto-icona-punto-interrogativo.jpg
+1cf3c46d6cb671bfed5895e4e4d930250f5a3191a2a215da6b75f65e36337d24  src/assets/originali/istruzioni/fumetto-istruzioni-EN.jpg
+b1a7703d550bbff466a2c7dee775a785c8082f3ba0dfe4b045712296a350f0a6  src/assets/originali/istruzioni/fumetto-istruzioni-IT.jpg
 b0a8ad37ac45f5fb22ced461576db72e44e295107aad7a9c8a7a4bad728fd03b  src/fonts/barlow-latin-400-normal.woff2
 4b52ddd4836b592df0e4832b8286956883cdc651b015126bdd18f184b7f90cc3  src/fonts/barlow-latin-600-normal.woff2
 3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8  src/fonts/barlow-condensed-latin-700-normal.woff2
 4877e0c1b66f0b16cc3ebc4801c4def24c06252f618b9229428b20c7387aa0c0  src/fonts/LICENSE-Barlow.txt
 046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31  src/fonts/LICENSE-BarlowCondensed.txt
-# Le versioni ufficiali precedenti, conservate intatte (non fanno parte della V1.9; sono qui per poterne verificare l’integrità; i loro file hanno cambiato solo nome: CiuchinoLevel_Vx.html → CiuchinoCamperLevel_Vx.html (5 dicembre) → DonkeyLevel_Vx.html (6 dicembre); la V1.3.3 stabile, la V1.4, la V1.5, la V1.6, la V1.7, la V1.7.1 e la V1.8 sono state spostate qui dalla radice senza cambiarle):
+# Le versioni ufficiali precedenti, conservate intatte (non fanno parte della V1.10; sono qui per poterne verificare l’integrità; i loro file hanno cambiato solo nome: CiuchinoLevel_Vx.html → CiuchinoCamperLevel_Vx.html (5 dicembre) → DonkeyLevel_Vx.html (6 dicembre); la V1.3.3 stabile, la V1.4, la V1.5, la V1.6, la V1.7, la V1.7.1, la V1.8 e la V1.9 sono state spostate qui dalla radice senza cambiarle):
 e4a70f3f2405ddfdd3b55d24a7035ef2fe3ac9993396b9b7653f3c981977e3a1  archivio/DonkeyLevel_V1.0.html
 160a98e0a3151bbb18c588c4c2fa5b7f174c288c5ae4ea56373d2707fd04d3cd  archivio/DonkeyLevel_V1.1.html
 1d52af6649dd23a3ff3f2ef0aa4a4299d2f51e937009a293b8fdeef1c995fd59  archivio/DonkeyLevel_V1.2.html
@@ -50,3 +56,4 @@ afa8a48b6cf67ff8b07dfd99e919016d241e8beeb24e3754e7396e2ff97bf967  archivio/Donke
 1afc9833ffd45c9b3daf5be341c0015d7c1da7921343b722dbee5b6d8445d481  archivio/DonkeyLevel_V1.7.html
 3d3784367249483584b7209d21d8bb16fd1493f115583d573c95d112bc11a797  archivio/DonkeyLevel_V1.7.1.html
 cd69c76749590ad3a51f6765eb1b1cbff1236a4c432fa4e0f4c6c54c7b930b37  archivio/DonkeyLevel_V1.8.html
+823f28d70e458148956dbf01d3f750aabe4664113eeb4fd85a5d134609d90716  archivio/DonkeyLevel_V1.9.html

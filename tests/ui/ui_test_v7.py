@@ -40,7 +40,7 @@ with sync_playwright() as p:
     check('la scheda si chiama Impostazioni anche per i lettori di schermo', page.get_attribute('#tab-setup', 'aria-label') == 'Impostazioni')
     tab(page, 'setup')
     check('pulsante di ripristino: «Ripristina impostazioni predefinite»', page.text_content('#resetBtn') == 'Ripristina impostazioni predefinite', page.text_content('#resetBtn'))
-    check('piè di pagina: versione 1.9', 'versione 1.9' in page.text_content('#tab-setup'))
+    check('piè di pagina: versione 1.10', 'versione 1.10' in page.text_content('#tab-setup'))
     check('in nessun testo dell’app resta «Misure»', 'Misure' not in visible_text(page))
     check('ordine dei pannelli: Lingua (nuovo nella V1.2, in testa), Tema (nuovo nella V1.5), poi come prima: Visualizzazione, Installa come app, Il tuo camper, Cunei, Sensore',
           page.evaluate("() => [...document.querySelectorAll('#tab-setup > .panel h2')].map(h => h.textContent).slice(0, 7)") == ['Lingua · Language', 'Tema', 'Visualizzazione', 'Installa come app', 'Il tuo camper', 'Cunei', 'Sensore'])
