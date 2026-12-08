@@ -47,7 +47,7 @@ ok('media a blocchi con il motore: dispersione sotto 0,35° (si può anche memor
 const pB = Math.atan2(bs.g[0], bs.g[2]) / D.DEG;
 ok('media a blocchi: l’inclinazione resta giusta (1,0° ± 0,05°)', Math.abs(pB - 1) < 0.05, pB.toFixed(3) + '°');
 ok('media a blocchi: lin non si usa (null)', bs.lin === null);
-const moved = samples(3000, { amp: 0.25, tiltFn: t => 1 + t / 1000 });   // il camper si inclina di 1° al secondo
+const moved = samples(3000, { amp: 0.25, tiltFn: t => 1 + 3 * t / 1000 });   // il camper si inclina di 3° al secondo
 ok('media a blocchi: un movimento vero si vede ancora (dispersione > 0,5°)', D.blockStats(moved, 3000, D.ENGINE_WIN).spread > 0.5);
 ok('media a blocchi: con meno di 3 blocchi pieni → null', D.blockStats(samples(400), 400, 400) === null);
 
@@ -56,9 +56,11 @@ let e = D.ENGINE_OFF, t = 0;
 const run = (vib, ms, steady = true) => { for (const end = t + ms; t < end; t += 100) e = D.engineNext(e, vib, steady, t); return e.on; };
 ok('vibrazione forte per 1,5 s: ancora spento', run(0.2, 1500) === false);
 ok('…per 2,1 s di fila: acceso', run(0.2, 600) === true);
-ok('una pausa di 3 s sotto la soglia: resta acceso', run(0.01, 3000) === true);
+ok('una pausa di 1 s sotto la soglia: resta acceso', run(0.01, 1000) === true);
 ok('fra le due soglie: resta acceso', run(0.055, 10000) === true);
-ok('sotto la soglia per 4 s di fila: spento', run(0.01, 4100) === false);
+ok('V1.10: sotto la soglia per 1,4 s: ancora acceso', (run(0.2, 500), run(0.01, 1400)) === true);
+ok('V1.10: sotto la soglia per 1,5 s di fila: spento (con la misura di 0,5 s, circa 2 s dopo la fine della vibrazione)', run(0.01, 200) === false);
+ok('V1.10: misura della vibrazione su mezzo secondo, media del filtro di 1 secondo', D.VIB_OFF_MS === 1500 && D.ENGINE_WIN === 1000);
 ok('fra le due soglie da spento: resta spento', run(0.055, 10000) === false);
 ok('vibrazione forte ma telefono mosso con la mano (non fermo in media): resta spento', run(0.3, 5000, false) === false);
 e = D.ENGINE_OFF; run(0.2, 2500);

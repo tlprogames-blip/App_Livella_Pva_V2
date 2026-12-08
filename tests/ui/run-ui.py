@@ -5,7 +5,7 @@
   python3 tests/ui/run-ui.py ui_test_v7         solo quelli indicati (senza .py)
   CHROME_PATH=/usr/bin/google-chrome python3 tests/ui/run-ui.py     per usare un Chrome preciso
 
-Ogni test apre l'app da release/ (la versione 1.9), muove sensori finti e controlla cosa si vede.
+Ogni test apre l'app da release/ (la versione 1.10), muove sensori finti e controlla cosa si vede.
 Sono prove su Chrome del computer, non sul telefono. Le schermate vengono salvate in tests/ui/_out/.
 """
 import os, subprocess, sys, time
@@ -29,7 +29,7 @@ SUITES = [
     ('ui_test_terrain', 'Tolleranza automatica dal terreno (V1.7, Mapbox Tilequery): di serie spenta, interruttore e token, sei terreni da ±0,5° a ±2°, «?» se la risposta è inattesa, nessuna rete, GPS, 15 secondi, tocco sull’icona, lingue, schermi stretti'),
     ('ui_test_theme', 'Tema chiaro o scuro (V1.5): parte scuro anche con il telefono chiaro, si sceglie in Impostazioni e resta salvato; italiano e inglese, ripristino, copia di sicurezza, schermi stretti'),
     ('ui_test_dash', 'Piano da cruscotto (V1.8): telefono in piedi, piano memorizzato, beccheggio e rollio giusti, riapertura, copia di sicurezza, inglese'),
-    ('ui_test_drive', 'Sicurezza in viaggio e motore acceso (V1.9): GPS finto oltre 10 km/h e sotto 8, quattro immagini, interruttore, permesso negato; vibrazione finta, icona nella cabina, filtro, piano con il motore acceso; silenzio mentre si memorizza'),
+    ('ui_test_drive', 'Sicurezza in viaggio e motore acceso (V1.9) e fumetto di istruzioni (V1.10): GPS finto oltre 10 km/h e sotto 8, quattro immagini, interruttore, permesso negato; vibrazione finta, icona nella cabina, filtro, piano con il motore acceso; silenzio mentre si memorizza'),
     ('pwa_test', 'PWA su un server locale: manifest, icone, service worker, funzionamento senza rete'),
     ('pwa_subpath_test', 'PWA in una sottocartella (come su GitHub Pages)'),
 ]
