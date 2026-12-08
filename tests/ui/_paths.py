@@ -9,7 +9,7 @@ import os
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR = os.path.abspath(os.path.join(_HERE, '..', '..'))
 REL_DIR = os.path.join(REPO_DIR, 'release')                      # il pacchetto PWA (7 file)
-OFFICIAL_HTML = os.path.join(REPO_DIR, 'DonkeyLevel_V1.7.1.html')  # il file ufficiale della versione 1.7.1
+OFFICIAL_HTML = os.path.join(REPO_DIR, 'DonkeyLevel_V1.8.html')  # il file ufficiale della versione 1.8
 UI_OUT = os.path.join(_HERE, '_out')
 os.makedirs(UI_OUT, exist_ok=True)
 LAUNCH = {'executable_path': os.environ['CHROME_PATH']} if os.environ.get('CHROME_PATH') else {}

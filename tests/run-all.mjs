@@ -19,6 +19,7 @@ const SUITES = [
   ['test-i18n.mjs', 'Lingue: ogni testo ha la traduzione inglese, nessuna voce inutile, segnaposto uguali'],
   ['test-platform.mjs', 'iPhone e iPad: il riconoscimento per il popup dell’asino (Android mai, iPad anche quando si presenta come un Mac)'],
   ['test-settings.mjs', 'Impostazioni: tolleranza predefinita 0,7°, passaggio dal vecchio 0,6°, telefono a destra o a sinistra, ritorno alla cabina'],
+  ['test-dash.mjs', 'Piano da cruscotto (V1.8): telefono in piedi o inclinato, in verticale o in orizzontale, supporto storto, copia di sicurezza'],
   ['test-terrain.mjs', 'Terreno (V1.7): tabella 0,5°–2°, lettura delle risposte Mapbox, «?» se inattese, token, fermo o in moto, una richiesta ogni 15 secondi (simulazioni di 10–20 minuti)'],
 ];
 let total = 0, failed = 0, suitesFailed = 0;
