@@ -81,7 +81,7 @@ try:
         check('spiegazione sulla scorciatoia visibile', page.is_visible('#appHint') and 'scorciatoia' in txt(page, '#appHint'))
         check('«Ricontrolla» attivo a controllo finito', page.is_enabled('#appRecheck'))
         check('controlli fatti con richieste HEAD alle icone e alla pagina', len([h for h in page.heads if h.endswith('.png')]) == 4 and any(h.endswith('/') for h in page.heads), page.heads)
-        check('versione 1.7 nel piè di pagina', 'versione 1.7' in page.text_content('#tab-setup'))
+        check('versione 1.8 nel piè di pagina', 'versione 1.8' in page.text_content('#tab-setup'))
         check('nessuna eccezione in pagina', not page.errs, page.errs)
 
         # ---------- 2. L’avviso del telefono e il pulsante ----------

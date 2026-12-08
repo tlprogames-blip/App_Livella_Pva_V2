@@ -1,16 +1,16 @@
-# SHA-256 dei file congelati di Donkey Level V1.8 (2026-12-08): la V1.7.1 con il piano di riferimento memorizzabile anche con il telefono in piedi o inclinato (per esempio sul supporto del cruscotto, schermo verso il posto di guida). Con il telefono piatto tutto è come nella V1.7.1. Il resto dell’app non è cambiato (voce «1.8» di CHANGELOG.md).
+# SHA-256 dei file congelati di Donkey Level V1.8 (2026-12-08): la V1.7.1 con il piano di riferimento memorizzabile anche con il telefono in piedi o inclinato, in verticale (per esempio sul supporto del cruscotto, parte alta verso il muso, schermo verso il posto di guida). Con il telefono piatto tutto è come nella V1.7.1. Il resto dell’app non è cambiato (voce «1.8» di CHANGELOG.md).
 # Per la V1.8 è aggiornato CHANGELOG.md; README, RIPARTIRE_QUI, PROJECT_STATE, FILES, STORICO_VERSIONI e docs/ sono ancora quelli della V1.7. I nomi interni (chiave del salvataggio «camper-in-piano.v1», campo app della copia di sicurezza «camper-in-piano») NON sono stati rinominati.
 # Controllo: node tools/verify-release.mjs   (oppure: sha256sum -c SHA256SUMS.txt, dalla cartella principale)
 # FILE UFFICIALE: DonkeyLevel_V1.8.html (identico a release/index.html)
-4df24e679cf937d9192c22f09da61c327537110f2e851608564945e771f0a962  DonkeyLevel_V1.8.html
-4df24e679cf937d9192c22f09da61c327537110f2e851608564945e771f0a962  release/index.html
+cd69c76749590ad3a51f6765eb1b1cbff1236a4c432fa4e0f4c6c54c7b930b37  DonkeyLevel_V1.8.html
+cd69c76749590ad3a51f6765eb1b1cbff1236a4c432fa4e0f4c6c54c7b930b37  release/index.html
 190ac852c89237558187eee6d6a0c30d390d53afec3d9c027652bdf6775883ab  release/sw.js
 240753413bb858e3c0aad241de7314316b6dcb28640ba6a639ef369a8cd724ca  release/manifest.webmanifest
 1c96509bdd568b9172c4f6fce3eea8a6dae9cb4ea7971ccc85c090961bc3bd26  release/icon-192.png
 d05f9aa38d6a741625a7d112952760c15857b128497d1fd576a2149ef94cec30  release/icon-512.png
 f0b2241d407bbd6de6a04599356eff2d1ea4abd35317fec14fb29444e640db4d  release/icon-maskable-192.png
 bd9d8344f374b64c26f810eb3f0213281f86624b2273c45a2dadff0e0b0c311f  release/icon-maskable-512.png
-4efcc758d9fc5a5322500b32b307250094d6cc3b90de2d5cf243886d09e4536d  src/template.html
+08d86d5044ad3cb9650367064e76cc88ce08f4ead17507c1067b194ff07fedd4  src/template.html
 190ac852c89237558187eee6d6a0c30d390d53afec3d9c027652bdf6775883ab  src/pwa/sw.js
 240753413bb858e3c0aad241de7314316b6dcb28640ba6a639ef369a8cd724ca  src/pwa/manifest.webmanifest
 5bbc3d0172016b8ce8c86006fd21e6c0d533f1b303e833927158866ab45a20d6  src/assets/favicon-64.png

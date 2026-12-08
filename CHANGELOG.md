@@ -12,27 +12,31 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 
 **Che cosa lo impediva nella V1.7.1:** «Memorizza piano» accettava solo il telefono quasi piatto (schermo entro circa 25° dall'orizzontale), altrimenti rispondeva «Appoggia il telefono in piano, con lo schermo verso l’alto.». Inoltre beccheggio e rollio si leggono da «Parte alta del telefono verso», che ha senso solo con il telefono sdraiato.
 
-**File ufficiale:** `DonkeyLevel_V1.8.html` — 619.799 byte (2.801 più della V1.7.1) — SHA-256 `4df24e679cf937d9192c22f09da61c327537110f2e851608564945e771f0a962`. È identico, byte per byte, a `release/index.html` e a `index.html` nella radice. La V1.7.1 è in `archivio/DonkeyLevel_V1.7.1.html` (intatta). Cache del service worker: `donkey-level-v1.8`. **Non dichiarata stabile.**
+**File ufficiale:** `DonkeyLevel_V1.8.html` — 621.539 byte (4.541 più della V1.7.1) — SHA-256 `cd69c76749590ad3a51f6765eb1b1cbff1236a4c432fa4e0f4c6c54c7b930b37`. È identico, byte per byte, a `release/index.html` e a `index.html` nella radice. La V1.7.1 è in `archivio/DonkeyLevel_V1.7.1.html` (intatta). Cache del service worker: `donkey-level-v1.8`. **Non dichiarata stabile.**
 
 ### Che cosa cambia per l'utente
 - **Telefono piatto (schermo entro ~25° dall'orizzontale): tutto come prima**, stesso calcolo e stessi piani.
-- **Telefono in piedi o inclinato oltre ~25°** (per esempio sul supporto del cruscotto), con il telefono sorgente: «Memorizza piano» ora funziona. Il piano salva l'**orientamento intero** del telefono in quel momento e da lì in poi beccheggio e rollio si misurano rispetto a quello, con qualunque angolo, con il telefono in verticale o in orizzontale sul supporto.
-- **Dov'è «avanti»:** l'app assume che **lo schermo guardi verso il posto di guida**. Per un piano da cruscotto «Parte alta del telefono verso» non conta (vale anche con la vista orizzontale per il cast).
-- Messaggio dopo il salvataggio: «Piano “…” memorizzato e attivo, con il telefono in piedi: tienilo sempre con lo schermo dritto verso il posto di guida.»
-- Con un piano da cruscotto attivo non compare più l'avviso «Appoggia il telefono in piano…» nella scheda Livella.
-- Istruzioni in Piani, passo 2: aggiunta la frase «Sul cruscotto può stare anche in piedi, con lo schermo verso il posto di guida.»
+- **Telefono in piedi o inclinato oltre ~25°** (per esempio sul supporto del cruscotto), con il telefono sorgente: «Memorizza piano» ora funziona. Il piano salva l'**orientamento intero** del telefono in quel momento e da lì in poi beccheggio e rollio si misurano rispetto a quello, con qualunque angolo di inclinazione.
+- **Solo in verticale** (decisione dell'utente, 2026-12-08 14:14: «è sicuro che la parte alta del telefono punterà verso il muso del camper… Se girato in wide mode chiaramente non funzionerà ma va bene così. In wide mode chiediamo di impostare un altro piano»): parte alta in su verso il muso, schermo verso il posto di guida.
+  - Telefono in piedi ma girato di lato: non si memorizza, «Con il telefono in piedi il piano si memorizza solo in verticale: parte alta in su, verso il muso, e schermo verso il posto di guida.»
+  - Nella vista «Orizzontale fisso» con il telefono in piedi: non si memorizza, «In orizzontale il piano si memorizza solo con il telefono piatto.»
+  - Nella vista «Orizzontale fisso» con un piano da cruscotto attivo, nella scheda Livella: «Il piano “…” è fatto con il telefono in piedi e vale solo in verticale. In orizzontale memorizza un altro piano con il telefono piatto.» (le letture in quel caso non valgono).
+- **Avviso di precisione** (richiesto dall'utente), dopo il salvataggio: «Piano “…” memorizzato e attivo. Con il telefono in piedi è meno preciso di un piano fatto con il telefono piatto, ma si può usare: tienilo sempre in verticale, con lo schermo dritto verso il posto di guida.»
+- In verticale, con un piano da cruscotto attivo, non compare più l'avviso «Appoggia il telefono in piano…» nella scheda Livella.
+- Istruzioni in Piani, passo 2: aggiunta la frase «Sul cruscotto può stare anche in piedi, in verticale, con lo schermo verso il posto di guida (meno preciso del telefono piatto).»
 - Telefono a faccia in giù: come prima, non si memorizza.
 - Sensori esterni: nulla cambia (il piano da cruscotto vale solo con il telefono).
 
-### Cambia nel codice (`src/template.html`, 42 righe aggiunte e 9 cambiate)
+### Cambia nel codice (`src/template.html`, 47 righe aggiunte e 9 tolte rispetto alla V1.7.1)
 - Blocco `CORE`: `dashMatrix(g)` (orientamento del telefono dal "su" misurato e dalla normale allo schermo), `sanitizeDash(m)` (accetta solo rotazioni vere), `chassisUp` usa `plane.dash` se c'è e la sorgente è il telefono.
-- `capturePlane`: con il telefono non piatto prova `dashMatrix`; il piano salvato ha un campo in più, `dash` (tabella 3×3). `ref` e gli altri campi restano come prima.
+- `capturePlane`: con il telefono non piatto prova `dashMatrix` (rifiutato nella vista orizzontale o con il telefono girato di lato); il piano salvato ha un campo in più, `dash` (tabella 3×3). `ref` e gli altri campi restano come prima.
 - `sanitizePlane`: tiene `dash` se è valido; un piano con `dash` valido è accettato anche se `ref` non è quasi verticale. **La chiave del salvataggio `camper-in-piano.v1` e il campo `app` della copia di sicurezza non cambiano.**
-- `sensorNote`: niente avviso «in piano» con un piano da cruscotto attivo.
-- Tre testi nuovi o cambiati, ognuno con la sua voce inglese (`EN`).
+- `sensorNote`: con un piano da cruscotto attivo niente avviso «in piano» in verticale, e l'invito a memorizzare un altro piano nella vista orizzontale.
+- Sei testi nuovi o cambiati, ognuno con la sua voce inglese (`EN`).
 
 ### Interpretazioni da confermare
-- Lo schermo guarda il posto di guida (scelta proposta all'utente con una domanda; in attesa della sua risposta).
+- «Avanti» si ricava dalla direzione dello schermo (verso il posto di guida); con il telefono in verticale coincide con «parte alta verso il muso», come ha detto l'utente.
+- «Girato di lato» vuol dire: la gravità pesa più sull'asse corto del telefono che su quello lungo.
 - La soglia: si passa al piano da cruscotto quando lo schermo è a più di ~25° dall'orizzontale (`DASH_MAX_Z` = 0,9, la stessa soglia che prima rifiutava il piano).
 
 ### Limiti noti
@@ -44,7 +48,7 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 ### Prove
 - `node tests/run-all.mjs`: tutti i controlli superati, con il file nuovo `tests/test-dash.mjs` (38 controlli: telefono piatto escluso, alzato da 30° a 100° in verticale e in orizzontale, supporto storto, zero nel punto di salvataggio, «Parte alta» ignorata, sensore esterno, copia di sicurezza).
 - `node tests/mutation-check.mjs`: tutte le 167 mutazioni rilevate.
-- Nel browser `tests/ui/ui_test_dash.py` (nuovo): telefono in piedi con sensori finti, piano memorizzato, 2,0° e 1,5° letti giusti e uguali al telefono piatto, riapertura, copia di sicurezza, faccia in giù, inglese.
+- Nel browser `tests/ui/ui_test_dash.py` (nuovo): telefono in piedi con sensori finti, piano memorizzato, 2,0° e 1,5° letti giusti e uguali al telefono piatto, riapertura, copia di sicurezza, faccia in giù, telefono girato di lato, vista orizzontale (avviso e rifiuto), inglese.
 - **Mai provato su un telefono vero né su un cruscotto vero**: tutto è Chrome del computer con sensori finti. Da provare sul Pixel: memorizzare il piano sul supporto con il camper in piano, poi controllare con una livella a bolla o con il telefono piatto sul pavimento.
 
 ---
