@@ -106,7 +106,9 @@ def make(browser, w=412, h=915, scheme='light', terrain=None, settings=None, noa
     ctx.route('https://api.mapbox.com/**', handler)
     page.clock.install(time=T0)
     page.goto(URL)
-    state = {'settings': dict(settings or {}), 'planes': [PLANE] if planes else [], 'planeId': 'p1' if planes else None, 'orient': 'front'}
+    # V1.9: la sicurezza in viaggio usa un suo GPS (acceso di serie). Qui si contano solo gli ascolti del GPS del terreno: la si spegne
+    # (salvo che la prova la chieda). Le sue prove sono in ui_test_drive.py.
+    state = {'settings': {'drive': False, **dict(settings or {})}, 'planes': [PLANE] if planes else [], 'planeId': 'p1' if planes else None, 'orient': 'front'}
     if terrain is not None: state['terrain'] = terrain
     page.evaluate("(s) => localStorage.setItem('%s', s)" % LS, json.dumps(state))
     page.reload()
@@ -537,7 +539,8 @@ def sc_lifecycle(browser):
     # ripristino delle impostazioni: spento, il token resta
     go_setup(page)
     page.click('#resetBtn'); page.click('#resetBtn'); run(page, 1, fix=False, wait=0)
-    check('«Ripristina impostazioni predefinite»: l\'automatico torna spento, l\'icona sparisce, il cursore è libero', not page.is_checked('#fAutoTol') and not page.is_disabled('#fTol') and badge(page)['hidden'] and geo(page)['size'] == 0, (page.is_checked('#fAutoTol'), geo(page)))
+    # V1.9: le impostazioni di serie riaccendono la sicurezza in viaggio, che ha il suo GPS: resta acceso solo quello (uno)
+    check('«Ripristina impostazioni predefinite»: l\'automatico torna spento, l\'icona sparisce, il cursore è libero; il GPS del terreno si ferma (resta solo quello della sicurezza in viaggio, di serie accesa)', not page.is_checked('#fAutoTol') and not page.is_disabled('#fTol') and badge(page)['hidden'] and geo(page)['size'] == 1 and page.is_checked('#fDrive'), (page.is_checked('#fAutoTol'), geo(page)))
     check('dopo il ripristino: il token resta (è del telefono, non un\'impostazione) e l\'avviso già letto resta', terr_saved(page) == {'on': False, 'btn': False, 'ok': True, 'token': TOKEN}, terr_saved(page))
     # copia di sicurezza
     page.evaluate("document.querySelector('#bkOut').closest('details').open = true") if page.evaluate("!!document.querySelector('#bkOut').closest('details')") else None

@@ -142,7 +142,7 @@ ok('apostrofi e virgolette dell’inglese sono quelli curvi (’ “ ”), come 
 }
 
 // ---------- 5. altri punti fermi ----------
-ok('la lingua predefinita è l’italiano (nessun rilevamento automatico)', /lang: 'it', theme: 'dark' \}\)/.test(js) && !/navigator\.language/.test(js));
+ok('la lingua predefinita è l’italiano (nessun rilevamento automatico)', /lang: 'it', theme: 'dark', drive: true \}\)/.test(js) && !/navigator\.language/.test(js));
 ok('le lingue sono italiano e inglese, ognuna col proprio nome', /const LANGS = \['it', 'en'\]/.test(js) && /it: 'Italiano', en: 'English'/.test(js));
 ok('il testo per chi ha JavaScript spento è in entrambe le lingue', /<noscript>[^<]*<p[^>]*>Questa app ha bisogno di JavaScript\. · This app needs JavaScript\.<\/p><\/noscript>/.test(body));
 ok('il numero di ruote si scrive col singolare e col plurale in inglese', EN['Solleva 1 ruota'] === 'Lift 1 wheel' && EN['Solleva {n} ruote'] === 'Lift {n} wheels');

@@ -20,7 +20,7 @@ check = Checker()
 DARK_BG, LIGHT_BG = 'rgb(13, 19, 16)', 'rgb(237, 241, 236)'          # #0D1310 e #EDF1EC
 DARK_INK, LIGHT_INK = 'rgb(230, 238, 232)', 'rgb(22, 34, 28)'         # #E6EEE8 e #16221C
 # le impostazioni di serie dell'app (DEFAULTS nel codice): ogni salvataggio dell'app le contiene tutte
-DEFAULTS = {'wheelbase': 330, 'track': 170, 'step': 2.5, 'maxLift': 10, 'preset': 'custom', 'wedges': 3, 'tol': 0.7, 'alerts': False, 'bray': False, 'wake': True, 'invert': False, 'view': 'portrait', 'lang': 'it', 'theme': 'dark'}
+DEFAULTS = {'wheelbase': 330, 'track': 170, 'step': 2.5, 'maxLift': 10, 'preset': 'custom', 'wedges': 3, 'tol': 0.7, 'alerts': False, 'bray': False, 'wake': True, 'invert': False, 'view': 'portrait', 'lang': 'it', 'theme': 'dark', 'drive': True}
 EXPECT = {'dark': (DARK_BG, DARK_INK, '#0D1310'), 'light': (LIGHT_BG, LIGHT_INK, '#EDF1EC')}   # sfondo, testo, colore della barra del browser
 
 # conta le scritture nel salvataggio dell'app (ogni scrittura è un pezzo di testo in window.__sets)

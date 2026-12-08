@@ -19,7 +19,7 @@ import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '..', 'release', 'index.html'), 'utf8');
-const SUITES = ['test-core.mjs', 'test-ext.mjs', 'test-bray.mjs', 'test-pwa.mjs', 'test-neon.mjs', 'test-i18n.mjs', 'test-platform.mjs', 'test-settings.mjs', 'test-terrain.mjs'];
+const SUITES = ['test-core.mjs', 'test-ext.mjs', 'test-bray.mjs', 'test-pwa.mjs', 'test-neon.mjs', 'test-i18n.mjs', 'test-platform.mjs', 'test-settings.mjs', 'test-terrain.mjs', 'test-drive.mjs'];
 
 // [descrizione, testo originale (deve comparire UNA volta sola nel file), testo mutato]
 const MUTATIONS = [
@@ -63,7 +63,7 @@ const MUTATIONS = [
   ['iPhone/iPad: il popup parte già aperto (senza «hidden»)', 'aria-labelledby="iosDonkey" tabindex="-1" hidden>', 'aria-labelledby="iosDonkey" tabindex="-1">'],
   ['iPhone/iPad: immagine dell’asino rovinata', "const DONKEY_B64 = 'UklGR", "const DONKEY_B64 = 'UklGS"],
   // V1.5: tema chiaro o scuro (blocco SETTINGS, dizionario delle lingue, colori letti da test-pwa). Le parti che si vedono nella pagina: tests/ui/mutate-theme.py
-  ['tema: il tema di serie è di nuovo il chiaro', "lang: 'it', theme: 'dark' });", "lang: 'it', theme: 'light' });"],
+  ['tema: il tema di serie è di nuovo il chiaro', "lang: 'it', theme: 'dark', drive: true });", "lang: 'it', theme: 'light', drive: true });"],
   ['tema: i temi ammessi sono tre (anche «auto»)', "const THEMES = ['dark', 'light'];", "const THEMES = ['dark', 'light', 'auto'];"],
   ['tema: nell’elenco il chiaro viene per primo', "const THEMES = ['dark', 'light'];", "const THEMES = ['light', 'dark'];"],
   ['tema: un valore salvato non valido dà il chiaro invece dello scuro', "const themeOf = v => (THEMES.includes(v) ? v : DEFAULTS.theme);", "const themeOf = v => (THEMES.includes(v) ? v : 'light');"],
@@ -184,8 +184,8 @@ const MUTATIONS = [
   ['terreno: una risposta di un altro posto (250 m) vale ancora', 'const TERRAIN_KEEP_M = 25;', 'const TERRAIN_KEEP_M = 250;'],
   ['terreno: la richiesta va fatta con la cache del browser', "cache: 'no-store', credentials: 'omit'", "cache: 'default', credentials: 'omit'"],
   ['terreno: la richiesta manda i cookie', "cache: 'no-store', credentials: 'omit'", "cache: 'no-store', credentials: 'include'"],
-  ['terreno: il GPS può dare posizioni vecchie di un minuto', 'enableHighAccuracy: true, maximumAge: 0', 'enableHighAccuracy: true, maximumAge: 60000'],
-  ['terreno: il GPS senza alta precisione', 'enableHighAccuracy: true, maximumAge: 0', 'enableHighAccuracy: false, maximumAge: 0'],
+  ['terreno: il GPS può dare posizioni vecchie di un minuto', 'terrOnFix, terrOnGeoErr, { enableHighAccuracy: true, maximumAge: 0', 'terrOnFix, terrOnGeoErr, { enableHighAccuracy: true, maximumAge: 60000'],   // V1.9: «terrOnFix…» perché ora c’è anche il GPS della sicurezza in viaggio
+  ['terreno: il GPS senza alta precisione', 'terrOnFix, terrOnGeoErr, { enableHighAccuracy: true, maximumAge: 0', 'terrOnFix, terrOnGeoErr, { enableHighAccuracy: false, maximumAge: 0'],
   ['terreno: nessun limite di tempo alla richiesta', 'const to = setTimeout(() => ctrl.abort(), TERRAIN_TIMEOUT_MS);', 'const to = null;'],
   ['terreno: spegnere e riaccendere azzera l’attesa dei 15 secondi', 'terr.out = null; terr.fails = 0; terr.backoffUntil = 0; terr.fatal = false; terr.geoErr = null;', 'terr.out = null; terr.lastReq = null; terr.fails = 0; terr.backoffUntil = 0; terr.fatal = false; terr.geoErr = null;'],
   ['terreno: «Prova il token» ignora i 15 secondi', 'if (terr.lastReq != null && now - terr.lastReq < TERRAIN_GAP_MS) {', 'if (false) {'],
@@ -194,6 +194,21 @@ const MUTATIONS = [
   ['terreno: la richiesta del servizio non segna l’istante', 'terr.busy = true; terr.lastReq = now;', 'terr.busy = true;'],
   ['terreno: il token entra nella copia di sicurezza', 'settings: S.settings, planes: S.planes, ext: S.ext }); }', 'settings: S.settings, planes: S.planes, ext: S.ext, terrain: S.terrain }); }'],
   ['terreno: la risposta di Mapbox si salva nello storage', 'res.pt = pt; terr.out = res;', "res.pt = pt; terr.out = res; try { localStorage.setItem('mbLast', JSON.stringify(res)); } catch (e) { /* niente */ }"],
+  // V1.9: sicurezza in viaggio e motore acceso (blocco DRIVE, provato da test-drive.mjs; la sicurezza di serie accesa da test-settings.mjs)
+  ['viaggio: di serie spenta', "theme: 'dark', drive: true });", "theme: 'dark', drive: false });"],
+  ['viaggio: si blocca solo oltre 12 km/h', 'const DRIVE_ON_KMH = 10, DRIVE_OFF_KMH = 8,', 'const DRIVE_ON_KMH = 12, DRIVE_OFF_KMH = 8,'],
+  ['viaggio: si sblocca già sotto 10 (nessuna isteresi)', 'const DRIVE_ON_KMH = 10, DRIVE_OFF_KMH = 8,', 'const DRIVE_ON_KMH = 10, DRIVE_OFF_KMH = 10,'],
+  ['viaggio: si blocca alla prima posizione', 'DRIVE_HITS = 2, DRIVE_STALE_MS', 'DRIVE_HITS = 1, DRIVE_STALE_MS'],
+  ['viaggio: senza posizioni resta bloccata per sempre', 'now - st.lastAt <= DRIVE_STALE_MS', 'now - st.lastAt <= Infinity'],
+  ['viaggio: la velocità sconosciuta conta come ferma', 'if (kmh == null || !Number.isFinite(kmh)) return st;', 'if (kmh == null || !Number.isFinite(kmh)) kmh = 0;'],
+  ['viaggio: da fermo il GPS che «cammina» sembra un viaggio', 'if (!(d > fix.acc + prev.acc)) return null;', ''],
+  ['viaggio: posizioni imprecise danno la velocità', 'if (!fix || (fix.acc != null && fix.acc > DRIVE_MAX_ACC)) return null;', 'if (!fix) return null;'],
+  ['viaggio: m/s presi per km/h', 'return fix.speed * 3.6;', 'return fix.speed;'],
+  ['motore: si accende anche con il telefono mosso a mano', '(vib > VIB_ON && steady)', '(vib > VIB_ON)'],
+  ['motore: si spegne subito (lampeggia)', 'VIB_ON_MS = 2000, VIB_OFF_MS = 4000', 'VIB_ON_MS = 2000, VIB_OFF_MS = 0'],
+  ['motore: una sola soglia (lampeggia fra le due)', 'const VIB_OFF = 0.045;', 'const VIB_OFF = 0.07;'],
+  ['motore: misure distanti contano come vibrazione', 'if (a.t - b.t > 200) continue;', ''],
+  ['filtro motori vintage: media a blocchi tolta (dispersione delle singole misure)', 'const means = blocks.filter(b => b.n >= 2).map(b => norm3(b.v));', 'const means = []; for (let i = buf.length - 1; i >= 0 && buf[i].t >= t0; i--) means.push(buf[i].g);'],
 ];
 
 const ONLY = process.argv.slice(2);
