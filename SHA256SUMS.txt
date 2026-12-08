@@ -1,17 +1,17 @@
-# SHA-256 dei file congelati di Donkey Level V1.7.1 (2026-12-07): la V1.7 con un pulsante INFO accanto a «Token Mapbox» in Impostazioni; toccandolo si apre un popup con le istruzioni per creare l’account Mapbox e copiare il token pubblico (in italiano e in inglese). Nient’altro dell’app è cambiato: il calcolo dei cunei, il neon, la tolleranza automatica dal terreno, i colori, i sensori, il raglio e le icone sono quelli della V1.7.
-# I documenti di questa cartella (README, CHANGELOG, docs/ …) sono ancora quelli della V1.7: per la V1.7.1 non è stata scritta documentazione, come richiesto. Il confronto con la V1.7 si vede nelle righe cambiate di src/template.html. I nomi interni (chiave del salvataggio «camper-in-piano.v1», campo app della copia di sicurezza «camper-in-piano») NON sono stati rinominati.
+# SHA-256 dei file congelati di Donkey Level V1.8 (2026-12-08): la V1.7.1 con il piano di riferimento memorizzabile anche con il telefono in piedi o inclinato, in verticale (per esempio sul supporto del cruscotto, parte alta verso il muso, schermo verso il posto di guida). Con il telefono piatto tutto è come nella V1.7.1. Il resto dell’app non è cambiato (voce «1.8» di CHANGELOG.md).
+# Per la V1.8 è aggiornato CHANGELOG.md; README, RIPARTIRE_QUI, PROJECT_STATE, FILES, STORICO_VERSIONI e docs/ sono ancora quelli della V1.7. I nomi interni (chiave del salvataggio «camper-in-piano.v1», campo app della copia di sicurezza «camper-in-piano») NON sono stati rinominati.
 # Controllo: node tools/verify-release.mjs   (oppure: sha256sum -c SHA256SUMS.txt, dalla cartella principale)
-# FILE UFFICIALE: DonkeyLevel_V1.7.1.html (identico a release/index.html)
-3d3784367249483584b7209d21d8bb16fd1493f115583d573c95d112bc11a797  DonkeyLevel_V1.7.1.html
-3d3784367249483584b7209d21d8bb16fd1493f115583d573c95d112bc11a797  release/index.html
-4fb1b32a3609270b93c5469da62d18b896a1af5d1e4abe7664de7f427ab00caa  release/sw.js
+# FILE UFFICIALE: DonkeyLevel_V1.8.html (identico a release/index.html)
+cd69c76749590ad3a51f6765eb1b1cbff1236a4c432fa4e0f4c6c54c7b930b37  DonkeyLevel_V1.8.html
+cd69c76749590ad3a51f6765eb1b1cbff1236a4c432fa4e0f4c6c54c7b930b37  release/index.html
+190ac852c89237558187eee6d6a0c30d390d53afec3d9c027652bdf6775883ab  release/sw.js
 240753413bb858e3c0aad241de7314316b6dcb28640ba6a639ef369a8cd724ca  release/manifest.webmanifest
 1c96509bdd568b9172c4f6fce3eea8a6dae9cb4ea7971ccc85c090961bc3bd26  release/icon-192.png
 d05f9aa38d6a741625a7d112952760c15857b128497d1fd576a2149ef94cec30  release/icon-512.png
 f0b2241d407bbd6de6a04599356eff2d1ea4abd35317fec14fb29444e640db4d  release/icon-maskable-192.png
 bd9d8344f374b64c26f810eb3f0213281f86624b2273c45a2dadff0e0b0c311f  release/icon-maskable-512.png
-e9b60cbd848339a51a3137b1ae9daaf93ab4e08083a69d0553453ad32589e136  src/template.html
-4fb1b32a3609270b93c5469da62d18b896a1af5d1e4abe7664de7f427ab00caa  src/pwa/sw.js
+08d86d5044ad3cb9650367064e76cc88ce08f4ead17507c1067b194ff07fedd4  src/template.html
+190ac852c89237558187eee6d6a0c30d390d53afec3d9c027652bdf6775883ab  src/pwa/sw.js
 240753413bb858e3c0aad241de7314316b6dcb28640ba6a639ef369a8cd724ca  src/pwa/manifest.webmanifest
 5bbc3d0172016b8ce8c86006fd21e6c0d533f1b303e833927158866ab45a20d6  src/assets/favicon-64.png
 c58a401587fe69fc925f017f08372bca8839421ce7afcc9c34f7f7d679ba8530  src/assets/raglio_originale.mp3
@@ -27,7 +27,7 @@ b0a8ad37ac45f5fb22ced461576db72e44e295107aad7a9c8a7a4bad728fd03b  src/fonts/barl
 3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8  src/fonts/barlow-condensed-latin-700-normal.woff2
 4877e0c1b66f0b16cc3ebc4801c4def24c06252f618b9229428b20c7387aa0c0  src/fonts/LICENSE-Barlow.txt
 046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31  src/fonts/LICENSE-BarlowCondensed.txt
-# Le versioni ufficiali precedenti, conservate intatte (non fanno parte della V1.7.1; sono qui per poterne verificare l’integrità; i loro file hanno cambiato solo nome: CiuchinoLevel_Vx.html → CiuchinoCamperLevel_Vx.html (5 dicembre) → DonkeyLevel_Vx.html (6 dicembre); la V1.3.3 stabile, la V1.4, la V1.5, la V1.6 e la V1.7 sono state spostate qui dalla radice senza cambiarle):
+# Le versioni ufficiali precedenti, conservate intatte (non fanno parte della V1.8; sono qui per poterne verificare l’integrità; i loro file hanno cambiato solo nome: CiuchinoLevel_Vx.html → CiuchinoCamperLevel_Vx.html (5 dicembre) → DonkeyLevel_Vx.html (6 dicembre); la V1.3.3 stabile, la V1.4, la V1.5, la V1.6, la V1.7 e la V1.7.1 sono state spostate qui dalla radice senza cambiarle):
 e4a70f3f2405ddfdd3b55d24a7035ef2fe3ac9993396b9b7653f3c981977e3a1  archivio/DonkeyLevel_V1.0.html
 160a98e0a3151bbb18c588c4c2fa5b7f174c288c5ae4ea56373d2707fd04d3cd  archivio/DonkeyLevel_V1.1.html
 1d52af6649dd23a3ff3f2ef0aa4a4299d2f51e937009a293b8fdeef1c995fd59  archivio/DonkeyLevel_V1.2.html
@@ -39,3 +39,4 @@ afa8a48b6cf67ff8b07dfd99e919016d241e8beeb24e3754e7396e2ff97bf967  archivio/Donke
 5f232a1828f992886b5beb198b96a42d98a086a0ad34b6eeac814a38745a6919  archivio/DonkeyLevel_V1.5.html
 7b7c1c6b07adab18e1f2bcb380ba938d947da7be59d37a8b23604ba1c4968bd2  archivio/DonkeyLevel_V1.6.html
 1afc9833ffd45c9b3daf5be341c0015d7c1da7921343b722dbee5b6d8445d481  archivio/DonkeyLevel_V1.7.html
+3d3784367249483584b7209d21d8bb16fd1493f115583d573c95d112bc11a797  archivio/DonkeyLevel_V1.7.1.html

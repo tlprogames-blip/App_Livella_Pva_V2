@@ -6,6 +6,54 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 
 ---
 
+## [1.8] — 2026-12-08 — Piano di riferimento anche con il telefono in piedi (sul cruscotto)
+
+**Richiesta (2026-12-08):** «Vorrei poter creare un piano di riferimento anche con il telefono quasi verticale per permettere l'utilizzo su un cruscotto.»
+
+**Che cosa lo impediva nella V1.7.1:** «Memorizza piano» accettava solo il telefono quasi piatto (schermo entro circa 25° dall'orizzontale), altrimenti rispondeva «Appoggia il telefono in piano, con lo schermo verso l’alto.». Inoltre beccheggio e rollio si leggono da «Parte alta del telefono verso», che ha senso solo con il telefono sdraiato.
+
+**File ufficiale:** `DonkeyLevel_V1.8.html` — 621.539 byte (4.541 più della V1.7.1) — SHA-256 `cd69c76749590ad3a51f6765eb1b1cbff1236a4c432fa4e0f4c6c54c7b930b37`. È identico, byte per byte, a `release/index.html` e a `index.html` nella radice. La V1.7.1 è in `archivio/DonkeyLevel_V1.7.1.html` (intatta). Cache del service worker: `donkey-level-v1.8`. **Non dichiarata stabile.**
+
+### Che cosa cambia per l'utente
+- **Telefono piatto (schermo entro ~25° dall'orizzontale): tutto come prima**, stesso calcolo e stessi piani.
+- **Telefono in piedi o inclinato oltre ~25°** (per esempio sul supporto del cruscotto), con il telefono sorgente: «Memorizza piano» ora funziona. Il piano salva l'**orientamento intero** del telefono in quel momento e da lì in poi beccheggio e rollio si misurano rispetto a quello, con qualunque angolo di inclinazione.
+- **Solo in verticale** (decisione dell'utente, 2026-12-08 14:14: «è sicuro che la parte alta del telefono punterà verso il muso del camper… Se girato in wide mode chiaramente non funzionerà ma va bene così. In wide mode chiediamo di impostare un altro piano»): parte alta in su verso il muso, schermo verso il posto di guida.
+  - Telefono in piedi ma girato di lato: non si memorizza, «Con il telefono in piedi il piano si memorizza solo in verticale: parte alta in su, verso il muso, e schermo verso il posto di guida.»
+  - Nella vista «Orizzontale fisso» con il telefono in piedi: non si memorizza, «In orizzontale il piano si memorizza solo con il telefono piatto.»
+  - Nella vista «Orizzontale fisso» con un piano da cruscotto attivo, nella scheda Livella: «Il piano “…” è fatto con il telefono in piedi e vale solo in verticale. In orizzontale memorizza un altro piano con il telefono piatto.» (le letture in quel caso non valgono).
+- **Avviso di precisione** (richiesto dall'utente), dopo il salvataggio: «Piano “…” memorizzato e attivo. Con il telefono in piedi è meno preciso di un piano fatto con il telefono piatto, ma si può usare: tienilo sempre in verticale, con lo schermo dritto verso il posto di guida.»
+- In verticale, con un piano da cruscotto attivo, non compare più l'avviso «Appoggia il telefono in piano…» nella scheda Livella.
+- Istruzioni in Piani, passo 2: aggiunta la frase «Sul cruscotto può stare anche in piedi, in verticale, con lo schermo verso il posto di guida (meno preciso del telefono piatto).»
+- Telefono a faccia in giù: come prima, non si memorizza.
+- Sensori esterni: nulla cambia (il piano da cruscotto vale solo con il telefono).
+
+### Cambia nel codice (`src/template.html`, 47 righe aggiunte e 9 tolte rispetto alla V1.7.1)
+- Blocco `CORE`: `dashMatrix(g)` (orientamento del telefono dal "su" misurato e dalla normale allo schermo), `sanitizeDash(m)` (accetta solo rotazioni vere), `chassisUp` usa `plane.dash` se c'è e la sorgente è il telefono.
+- `capturePlane`: con il telefono non piatto prova `dashMatrix` (rifiutato nella vista orizzontale o con il telefono girato di lato); il piano salvato ha un campo in più, `dash` (tabella 3×3). `ref` e gli altri campi restano come prima.
+- `sanitizePlane`: tiene `dash` se è valido; un piano con `dash` valido è accettato anche se `ref` non è quasi verticale. **La chiave del salvataggio `camper-in-piano.v1` e il campo `app` della copia di sicurezza non cambiano.**
+- `sensorNote`: con un piano da cruscotto attivo niente avviso «in piano» in verticale, e l'invito a memorizzare un altro piano nella vista orizzontale.
+- Sei testi nuovi o cambiati, ognuno con la sua voce inglese (`EN`).
+
+### Interpretazioni da confermare
+- «Avanti» si ricava dalla direzione dello schermo (verso il posto di guida); con il telefono in verticale coincide con «parte alta verso il muso», come ha detto l'utente.
+- «Girato di lato» vuol dire: la gravità pesa più sull'asse corto del telefono che su quello lungo.
+- La soglia: si passa al piano da cruscotto quando lo schermo è a più di ~25° dall'orizzontale (`DASH_MAX_Z` = 0,9, la stessa soglia che prima rifiutava il piano).
+
+### Limiti noti
+- **Supporto girato verso il centro dell'abitacolo:** una parte del beccheggio finisce nel rollio. Girato di 20°, 3° di beccheggio danno circa 1° di rollio. Va tenuto con lo schermo dritto verso il retro del camper.
+- **Supporto inclinato di lato:** errore piccolo (circa 0,2–0,4° su pendenze di 8–10° con il supporto storto di 5–12°).
+- **Copia di sicurezza in una versione vecchia:** un piano da cruscotto importato nella V1.7.1 o prima viene scartato o letto male (le versioni vecchie non conoscono `dash`).
+- **Vibrazioni:** sul cruscotto il telefono può vibrare più che sul tavolo; il controllo del movimento è quello di sempre.
+
+### Prove
+- `node tests/run-all.mjs`: tutti i controlli superati, con il file nuovo `tests/test-dash.mjs` (38 controlli: telefono piatto escluso, alzato da 30° a 100° in verticale e in orizzontale, supporto storto, zero nel punto di salvataggio, «Parte alta» ignorata, sensore esterno, copia di sicurezza).
+- `node tests/mutation-check.mjs`: tutte le 167 mutazioni rilevate.
+- Nel browser `tests/ui/ui_test_dash.py` (nuovo): telefono in piedi con sensori finti, piano memorizzato, 2,0° e 1,5° letti giusti e uguali al telefono piatto, riapertura, copia di sicurezza, faccia in giù, telefono girato di lato, vista orizzontale (avviso e rifiuto), inglese.
+- Serie completa nel browser (`python3 tests/ui/run-ui.py`, Chromium 1243): 19 file su 20 superati. In `ui_test_terrain.py` 6 controlli di contrasto del tema chiaro falliscono (icona del terreno spenta, 4,41:1 invece di 4,5:1): **falliscono uguali sulla V1.7.1** con lo stesso Chromium, quindi non vengono da questa modifica; non corretti (fuori dalla richiesta).
+- **Mai provato su un telefono vero né su un cruscotto vero**: tutto è Chrome del computer con sensori finti. Da provare sul Pixel: memorizzare il piano sul supporto con il camper in piano, poi controllare con una livella a bolla o con il telefono piatto sul pavimento.
+
+---
+
 ## [1.7.1] — 2026-12-07 — Il pulsante INFO accanto a «Token Mapbox»: come avere il token (revisione piccola della V1.7)
 
 **Richiesta (2026-12-07, 22:53, con una schermata delle Impostazioni della V1.7 e una freccia a destra dell'etichetta «TOKEN MAPBOX»):** «Ora creiamo una revisione 1,7 senza documentazione e senza test (mi raccomando non servirà fare troppi test, magari solo quello di visualizzazione del popup) facciamo solamente un puslantino di istruzioni nel punto indicato in figura. Quando si preme INFO si apre popup con le istruzioni di seguito : Creare l'account Mapbox e ottenere il token / 1. Vai alla registrazione: Apri [account.mapbox.com/auth/signup/](https://account.mapbox.com/auth/signup/) dal browser. / 2. Inserisci i dati: Compila username, email e password, poi accetta i termini di servizio. / Nota sulla carta di credito: per il piano gratuito standard (Pay-as-you-go con soglia gratuita mensile fino a 100.000 richieste Tilequery), di norma basta confermare l'indirizzo email senza dover inserire metodi di pagamento. / 3. Conferma l'email: Apri la mail ricevuta da Mapbox e clicca sul link di verifica. / 4. Copia il token dalla Dashboard: Appena entri su console.mapbox.com (o nella sezione Tokens / Access tokens): / Trovi subito il riquadro Default public token con una stringa che inizia con pk.eyJ1.... / Clicca sull'icona Copy per copiarlo e inseriscilo nel riquadro di Ciuchino Level! Funziona!» (testo dell'utente con i suoi errori di battitura; gli a capo sono resi con «/»).

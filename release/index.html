@@ -502,7 +502,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <h2>Memorizza un piano</h2>
         <ol class="steps">
           <li>Metti il camper in piano e controllalo con una livella a bolla.</li>
-          <li id="stp2">Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto.</li>
+          <li id="stp2">Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto. Sul cruscotto può stare anche in piedi, in verticale, con lo schermo verso il posto di guida (meno preciso del telefono piatto).</li>
           <li id="stp3">Controlla come è rivolto, scrivi un nome e tocca Memorizza.</li>
         </ol>
         <label class="field" for="planeName"><span class="lbl">Nome</span>
@@ -700,7 +700,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
       </div>
       <div class="cap" id="shareMsg" role="status"></div>
-      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.7.1 · i dati restano su questo telefono</p>
+      <p class="hint" style="text-align:center">Ciuchino Level · versione 1.8 · i dati restano su questo telefono</p>
     </section>
   </main>
 
@@ -794,8 +794,33 @@ function alignToZ(ref) {
     [-ky * s, kx * s, c]];
 }
 
+// V1.8 Piano «da cruscotto»: telefono in piedi o inclinato (schermo a più di ~25° dall'orizzontale).
+// Si salva l'orientamento intero del telefono: "su" è la gravità di quel momento, "avanti" è il verso opposto
+// alla parte orizzontale della normale allo schermo (lo schermo guarda il posto di guida). Righe: avanti, sinistra, su
+// nel riferimento del telefono; matVec(M, g) porta una misura del telefono nel riferimento del camper.
+// Null se lo schermo è quasi orizzontale (a faccia in su o in giù): lì vale il piano di sempre.
+const DASH_MAX_Z = 0.9;
+function dashMatrix(gd) {
+  const Z = norm3(gd);
+  if (!(Math.abs(Z[2]) < DASH_MAX_Z)) return null;
+  const X = norm3([Z[2] * Z[0], Z[2] * Z[1], Z[2] * Z[2] - 1]);
+  return [X, cross3(Z, X), Z];
+}
+
+// V1.8: la matrice di un piano da cruscotto vale solo se è una rotazione (righe di lunghezza 1, perpendicolari, destrorsa).
+function sanitizeDash(m) {
+  if (!Array.isArray(m) || m.length !== 3) return null;
+  const M = m.map(r => (Array.isArray(r) && r.length === 3 ? r.map(Number) : null));
+  if (M.some(r => !r || r.some(v => !Number.isFinite(v)))) return null;
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  if (M.some(r => Math.abs(dot(r, r) - 1) > 1e-3) || Math.abs(dot(M[0], M[1])) > 1e-3 || Math.abs(dot(M[0], M[2])) > 1e-3 || Math.abs(dot(M[1], M[2])) > 1e-3) return null;
+  if (dot(cross3(M[0], M[1]), M[2]) < 0.99) return null;
+  return M;
+}
+
 // Vettore "su" nel riferimento del camper, corretto con il piano memorizzato.
 function chassisUp(gd, orient, plane) {
+  if (plane && plane.dash && !Array.isArray(orient)) return norm3(matVec(plane.dash, gd));   // V1.8: piano da cruscotto, solo con il telefono
   const gv = deviceToVehicle(gd, orient);
   if (!plane) return norm3(gv);
   return norm3(matVec(alignToZ(plane.ref), gv));
@@ -1171,7 +1196,7 @@ const EN = {
   'Rollio': 'Roll',
   'Memorizza un piano': 'Save a reference',
   'Metti il camper in piano e controllalo con una livella a bolla.': 'Put the camper level and check it with a spirit level.',
-  'Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto.': 'Place the phone where you will normally use it: table, bed, dashboard.',
+  'Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto. Sul cruscotto può stare anche in piedi, in verticale, con lo schermo verso il posto di guida (meno preciso del telefono piatto).': 'Place the phone where you will normally use it: table, bed, dashboard. On the dashboard it can also stand upright, in portrait, with the screen facing the driver’s seat (less accurate than lying flat).',
   'Controlla come è rivolto, scrivi un nome e tocca Memorizza.': 'Check which way it faces, type a name and tap Save.',
   'Nome': 'Name',
   'Memorizza piano': 'Save reference',
@@ -1243,7 +1268,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Ciuchino Level · versione 1.7.1 · i dati restano su questo telefono': 'Donkey Level · version 1.7.1 · your data stays on this phone',
+  'Ciuchino Level · versione 1.8 · i dati restano su questo telefono': 'Donkey Level · version 1.8 · your data stays on this phone',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1355,6 +1380,10 @@ const EN = {
   'Il sensore o il camper si muovevano. Riprova tenendo tutto fermo.': 'The sensor or the camper was moving. Try again keeping everything still.',
   'Il sensore non risulta montato come indicato in Impostazioni › Sensore: controlla gli assi X e Z.': 'The sensor does not seem to be mounted as set under Settings › Sensor: check the X and Z axes.',
   'Piano “{name}” memorizzato e attivo.': 'Reference “{name}” saved and active.',
+  'Piano “{name}” memorizzato e attivo. Con il telefono in piedi è meno preciso di un piano fatto con il telefono piatto, ma si può usare: tienilo sempre in verticale, con lo schermo dritto verso il posto di guida.': 'Reference “{name}” saved and active. With the phone upright it is less accurate than a reference saved with the phone lying flat, but it can be used: always keep it in portrait, with the screen facing straight toward the driver’s seat.',
+  'Con il telefono in piedi il piano si memorizza solo in verticale: parte alta in su, verso il muso, e schermo verso il posto di guida.': 'With the phone upright the reference can only be saved in portrait: top up, toward the front, and screen facing the driver’s seat.',
+  'In orizzontale il piano si memorizza solo con il telefono piatto.': 'In landscape the reference can only be saved with the phone lying flat.',
+  'Il piano “{name}” è fatto con il telefono in piedi e vale solo in verticale. In orizzontale memorizza un altro piano con il telefono piatto.': 'The reference “{name}” was saved with the phone upright and only works in portrait. In landscape, save another reference with the phone lying flat.',
   'Copiato.': 'Copied.',
   'Testo selezionato: usa Copia dal menu del telefono.': 'Text selected: use Copy from the phone’s menu.',
   'Ripristinati {n} piano.': 'Restored {n} reference.',
@@ -1934,10 +1963,13 @@ function sanitizePlane(p) {
   const ref = p.ref.map(Number);
   if (ref.length !== 3 || ref.some(v => !Number.isFinite(v))) return null;
   const n = norm3(ref);
-  if (n[2] < 0.5) return null;
   const src = SOURCES.includes(p.src) ? p.src : 'phone';
-  return { id: String(p.id || uid()), name: String(p.name || 'Piano').slice(0, 30), orient: ORIENTS.includes(p.orient) ? p.orient : 'front', ref: n, savedAt: Number(p.savedAt) || Date.now(), sim: p.sim === true,
+  const dash = src === 'phone' ? sanitizeDash(p.dash) : null;   // V1.8: piano da cruscotto
+  if (n[2] < 0.5 && !dash) return null;
+  const out = { id: String(p.id || uid()), name: String(p.name || 'Piano').slice(0, 30), orient: ORIENTS.includes(p.orient) ? p.orient : 'front', ref: n, savedAt: Number(p.savedAt) || Date.now(), sim: p.sim === true,
     src, dev: src === 'phone' ? '' : String(p.dev || '').slice(0, 40) };
+  if (dash) out.dash = dash;
+  return out;
 }
 const planeLabel = p => p.name + (p.sim ? ' (' + t('prova') + ')' : '');
 function sanitizeSettings(o) {
@@ -2332,7 +2364,7 @@ function renderOrientAll() {
   const isPhone = S.src === 'phone';
   $$('[data-phone-only]').forEach(el => { el.hidden = !isPhone; });
   $$('[data-ext-only]').forEach(el => { el.hidden = isPhone; });
-  setText($('#stp2'), t(isPhone ? 'Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto.' : 'Nella scheda Livella controlla che il sensore esterno sia collegato e fermo.'));
+  setText($('#stp2'), t(isPhone ? 'Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto. Sul cruscotto può stare anche in piedi, in verticale, con lo schermo verso il posto di guida (meno preciso del telefono piatto).' : 'Nella scheda Livella controlla che il sensore esterno sia collegato e fermo.'));
   setText($('#stp3'), t(isPhone ? 'Controlla come è rivolto, scrivi un nome e tocca Memorizza.' : 'Scrivi un nome e tocca Memorizza.'));
   renderOrient();
 }
@@ -2581,11 +2613,15 @@ async function capturePlane() {
   if (!st || st.n < clamp(Math.round(r1 * 1.9 * 0.6), 5, 20) || st.age > Math.max(600, 2500 / r1)) { say(t('Servono più dati dai sensori. Riprova.'), true); return; }
   if (st.spread > 0.35 || (st.lin != null && st.lin > 0.25)) { say(t(src === 'phone' ? 'Il telefono o il camper si muovevano. Riprova tenendo tutto fermo.' : 'Il sensore o il camper si muovevano. Riprova tenendo tutto fermo.'), true); return; }
   const gv = deviceToVehicle(st.g, mount);
-  if (gv[2] < 0.9) { say(t(src === 'phone' ? 'Appoggia il telefono in piano, con lo schermo verso l’alto.' : 'Il sensore non risulta montato come indicato in Impostazioni › Sensore: controlla gli assi X e Z.'), true); return; }
+  const dash = src === 'phone' && gv[2] < 0.9 ? dashMatrix(st.g) : null;   // V1.8: telefono in piedi o inclinato, per esempio sul cruscotto
+  if (dash && isLand()) { say(t('In orizzontale il piano si memorizza solo con il telefono piatto.'), true); return; }   // V1.8: piano da cruscotto solo in verticale
+  if (dash && !(st.g[1] > Math.abs(st.g[0]))) { say(t('Con il telefono in piedi il piano si memorizza solo in verticale: parte alta in su, verso il muso, e schermo verso il posto di guida.'), true); return; }
+  if (gv[2] < 0.9 && !dash) { say(t(src === 'phone' ? 'Appoggia il telefono in piano, con lo schermo verso l’alto.' : 'Il sensore non risulta montato come indicato in Impostazioni › Sensore: controlla gli assi X e Z.'), true); return; }
   const plane = { id: uid(), name, orient, ref: norm3(gv), savedAt: Date.now(), sim: sim.on, src, dev: src === 'phone' ? '' : String(devName || '').slice(0, 40) };
+  if (dash) plane.dash = dash;
   S.planes.push(plane); S.planeId = plane.id; save();
   $('#planeName').value = '';
-  say(t('Piano “{name}” memorizzato e attivo.', { name }));
+  say(dash ? t('Piano “{name}” memorizzato e attivo. Con il telefono in piedi è meno preciso di un piano fatto con il telefono piatto, ma si può usare: tienilo sempre in verticale, con lo schermo dritto verso il posto di guida.', { name }) : t('Piano “{name}” memorizzato e attivo.', { name }));
   renderAllPlanes();
 }
 
@@ -3346,6 +3382,8 @@ function setChip(state, text) {
 function sensorNote(g) {
   const z = deviceToVehicle(g, currentMount())[2];
   if (S.src === 'phone') {
+    const cp = currentPlane();
+    if (cp && cp.dash) return isLand() ? t('Il piano “{name}” è fatto con il telefono in piedi e vale solo in verticale. In orizzontale memorizza un altro piano con il telefono piatto.', { name: cp.name }) : '';   // V1.8: piano da cruscotto, solo in verticale
     if (z < -0.9) return t('Il telefono risulta a schermo in giù. Se è a schermo in su, in Impostazioni › Diagnostica sensori attiva “Inverti il segno”.');
     if (z < 0.9) return t('Appoggia il telefono in piano, con lo schermo verso l’alto.');
     return '';
