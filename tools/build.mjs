@@ -29,7 +29,8 @@ const css = [
 ].join('\n');
 
 const tpl = readFileSync(src('template.html'), 'utf8');
-const HELP = { __HELP_IT_B64__: 'fumetto-it', __HELP_EN_B64__: 'fumetto-en' };   // V1.10: il fumetto delle istruzioni
+const HELP = { __HELP_IT_B64__: 'fumetto-it', __HELP_EN_B64__: 'fumetto-en',
+  __HELP_IT_W1_B64__: 'fumetto-it-wide-1', __HELP_IT_W2_B64__: 'fumetto-it-wide-2', __HELP_EN_W1_B64__: 'fumetto-en-wide-1', __HELP_EN_W2_B64__: 'fumetto-en-wide-2' };   // V2.0: le strisce per l’orizzontale   // V1.10: il fumetto delle istruzioni
 const DRIVE = { __DRIVE_IT_P_B64__: 'it-verticale', __DRIVE_IT_L_B64__: 'it-orizzontale', __DRIVE_EN_P_B64__: 'en-verticale', __DRIVE_EN_L_B64__: 'en-orizzontale' };
 for (const marker of ['/*__FONTS__*/', '<!--__ICON__-->', '__BRAY_B64__', '__DONKEY_B64__', ...Object.keys(DRIVE), ...Object.keys(HELP)]) {
   if (!tpl.includes(marker)) throw new Error('segnaposto mancante in src/template.html: ' + marker);

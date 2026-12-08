@@ -140,6 +140,10 @@ const witOld = (flag, raw) => { const b = [0x55, flag, ...raw.flatMap(s16le), 0x
   const r = makeWitParser();
   const two = r.push(bytes(pk, witPacket([0, 0, 1])));
   ok('WitMotion: due pacchetti in una notifica', two.length === 2 && near(two[1].a[2], G0, lsb));
+  // V2.0: il WT9011DCL-BT50 (Bluetooth 5.0) da 50 Hz in su manda più pacchetti in una notifica (4 a 100 Hz), anche con l’ultimo spezzato
+  const bt50 = makeWitParser(), pk4 = [0.1, 0.2, 0.3, 0.4].flatMap(x => witPacket([x, 0, 1])), pk5 = witPacket([0.5, 0, 1]);
+  const n1 = bt50.push(bytes(pk4, pk5.slice(0, 9))), n2 = bt50.push(bytes(pk5.slice(9), pk4));
+  ok('WT9011DCL-BT50: 4 pacchetti in una notifica e il quinto spezzato fra due notifiche, nessuno perso né inventato', n1.length === 4 && n2.length === 5 && near(n1[3].a[0], 0.4 * G0, lsb) && near(n2[0].a[0], 0.5 * G0, lsb) && bt50.stats.bad === 0, n1.length + '+' + n2.length);
   const g = makeWitParser();
   const o3 = g.push(bytes([0x00, 0xff, 0x12], pk));
   ok('WitMotion: ritrova l’intestazione dopo byte spuri', o3.length === 1 && g.stats.bad >= 3);

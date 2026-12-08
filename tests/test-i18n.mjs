@@ -102,7 +102,7 @@ const usedPh = [...used.keys()].filter(k => /\{\w+\}/.test(k));
 ok('ci sono testi con segnaposto da controllare', usedPh.length > 30, usedPh.length + ' testi');
 
 // uguali alle due lingue solo per i nomi propri e per i testi che non cambiano
-const SAME_OK = new Set(['Bluetooth', 'USB', 'WitMotion WT901BLE / BWT901', 'Bluetooth: {m}', 'USB: {m}', 'no', 'Backup'.toLowerCase()]);
+const SAME_OK = new Set(['Bluetooth', 'USB', 'WitMotion WT901BLE / BWT901 / WT9011DCL', 'Bluetooth: {m}', 'USB: {m}', 'no', 'Backup'.toLowerCase()]);
 const same = enKeys.filter(k => EN[k] === k && !SAME_OK.has(k));
 ok('nessuna traduzione è uguale all’italiano (se non nomi propri)', same.length === 0, list(same));
 
