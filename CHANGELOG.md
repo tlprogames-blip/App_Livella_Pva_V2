@@ -6,6 +6,39 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 
 ---
 
+## [2.0] — 2026-12-08 — Versione stabile: fumetto in due strisce in orizzontale e sensore WT9011DCL-BT50
+
+**Richieste (2026-12-08):**
+- 18:54: «Nella visione wide ricordati alla prossima modifica che utilizziamo il fumetto diviso in 2. Una freccia farà scorrere alla seconda immagine. Il tasto chiudi lo lasciamo visibile anche già alla prima. Invece in verticale va bene come è già.» (con le 4 strisce, italiano e inglese)
+- 18:59–19:00: tolleranza alle vibrazioni +15 %; **annullata** alle 19:04 («Cancella la modifica richiesta della vibrazione»). Le soglie restano quelle della V1.10.
+- 21:35: «Fai la modifica richiesta ed esegui i controlli per controllare che il sensore che ho comprato […] sia compatibile con quelli Bluetooth scelti per l'app se no aggiungilo. Battezziamo la versione 2.0 stabile.» Il sensore è il **WitMotion WT9011DCL-BT50** (Bluetooth 5.0, 0,2–200 Hz).
+
+**File ufficiale:** `DonkeyLevel_V2.0.html` — 1.599.348 (438.199 più della V1.10) byte — SHA-256 `d21db606b5a2de819ed3bdd980a67a186df670be4947f30af707f60e62388109`. Identico a `release/index.html` e a `index.html` nella radice. La V1.10 è in `archivio/DonkeyLevel_V1.10.html` (intatta). Cache del service worker: `donkey-level-v2.0`. **Dichiarata STABILE dall'utente** (la stabile precedente era la V1.3.3). Quasi tutto l'aumento sono le quattro strisce del fumetto (WebP 900×450 incorporate).
+
+### Che cosa cambia per l'utente
+1. **Fumetto in orizzontale diviso in due strisce.** Con la vista orizzontale, il «?» apre la prima striscia (vignette 1 e 2) grande quanto lo schermo permette; una freccia rotonda a destra passa alla seconda (vignette 3 e 4), da lì una freccia a sinistra torna alla prima. «Chiudi» è visibile già sulla prima striscia. In verticale non cambia nulla (fumetto intero 2×2).
+2. **Sensore WitMotion WT9011DCL-BT50:** è già compatibile (vedi sotto). Nell'elenco dei sensori il profilo si chiama ora «WitMotion WT901BLE / BWT901 / WT9011DCL», così si trova anche con il nome del modello comprato.
+
+### Compatibilità del WT9011DCL-BT50 (controllata sui documenti WitMotion, non sul sensore vero)
+- Stesso servizio Bluetooth LE del profilo `witmotion` già nell'app: servizio `0000ffe5-…`, notifiche su `ffe4`, scrittura su `ffe9`.
+- Stessi pacchetti: 20 byte che iniziano con `0x55 0x61`, accelerazione nei byte 2–7 (int16 little-endian, ×16 g/32768). Il lettore li riconosce anche quando ne arrivano più in una notifica o un pacchetto è spezzato fra due notifiche (test nuovo in `tests/test-ext.mjs`).
+- La ricerca usa «tutti i dispositivi», quindi il nome che il sensore annuncia non conta.
+- Frequenza di serie 10 Hz: basta per la livella (media di 0,8 s). **Il rilevamento del motore acceso (filtro motori vintage) con il sensore esterno a 10 Hz non scatta**: servono misure più fitte; con il sensore del telefono funziona come prima.
+
+### Cambia nel codice (`src/template.html`, 40 righe aggiunte e 7 tolte rispetto alla V1.10)
+- `openHelp()`: in orizzontale (`isLand()`) usa `helpWide()` (immagine 900×450 + pulsante freccia `.comicnav` con `aria-label` «Vignette 3 e 4» / «Vignette 1 e 2»); `openDialog` ha l'opzione nuova `wide` (finestra fino a 860 px).
+- `tools/build.mjs`: quattro segnaposto nuovi `__HELP_IT_W1_B64__`, `__HELP_IT_W2_B64__`, `__HELP_EN_W1_B64__`, `__HELP_EN_W2_B64__` (`src/assets/istruzioni/fumetto-{it,en}-wide-{1,2}.webp`, dagli originali 1408×704 in `src/assets/originali/istruzioni/fumetto-wide-*.jpg`).
+- Nome del profilo WitMotion (testo italiano e voce inglese); piè di pagina «versione 2.0 stabile» / «version 2.0 stable». Quattro testi nuovi con la loro voce `EN`.
+
+### Prove
+- `node tests/run-all.mjs`: tutti i 574 controlli superati.
+- Nel browser `tests/ui/ui_test_drive.py`: in orizzontale prima striscia 900×450, freccia «avanti», «Chiudi» visibile, passaggio alla seconda e ritorno, in italiano e in inglese; in verticale come prima.
+- Serie completa nel browser (`python3 tests/ui/run-ui.py`, Chromium 1243): 20 file, 2594 controlli: tutti superati tranne i soliti 6 controlli di contrasto del tema chiaro in `ui_test_terrain.py` (4,41:1), che falliscono uguali dalla V1.7.1.
+- `node tests/mutation-check.mjs`: tutte le 183 mutazioni rilevate.
+- **Solo simulato**: la V2.0 non è stata provata sul telefono vero, e il WT9011DCL-BT50 non è mai stato collegato (arriva nei prossimi giorni). Le parti della V1.9/V1.10 provate dall'utente in auto (motore acceso, schermate di sicurezza, muto) non sono cambiate.
+
+---
+
 ## [1.10] — 2026-12-08 — Fumetto di istruzioni e correzioni dalla prova in auto della V1.9
 
 **Richieste (2026-12-08, dopo la prova della V1.9 sul telefono e in auto):**
