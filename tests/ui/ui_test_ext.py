@@ -136,7 +136,7 @@ with sync_playwright() as p:
     page = new_page(browser)
     page.wait_for_timeout(500)
     tab(page, 'setup')
-    check('Impostazioni: pannello sensore con 3 sorgenti', page.locator('#srcSeg button').count() == 3)
+    check('Impostazioni: pannello sensore con 2 sorgenti (V2.1: USB nascosto)', page.locator('#srcSeg button').count() == 2)
     check('telefono scelto di default', page.get_attribute('#srcSeg button:nth-child(1)', 'aria-checked') == 'true' and not page.is_visible('#extBox'))
     page.click('#srcSeg button:nth-child(2)')
     check('Bluetooth: pannello visibile', page.is_visible('#extBox'))

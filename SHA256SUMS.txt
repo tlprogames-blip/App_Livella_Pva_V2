@@ -1,17 +1,17 @@
-# SHA-256 dei file congelati di Donkey Level V2.0 (2026-12-08), dichiarata STABILE: la V1.10 con il fumetto di istruzioni diviso in due strisce in orizzontale (freccia per passare alla seconda, «Chiudi» sempre visibile) e il nome del profilo WitMotion che cita anche il WT9011DCL (voce «2.0» di CHANGELOG.md).
-# Per la V2.0 (come per la V1.8, la V1.9 e la V1.10) è aggiornato CHANGELOG.md; README, RIPARTIRE_QUI, PROJECT_STATE, FILES, STORICO_VERSIONI e docs/ sono ancora quelli della V1.7. I nomi interni (chiave del salvataggio «camper-in-piano.v1», campo app della copia di sicurezza «camper-in-piano») NON sono stati rinominati.
+# SHA-256 dei file congelati di Donkey Level V2.1 (2026-12-10), dichiarata STABILE: stessa versione dell'APK 2.1 (repo Donkey_Level_APK). Piani guidati, tre colori del camper, soglie del motore fisse, rotazione forzata in orizzontale (voce «2.1» di CHANGELOG.md).
+# Per la V2.1 è aggiornato CHANGELOG.md; README, RIPARTIRE_QUI, PROJECT_STATE, FILES, STORICO_VERSIONI e docs/ sono ancora quelli della V1.7. I nomi interni (chiave del salvataggio «camper-in-piano.v1», campo app della copia di sicurezza «camper-in-piano») NON sono stati rinominati.
 # Controllo: node tools/verify-release.mjs   (oppure: sha256sum -c SHA256SUMS.txt, dalla cartella principale)
-# FILE UFFICIALE: DonkeyLevel_V2.0.html (identico a release/index.html)
-d21db606b5a2de819ed3bdd980a67a186df670be4947f30af707f60e62388109  DonkeyLevel_V2.0.html
-d21db606b5a2de819ed3bdd980a67a186df670be4947f30af707f60e62388109  release/index.html
-32b654eaf9ae54342310db65d5882f5f0a761114f259143930121b7de87091cb  release/sw.js
+# FILE UFFICIALE: DonkeyLevel_V2.1.html (identico a release/index.html)
+a56bcb254ec1686333c814e5f0097444112e0651230ebd7de13fca2f6ef530d0  DonkeyLevel_V2.1.html
+a56bcb254ec1686333c814e5f0097444112e0651230ebd7de13fca2f6ef530d0  release/index.html
+446a50dfd07e0b826d1714281cb3e41dda421695ee90688c0e9624e4d438d8c6  release/sw.js
 240753413bb858e3c0aad241de7314316b6dcb28640ba6a639ef369a8cd724ca  release/manifest.webmanifest
 1c96509bdd568b9172c4f6fce3eea8a6dae9cb4ea7971ccc85c090961bc3bd26  release/icon-192.png
 d05f9aa38d6a741625a7d112952760c15857b128497d1fd576a2149ef94cec30  release/icon-512.png
 f0b2241d407bbd6de6a04599356eff2d1ea4abd35317fec14fb29444e640db4d  release/icon-maskable-192.png
 bd9d8344f374b64c26f810eb3f0213281f86624b2273c45a2dadff0e0b0c311f  release/icon-maskable-512.png
-e815afed173bf1ff3c39cd75bb12756d9a351bd7e11ccd0c515d95c3c2c3d230  src/template.html
-32b654eaf9ae54342310db65d5882f5f0a761114f259143930121b7de87091cb  src/pwa/sw.js
+1f6c600fc6896ce3dad7c42d886637479160f151a60064a0823a4259a8148cc8  src/template.html
+446a50dfd07e0b826d1714281cb3e41dda421695ee90688c0e9624e4d438d8c6  src/pwa/sw.js
 240753413bb858e3c0aad241de7314316b6dcb28640ba6a639ef369a8cd724ca  src/pwa/manifest.webmanifest
 5bbc3d0172016b8ce8c86006fd21e6c0d533f1b303e833927158866ab45a20d6  src/assets/favicon-64.png
 c58a401587fe69fc925f017f08372bca8839421ce7afcc9c34f7f7d679ba8530  src/assets/raglio_originale.mp3
@@ -66,3 +66,4 @@ afa8a48b6cf67ff8b07dfd99e919016d241e8beeb24e3754e7396e2ff97bf967  archivio/Donke
 cd69c76749590ad3a51f6765eb1b1cbff1236a4c432fa4e0f4c6c54c7b930b37  archivio/DonkeyLevel_V1.8.html
 823f28d70e458148956dbf01d3f750aabe4664113eeb4fd85a5d134609d90716  archivio/DonkeyLevel_V1.9.html
 7482e5346685c2620ec4f8cd1edc2a5a6d759534f3c6985fbad03f0bad24eecd  archivio/DonkeyLevel_V1.10.html
+d21db606b5a2de819ed3bdd980a67a186df670be4947f30af707f60e62388109  archivio/DonkeyLevel_V2.0.html

@@ -14,7 +14,7 @@ const { DEFAULTS, OLD_TOL, DATA_VER, PORTRAIT_ORIENT, landOrient, migrateTol, TH
 const V12 = { wheelbase: 330, track: 170, step: 2.5, maxLift: 10, preset: 'custom', wedges: 3, tol: 0.6, alerts: false, bray: false, wake: true, invert: false, view: 'portrait', lang: 'it' };
 ok('tolleranza predefinita = 0,7°', DEFAULTS.tol === 0.7);
 ok('il vecchio predefinito era 0,6°', OLD_TOL === 0.6 && V12.tol === OLD_TOL);
-ok('tutto il resto è come nella V1.2 (stesse voci, stessi valori), tranne «theme» (nuova nella V1.5) e «drive» (nuova nella V1.9)', JSON.stringify(Object.entries((({ theme, drive, ...rest }) => ({ ...rest, tol: 0.6 }))(DEFAULTS)).sort()) === JSON.stringify(Object.entries(V12).sort()));
+ok('tutto il resto è come nella V1.2 (stesse voci, stessi valori), tranne «theme» (nuova nella V1.5) e «drive» (nuova nella V1.9); APK 1.1: le soglie del motore non sono più impostazioni', JSON.stringify(Object.entries((({ theme, drive, ...rest }) => ({ ...rest, tol: 0.6 }))(DEFAULTS)).sort()) === JSON.stringify(Object.entries(V12).sort()));
 ok('V1.9: la sicurezza in viaggio è accesa di serie (drive: true)', DEFAULTS.drive === true);
 ok('V1.5: il tema predefinito è lo scuro', DEFAULTS.theme === 'dark');
 ok('le impostazioni predefinite non si possono modificare (Object.freeze)', Object.isFrozen(DEFAULTS));

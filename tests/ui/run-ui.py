@@ -5,7 +5,7 @@
   python3 tests/ui/run-ui.py ui_test_v7         solo quelli indicati (senza .py)
   CHROME_PATH=/usr/bin/google-chrome python3 tests/ui/run-ui.py     per usare un Chrome preciso
 
-Ogni test apre l'app da release/ (la versione 2.0), muove sensori finti e controlla cosa si vede.
+Ogni test apre l'app da release/ (la versione 2.1), muove sensori finti e controlla cosa si vede.
 Sono prove su Chrome del computer, non sul telefono. Le schermate vengono salvate in tests/ui/_out/.
 """
 import os, subprocess, sys, time

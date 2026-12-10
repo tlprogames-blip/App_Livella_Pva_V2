@@ -6,6 +6,28 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 
 ---
 
+## [2.1] — 2026-12-10 — Versione stabile, stessa dell'APK 2.1
+
+**Richiesta (2026-12-10, 22:49):** «Si rilasciamo la versione stabile e aggiorniamo anche la pwa a questa versione. […] nominiamo tutti e due i progetti con unica versione 2.1?». Da qui la PWA (questa repo) e l'APK (repo privata `Donkey_Level_APK`, Release `apk-v2.1`) hanno lo **stesso numero di versione** e la stessa `src/template.html`. Le parti solo Android (Android Auto, plugin nativi, `apk/shim.js`) restano nella repo dell'APK: nella pagina c'è solo `carPush()`, che senza l'app Android non fa nulla.
+
+**File ufficiale:** `DonkeyLevel_V2.1.html` — 1.614.831 byte — SHA-256 `a56bcb254ec1686333c814e5f0097444112e0651230ebd7de13fca2f6ef530d0`. Identico a `release/index.html` e a `index.html` nella radice. La V2.0 è in `archivio/DonkeyLevel_V2.0.html` (intatta). Cache del service worker: `donkey-level-v2.1`. **Dichiarata STABILE dall'utente.**
+
+### Che cosa cambia per l'utente (tutto fatto e provato prima sull'APK, 2026-12-09/10)
+1. **Piani guidati.** Niente più scheda Piani: Impostazioni › Piani › «Memorizza piano» chiede il sensore (telefono o Bluetooth), con il telefono il verso (cabina, destra, sinistra), ricorda di metterlo al suo posto, poi memorizza. Nomi automatici (Piano fronte, laterale destro, laterale sinistro, sensore); al massimo 3 col telefono e 1 col sensore, uno nuovo dello stesso tipo sostituisce il vecchio. Il piano in uso segue il verso del telefono. Accanto al camper: nome del piano e icona del verso. In orizzontale un ingranaggio porta alle Impostazioni. Sensore USB nascosto (il codice resta).
+2. **Schermata Livella ferma in verticale:** riquadro del messaggio ad altezza fissa (il messaggio più lungo, italiano e inglese), il messaggio cambia solo se la nuova situazione dura 1 secondo; tolta la scritta «In movimento».
+3. **Motore acceso:** soglie fisse misurate dall'utente sul camper: accensione sopra 0,300 m/s², spegnimento sotto 0,100 (erano 0,070 e 0,045).
+4. **Tre colori del camper:** verde lampeggiante (verde fluo) con i gradini se i cunei portano nella tolleranza scelta; arancione «Piano sconsigliato» con i gradini e i cm che mancano se i cunei portano solo entro ±2° (si indica la tolleranza più stretta raggiungibile); rosso «Non è possibile mettere in piano», testo più piccolo e senza misure. Verde e arancione solo se nessuna ruota va «oltre il cuneo» (niente più margine di 15 cm). Con i cunei a gradini sulla ruota si vede il numero di gradini.
+5. **Impostazioni:** la lingua è la prima voce.
+6. **Orizzontale:** lo schermo gira dalla parte scelta (parte alta del telefono a sinistra = orizzontale primario, a destra = secondario), anche cambiando piano.
+
+### Prove
+- `node tests/run-all.mjs`: tutti i 587 controlli superati (test copiati dall'APK, con i test nuovi dei tre colori in `test-neon.mjs`).
+- `node tests/mutation-check.mjs`: tutte le 185 mutazioni rilevate.
+- Prove nel browser (`tests/ui/`): vedi la sezione «Prove nel browser» qui sotto.
+- Provate dall'utente sul telefono con l'APK (stessa pagina): rotazione forzata, tre colori, gradini. **La PWA 2.1 in Chrome non è stata provata sul telefono.**
+
+---
+
 ## [2.0] — 2026-12-08 — Versione stabile: fumetto in due strisce in orizzontale e sensore WT9011DCL-BT50
 
 **Richieste (2026-12-08):**

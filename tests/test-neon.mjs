@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../release/index.html', import.meta.url), 'utf8');
 const m = html.match(/\/\/ ==== CORE START ====([\s\S]*?)\/\/ ==== CORE END ====/);
-const core = new Function(m[1] + '; return {DEG,computeLifts,wedgeTop,presetById,NEON_MARGIN,NEON_HYST,neonKind,neonNeed,tiltAngles,EDGE_IN};')();
-const { DEG, computeLifts, wedgeTop, NEON_MARGIN, NEON_HYST, neonKind, neonNeed, EDGE_IN } = core;
+const core = new Function(m[1] + '; return {DEG,computeLifts,wedgeTop,presetById,NEON_MARGIN,NEON_HYST,neonKind,neonNeed,tiltAngles,EDGE_IN,neonKind3,SLEEP_TOL,warnPlan,wedgesFit};')();
+const { DEG, computeLifts, wedgeTop, NEON_MARGIN, NEON_HYST, neonKind, neonNeed, EDGE_IN, neonKind3, SLEEP_TOL, warnPlan, wedgesFit } = core;
 
 let fails = 0, n = 0;
 const ok = (name, cond, extra = '') => { n++; if (!cond) fails++; console.log((cond ? 'OK   ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); };
@@ -163,6 +163,76 @@ ok('margine = 15 cm, isteresi = 2 cm, scarto verso l’interno del bordo = 1 mm'
   }
   ok('neonNeed = quanto eccede il bordo della tolleranza (carreggiata × sin(rollio) − tolleranza, e lo stesso davanti-dietro), ricalcolato dagli angoli (' + n + ' casi)', badNeed === 0, ex);
   ok('rosso ⇔ bisogno > gradino più alto + 15 cm, per 3 modelli e 4 tolleranze (0,3 / 0,6 / 1 / 2°)', badKind === 0, ex);
+}
+
+// 10. APK 1.1: tre colori. verde = si entra nella tolleranza; arancione = solo entro ±SLEEP_TOL («piano sconsigliato»); rosso = neanche quello
+{
+  ok('APK 1.1: SLEEP_TOL = 2°', SLEEP_TOL === 2);
+  let n = 0, bad = 0, seen = { green: 0, orange: 0, red: 0 }, ex = '';
+  for (const id of ['custom', 'fiamma-level-up']) {
+    const cfg = { ...base, preset: id }, reach = wedgeTop(cfg);   // senza margine: i cunei devono bastare
+    for (let p = -12; p <= 12; p += 0.3) for (let r = -12; r <= 12; r += 0.3) {
+      const res = computeLifts(up(p, r), cfg, null);
+      if (res.level) { if (neonKind3(res, true, cfg, null, null) !== null) bad++; continue; }
+      const res2 = warnPlan(up(p, r), cfg, null, null);
+      const k = neonKind3(res, false, cfg, null, res2);
+      const fits = x => x.level || (neonNeed(x) <= reach && !Object.values(x.lifts).some(w => w.over));
+      const want = fits(res) ? 'green' : fits(res2) ? 'orange' : 'red';
+      n++; seen[k]++;
+      if (k !== want) { bad++; ex = ex || id + ' ' + p.toFixed(1) + '/' + r.toFixed(1) + ' ' + k + '≠' + want; }
+    }
+  }
+  ok('APK 1.1: verde / arancione / rosso secondo la portata dei cunei con la tolleranza scelta e con ±2° (' + n + ' casi)', bad === 0, ex);
+  ok('APK 1.1: compaiono tutti e tre i colori', seen.green > 0 && seen.orange > 0 && seen.red > 0, JSON.stringify(seen));
+  // isteresi: da rosso ad arancione e da arancione a verde solo 2 cm sotto la soglia
+  const cfg = { ...base, preset: 'fiamma-level-up' }, reach = wedgeTop(cfg);
+  let hb = 0;
+  for (let p = 0; p <= 12; p += 0.05) {
+    const res = computeLifts(up(p, p / 3), cfg, null), res2 = warnPlan(up(p, p / 3), cfg, 'orange', null);
+    if (res.level) continue;
+    const need = neonNeed(res);
+    const fromOrange = neonKind3(res, false, cfg, 'orange', res2);
+    const over = Object.values(res.lifts).some(w => w.over);
+    if (need > reach - NEON_HYST && fromOrange === 'green') hb++;
+    if (need <= reach - NEON_HYST && !over && fromOrange !== 'green') hb++;
+  }
+  ok('APK 1.1: da arancione si torna al verde solo 2 cm sotto la soglia', hb === 0);
+  ok('APK 1.1: senza il calcolo a ±2° (tolleranza già di 2°) fuori portata è rosso', neonKind3(computeLifts(up(11, 4), { ...base, tol: 2 }, null), false, { ...base, tol: 2 }, null, null) === 'red');
+}
+
+{
+  // verde e arancione mai con una ruota «oltre il cuneo»
+  let over = 0;
+  for (const id of ['custom', 'fiamma-level-up']) {
+    const cfg = { ...base, preset: id };
+    for (let p = -12; p <= 12; p += 0.3) for (let r = -12; r <= 12; r += 0.3) {
+      const res = computeLifts(up(p, r), cfg, null);
+      if (res.level) continue;
+      const res2 = warnPlan(up(p, r), cfg, null, null), k = neonKind3(res, false, cfg, null, res2);
+      const L = k === 'orange' ? res2 : res;
+      if (k !== 'red' && Object.values(L.lifts).some(w => w.over)) over++;
+    }
+  }
+  ok('APK 1.1: con il verde o l’arancione nessuna ruota è «oltre il cuneo»', over === 0, over + ' casi');
+}
+{
+  // arancione: si indica sempre quanto alzare, tranne quando si è già entro la tolleranza trovata (allora lo dice il messaggio)
+  let empty = 0, n = 0, tolBad = 0;
+  for (const tol of [0.5, 0.7, 1]) for (const id of ['custom', 'fiamma-level-up']) {
+    const cfg = { ...base, preset: id, tol };
+    for (let p = -8; p <= 8; p += 0.2) for (let r = -8; r <= 8; r += 0.2) {
+      const res = computeLifts(up(p, r), cfg, null);
+      if (res.level) continue;
+      const res2 = warnPlan(up(p, r), cfg, null, null);
+      if (neonKind3(res, false, cfg, null, res2) !== 'orange') continue;
+      n++;
+      if (!res2.level && !Object.values(res2.lifts).some(w => w.cm > 0)) empty++;
+      if (!(res2.tol > tol && res2.tol <= SLEEP_TOL + 1e-9)) tolBad++;
+      if (res2.tol > tol + 0.1 + 1e-9 && wedgesFit(computeLifts(up(p, r), { ...cfg, tol: res2.tol - 0.1 }, null), cfg, 0)) tolBad++;   // è la più stretta che si raggiunge
+    }
+  }
+  ok('APK 1.1: arancione con le ruote sempre indicate (' + n + ' casi)', n > 0 && empty === 0, empty + ' vuoti');
+  ok('APK 1.1: l’arancione dice la tolleranza più stretta raggiunta, fra quella scelta e 2°', tolBad === 0);
 }
 
 process.exit(fails ? 1 : 0);
