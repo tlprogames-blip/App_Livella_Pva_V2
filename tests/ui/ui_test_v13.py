@@ -47,8 +47,9 @@ def make(browser, w=412, h=915, scheme='light', settings=None, locale='it-IT', e
 # ---- piccole funzioni di lettura ----
 def view(page): return page.evaluate('document.documentElement.dataset.view')
 def saved_orient(page): return stored(page)['orient']
-RADIO = """() => { const b = document.querySelector('#tab-setup [data-orient] button[aria-checked="true"]'); return b ? b.textContent.trim() : null; }"""
-def radio(page): return page.evaluate(RADIO)                       # la scelta «Parte alta del telefono verso» in Impostazioni (anche se la scheda non si vede)
+# V2.1: la scelta del verso in Impostazioni non c'è più (il verso viene dal piano memorizzato): si legge il riepilogo «Telefono verso» della scheda Livella
+def radio(page): return page.text_content('#sumOrient')
+LOCK = {'left': ['landscape-primary'], 'right': ['landscape-secondary']}   # V2.1: lo schermo si blocca dalla parte scelta (prima sempre «landscape»)
 def mock(page): return page.evaluate('[window.__fs, window.__lock, window.__unlock]')
 def active(page): return page.evaluate("() => { const a = document.activeElement; return a ? (a.dataset && a.dataset.v ? 'dlg:' + a.dataset.v : (a.id || a.tagName)) : null; }")
 def inert(page): return page.evaluate("document.getElementById('app').inert")
@@ -119,7 +120,7 @@ with sync_playwright() as pw:
 
     # ---- «A sinistra» ----
     dlg_answer(page, 'left', 900)
-    check('«A sinistra»: vista orizzontale fissa (salvata), schermo intero e blocco in orizzontale chiesti una volta sola', view(page) == 'land' and settings(page)['view'] == 'land' and mock(page)[:2] == [1, ['landscape']], (view(page), mock(page)))
+    check('«A sinistra»: vista orizzontale fissa (salvata), schermo intero e blocco dalla parte sinistra (landscape-primary) chiesti una volta sola', view(page) == 'land' and settings(page)['view'] == 'land' and mock(page)[:2] == [1, LOCK['left']], (view(page), mock(page)))
     check('«A sinistra»: «Parte alta del telefono verso» diventa Sinistra e si salva', saved_orient(page) == 'left' and radio(page) == 'Sinistra', (saved_orient(page), radio(page)))
     check('«A sinistra»: la finestra si chiude e l’app torna attiva', not page.is_visible('#dlg') and inert(page) is False and page.evaluate("document.getElementById('dlgBtns').children.length") == 0)
     landscape(page)
@@ -144,23 +145,23 @@ with sync_playwright() as pw:
     check('1. nessun errore in console', page.errors == [], page.errors)
     page.context.close()
 
-    # ================= 2. Se prima era «Retro» (o altro): dopo il giro in orizzontale è sempre Cabina =================
+    # ================= 2. Se prima era «Retro»: dalla V2.1 il verso «Retro» non si usa più, all’avvio diventa Cabina =================
     page = make(browser, extra={'orient': 'rear'})
-    check('si parte con «Retro» scelto a mano', radio(page) == 'Retro' and saved_orient(page) == 'rear')
+    check('V2.1: chi aveva «Retro» salvato riparte con Cabina', radio(page) == 'Cabina', radio(page))
     to_land(page, 'right')
-    check('rispondendo «A destra» la scelta diventa Destra (non resta Retro)', saved_orient(page) == 'right' and radio(page) == 'Destra')
+    check('rispondendo «A destra» la scelta diventa Destra', saved_orient(page) == 'right' and radio(page) == 'Destra')
     page.click('#rotExit'); page.wait_for_timeout(700)
-    check('tornando in verticale diventa Cabina (non torna a Retro: «sempre verso la cabina»)', saved_orient(page) == 'front' and radio(page) == 'Cabina', (saved_orient(page), radio(page)))
+    check('tornando in verticale diventa Cabina («sempre verso la cabina»)', saved_orient(page) == 'front' and radio(page) == 'Cabina', (saved_orient(page), radio(page)))
     page.context.close()
 
     # ================= 3. Annulla, Esc, tocco fuori: non cambia niente =================
     for how in ('Annulla', 'Esc', 'tocco fuori dalla finestra'):
-        page = make(browser, extra={'orient': 'rear'})
+        page = make(browser, extra={'orient': 'front'})
         page.tap('#goLandBtn'); page.wait_for_timeout(700)
         if how == 'Annulla': dlg_answer(page, 'cancel', 600)
         elif how == 'Esc': page.keyboard.press('Escape'); page.wait_for_timeout(600)
         else: page.tap('#dlg', position={'x': 6, 'y': 6}); page.wait_for_timeout(600)
-        check(f'{how}: la domanda si chiude e non cambia niente (verticale, parte alta ancora Retro, niente schermo intero né blocco)', not page.is_visible('#dlg') and inert(page) is False and view(page) == 'portrait' and saved_orient(page) == 'rear' and mock(page) == [0, [], 0] and settings(page).get('view', 'portrait') == 'portrait', (view(page), saved_orient(page), mock(page)))
+        check(f'{how}: la domanda si chiude e non cambia niente (verticale, parte alta ancora Cabina, niente schermo intero né blocco)', not page.is_visible('#dlg') and inert(page) is False and view(page) == 'portrait' and saved_orient(page) == 'front' and mock(page) == [0, [], 0] and settings(page).get('view', 'portrait') == 'portrait', (view(page), saved_orient(page), mock(page)))
         page.tap('#goLandBtn'); page.wait_for_timeout(500)
         check(f'{how}: l’icona funziona ancora (la domanda si riapre)', page.is_visible('#dlg'))
         check(f'{how}: nessun errore in console', page.errors == [], page.errors)
@@ -176,16 +177,16 @@ with sync_playwright() as pw:
     page.context.close()
 
     # ================= 4. Da Impostazioni › Visualizzazione =================
-    page = make(browser, extra={'orient': 'rear'})
+    page = make(browser, extra={'orient': 'front'})
     tab(page, 'setup')
     page.click('#viewSeg button[data-view="portrait"]'); page.wait_for_timeout(300)
-    check('«Verticale» (già scelto): toccarlo non chiede niente e non cambia la parte alta (resta Retro)', not page.is_visible('#dlg') and saved_orient(page) == 'rear' and view(page) == 'portrait')
+    check('«Verticale» (già scelto): toccarlo non chiede niente e non cambia la parte alta (resta Cabina)', not page.is_visible('#dlg') and saved_orient(page) == 'front' and view(page) == 'portrait')
     page.click('#viewSeg button[data-view="land"]'); page.wait_for_timeout(450)
     D = page.evaluate(DLG)
     check('«Orizzontale fisso» in Impostazioni: la stessa domanda dell’icona', D['hidden'] is False and D['lab'] == 'Da che parte ruoti il telefono?' and [b['v'] for b in D['btns']] == ['left', 'right', 'cancel'])
-    check('...e in Impostazioni la vista non cambia finché non si risponde', view(page) == 'portrait' and mock(page) == [0, [], 0] and saved_orient(page) == 'rear')
+    check('...e in Impostazioni la vista non cambia finché non si risponde', view(page) == 'portrait' and mock(page) == [0, [], 0] and saved_orient(page) == 'front')
     dlg_answer(page, 'right', 900, tap=False)
-    check('...risposta «A destra»: orizzontale, scheda Livella, parte alta Destra', view(page) == 'land' and saved_orient(page) == 'right' and radio(page) == 'Destra' and mock(page)[:2] == [1, ['landscape']], (view(page), saved_orient(page), mock(page)))
+    check('...risposta «A destra»: orizzontale, scheda Livella, parte alta Destra, blocco a destra (landscape-secondary)', view(page) == 'land' and saved_orient(page) == 'right' and radio(page) == 'Destra' and mock(page)[:2] == [1, LOCK['right']], (view(page), saved_orient(page), mock(page)))
     page.context.close()
 
     # ================= 5. Con un sensore esterno non si chiede niente =================
@@ -193,9 +194,9 @@ with sync_playwright() as pw:
     check('si parte con un sensore esterno (Bluetooth) scelto', stored(page)['src'] == 'ble')
     page.tap('#goLandBtn'); page.wait_for_timeout(900)
     check('sensore esterno: l’icona porta subito all’orizzontale, senza domanda (schermo intero e blocco chiesti)', not page.is_visible('#dlg') and view(page) == 'land' and mock(page)[:2] == [1, ['landscape']], (view(page), mock(page)))
-    check('sensore esterno: la scelta «Parte alta del telefono verso» non si tocca (resta Retro)', saved_orient(page) == 'rear' and radio(page) == 'Retro')
+    check('sensore esterno: il verso salvato del telefono non si tocca (resta quello di prima) e il riepilogo parla del sensore', saved_orient(page) == 'rear' and page.text_content('#sumOrientK') == 'Sensore', (saved_orient(page), page.text_content('#sumOrientK')))
     page.click('#rotExit'); page.wait_for_timeout(700)
-    check('sensore esterno: tornando in verticale non cambia niente (Retro resta com’era)', view(page) == 'portrait' and saved_orient(page) == 'rear' and radio(page) == 'Retro', (saved_orient(page), radio(page)))
+    check('sensore esterno: tornando in verticale non cambia niente (il verso salvato resta com’era)', view(page) == 'portrait' and saved_orient(page) == 'rear', saved_orient(page))
     check('sensore esterno: nessun errore in console', page.errors == [], page.errors)
     page.context.close()
 
@@ -366,14 +367,14 @@ with sync_playwright() as pw:
         check(f'{label}', got == want and s['dv'] == 1 and abs(s['settings']['tol'] - float(want[0])) < 1e-9 and pg.errors == [], (got, s.get('dv'), s['settings'].get('tol'), pg.errors))
         pg.context.close()
     page = make(browser)
-    tab(page, 'planes'); page.click('#tab-planes details summary')
+    tab(page, 'setup'); page.click('#tab-setup details summary')
     bk = json.loads(page.input_value('#bkOut'))
     check('copia di sicurezza: ora contiene anche «dv» = 1', bk.get('dv') == 1 and bk['settings'].get('tol', 0.7) == 0.7, bk.get('dv'))
     old = {'app': 'camper-in-piano', 'v': 2, 'settings': {'tol': 0.6, 'wheelbase': 340}, 'planes': []}
     page.fill('#bkIn', json.dumps(old)); page.click('#bkImport'); page.wait_for_timeout(300)
     tab(page, 'setup')
     check('ripristino di una copia vecchia (senza «dv») con 0,6°: passa a 0,7° e il resto si ripristina (passo 340)', tol_ui(page) == ('0.7', '±0,7°') and page.input_value('#fWheelbase') == '340', (tol_ui(page), page.input_value('#fWheelbase')))
-    tab(page, 'planes')
+    tab(page, 'setup')
     page.fill('#bkIn', json.dumps(dict(old, dv=1))); page.click('#bkImport'); page.wait_for_timeout(300)
     tab(page, 'setup')
     check('ripristino di una copia nuova («dv» = 1) con 0,6°: resta 0,6°', tol_ui(page) == ('0.6', '±0,6°'), tol_ui(page))

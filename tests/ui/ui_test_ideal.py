@@ -94,8 +94,8 @@ with sync_playwright() as pw:
     check('(prima) di nuovo 0,66°: verde con il grigio', s0['banner'] == 'level' and sorted(s0['softWheels']) == ['RL', 'RR'], (s0['banner'], s0['softWheels']))
     simf(page, 0.8, 0); s = st(page)
     check('0,8° (oltre ±0,7° ma dentro il 25% in più del verde): resta «In piano», e il grigio resta', s['banner'] == 'level' and sorted(s['softWheels']) == ['RL', 'RR'] and s['head'] is not None, (s['banner'], s['softWheels']))
-    simf(page, 0.95, 0); s = st(page)
-    check('0,95° (fuori dal verde): arancione, il consiglio di sempre sulle ruote, niente grigio', s['banner'] == 'lift' and s['neon'] == 'orange' and sorted(s['liftWheels']) == ['RL', 'RR'] and s['softWheels'] == [], (s['banner'], s['neon'], s['liftWheels'], s['softWheels']))
+    simf(page, 0.95, 0, 2600); s = st(page)   # V2.1: il messaggio cambia dopo 1 secondo
+    check('0,95° (fuori dal verde): V2.1 verde lampeggiante con il consiglio di sempre sulle ruote, niente grigio', s['banner'] == 'lift' and s['neon'] == 'green' and sorted(s['liftWheels']) == ['RL', 'RR'] and s['softWheels'] == [], (s['banner'], s['neon'], s['liftWheels'], s['softWheels']))
     check('...l’elenco è quello normale: nessun titolo grigio, righe piene', s['head'] is None and len(s['rows']) == 2 and not any(r['soft'] for r in s['rows']) and all(r['dashed'] != 'dashed' for r in s['rows']), (s['head'], [(r['soft'], r['dashed']) for r in s['rows']]))
     check('...e il banner non parla di grigio', 'grigio' not in s['sub'] and 'grigio' not in s['big'], s['sub'])
     page.context.close()

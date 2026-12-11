@@ -103,7 +103,7 @@ def sim(page, p, r):
       const set = (id, v) => { const e = document.querySelector(id); e.value = v; e.dispatchEvent(new Event('input')); };
       set('#simP', p); set('#simR', r);
     }""", [p, r])
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(2200)   # V2.1: il messaggio cambia dopo 1 s di calma (prima 450 ms)
 
 def geom(page): return page.evaluate(GEOM)
 
@@ -185,7 +185,7 @@ with sync_playwright() as p:
     page.click('#ctrlBox summary'); page.wait_for_timeout(250)
     g = geom(page)
     check('comparsa aperta: dentro il palco', g['outside'] == [], g['outside'][:4])
-    check('comparsa aperta: si vede il selettore del piano e come è rivolto il telefono (solo da leggere)', page.is_visible('#planeSel') and page.is_visible('#ctrlBox .oline') and page.text_content('#ctrlBox [data-orient-now]') == 'Cabina', page.text_content('#ctrlBox [data-orient-now]'))
+    check('comparsa aperta (V2.1): si vedono i piani memorizzati (#planeSeg) e «Memorizza piano»; il verso del telefono è nel riepilogo, solo da leggere', page.is_visible('#planeSeg') and page.is_visible('#ctrlBox [data-wizard]') and page.text_content('#sumOrient') == 'Cabina', page.text_content('#sumOrient'))
     check('comparsa: niente scelta dell’orientamento né pulsante «Cambia» (le Impostazioni non ci sono in orizzontale)', page.locator('#ctrlBox [data-orient]').count() == 0 and not page.is_visible('#ctrlBox .goto-orient'))
     page.screenshot(path=f'{ROOT}/L_popover.png')
     page.mouse.click(300, 200); page.wait_for_timeout(200)   # tocco fuori: si chiude
@@ -198,14 +198,14 @@ with sync_playwright() as p:
     check('si parte in verticale', page.evaluate("document.documentElement.dataset.view") == 'portrait' and page.is_visible('.tabbar'))
     page.click('.tabbar button[data-tab="setup"]')
     h2s = page.locator('#tab-setup .panel h2')
-    check('Impostazioni: il primo pannello è «Lingua · Language», il secondo «Tema» (V1.5), il terzo Visualizzazione', h2s.nth(0).text_content() == 'Lingua · Language' and h2s.nth(1).text_content() == 'Tema' and h2s.nth(2).text_content() == 'Visualizzazione', [h2s.nth(i).text_content() for i in range(3)])
+    check('Impostazioni (V2.1): il primo pannello è «Lingua · Language», poi «Piani», poi «Tema»', h2s.nth(0).text_content() == 'Lingua · Language' and h2s.nth(1).text_content() == 'Piani' and h2s.nth(2).text_content() == 'Tema', [h2s.nth(i).text_content() for i in range(3)])
     check('Impostazioni: due voci, Verticale scelta', [b.get_attribute('aria-checked') for b in page.locator('#viewSeg button').all()] == ['true', 'false'], page.locator('#viewSeg button').all_inner_texts())
     page.set_viewport_size({'width': 915, 'height': 412})
     page.wait_for_timeout(200)
     page.click('#viewSeg button[data-view="land"]')
     page.wait_for_selector('#dlg:not([hidden])', timeout=4000); page.click('#dlgBtns button[data-v="right"]'); page.wait_for_timeout(500)   # dalla V1.3 prima chiede da che parte ruoti il telefono
     check('scelta Orizzontale: vista attiva e schede nascoste', page.evaluate("document.documentElement.dataset.view") == 'land' and not page.is_visible('.tabbar') and not page.is_visible('#tab-setup') and page.is_visible('#tab-level'))
-    check('scelta Orizzontale: chiesti schermo intero e blocco in orizzontale', page.evaluate("[window.__fs, window.__lock]") == [1, ['landscape']], page.evaluate("[window.__fs, window.__lock, window.__mockErr || '']"))
+    check('scelta Orizzontale con il telefono a destra (V2.1): chiesti schermo intero e blocco sul lato scelto (landscape-secondary)', page.evaluate("[window.__fs, window.__lock]") == [1, ['landscape-secondary']], page.evaluate("[window.__fs, window.__lock, window.__mockErr || '']"))
     saved = json.loads(page.evaluate("localStorage.getItem('%s')" % LS))
     check('scelta salvata', saved['settings']['view'] == 'land', saved['settings'])
     check('pulsante Schermo intero: premuto dopo la richiesta', page.get_attribute('#fsBtn', 'aria-pressed') == 'true')
@@ -216,7 +216,7 @@ with sync_playwright() as p:
 
     page.reload(); page.wait_for_timeout(600)
     check('dopo il riavvio resta orizzontale', page.evaluate("document.documentElement.dataset.view") == 'land')
-    check('al riavvio: blocco in orizzontale riprovato, schermo intero no (serve un tocco)', page.evaluate("[window.__fs, window.__lock]") == [0, ['landscape']], page.evaluate("[window.__fs, window.__lock]"))
+    check('al riavvio: blocco sul lato scelto riprovato (landscape-secondary), schermo intero no (serve un tocco)', page.evaluate("[window.__fs, window.__lock]") == [0, ['landscape-secondary']], page.evaluate("[window.__fs, window.__lock]"))
     page.click('#exitLandBtn'); page.wait_for_timeout(400)
     check('Verticale: torna la vista di sempre', page.evaluate("document.documentElement.dataset.view") == 'portrait' and page.is_visible('.tabbar') and not page.get_attribute('#app', 'style'))
     check('Verticale: sblocca la rotazione', page.evaluate("window.__unlock") >= 1)
@@ -251,8 +251,8 @@ with sync_playwright() as p:
     page.context.close()
 
     page = new_page(browser, 412, 915, view='portrait')
-    page.click('.tabbar button[data-tab="planes"]')
-    page.click('#tab-planes details summary')
+    page.click('.tabbar button[data-tab="setup"]')
+    page.click('#tab-setup details summary')
     bk = json.loads(page.input_value('#bkOut'))
     check('copia di sicurezza: contiene l’impostazione', bk['settings'].get('view') == 'portrait', bk['settings'])
     bk['settings']['view'] = 'land'

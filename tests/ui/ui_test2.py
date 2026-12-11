@@ -3,6 +3,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _paths import *
 import json, math, sys
 from playwright.sync_api import sync_playwright
+from uihelp import wizard
 
 ROOT = UI_OUT
 URL = 'file://' + OFFICIAL_HTML
@@ -74,31 +75,28 @@ with sync_playwright() as p:
     check('prima volta visibile', page.is_visible('#firstRun'))
 
     # 3. memorizza il piano
-    page.click('.tabbar button[data-tab="planes"]')
-    page.fill('#planeName', 'Tavolo')
-    page.click('#capBtn')
-    page.wait_for_timeout(5800)
+    wizard(page, 'front')   # V2.1: percorso guidato, nome automatico
     msg = page.text_content('#capMsg')
     check('piano memorizzato', 'memorizzato' in msg, msg)
     stored = page.evaluate("() => JSON.parse(localStorage.getItem('camper-in-piano.v1'))")
-    check('localStorage ha 1 piano', stored and len(stored['planes']) == 1 and stored['planes'][0]['name'] == 'Tavolo')
+    check('localStorage ha 1 piano', stored and len(stored['planes']) == 1 and stored['planes'][0].get('auto') is True and stored['planes'][0]['orient'] == 'front')
     check('piano attivo', stored['planeId'] == stored['planes'][0]['id'])
     check('piano non marcato come simulato', stored['planes'][0].get('sim') is False)
     page.click('.tabbar button[data-tab="level"]')
     page.wait_for_timeout(1200)
-    check('riepilogo: Tavolo', page.text_content('#sumPlane') == 'Tavolo', page.text_content('#sumPlane'))
+    check('riepilogo: Piano fronte', page.text_content('#sumPlane') == 'Piano fronte', page.text_content('#sumPlane'))
     check('in piano: banner', page.text_content('#bigTxt') == 'In piano', page.text_content('#bigTxt'))
     check('in piano: nessuna riga cunei', page.locator('#lifts .lift').count() == 0)
     page.screenshot(path=f'{ROOT}/t2_level.png')
 
     # 5. inclinato
     set_g(page, *vec(1.2, 1.0))
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(2600)   # V2.1: il messaggio cambia solo se la situazione dura 1 secondo
     rows = page.locator('#lifts .lift')
     check('inclinato: 2 righe (le due ruote dietro)', rows.count() == 2, rows.count())
     texts = [rows.nth(i).inner_text().replace('\n', ' ') for i in range(rows.count())]
-    check('post. destra 10,0 cm', any('Posteriore destra' in t and '10,0' in t for t in texts))
-    check('post. sinistra 5,0 cm (3,94 cm di differenza, per eccesso al gradino da 2,5)', any('Posteriore sinistra' in t and '5,0' in t for t in texts))
+    check('post. destra 4 gradini (10 cm; V2.1: in verde con i gradini si vede il numero di gradini)', any('Posteriore destra' in t and '4 gradini' in t for t in texts), texts)
+    check('post. sinistra 2 gradini (5 cm: 3,94 cm di differenza, per eccesso al gradino da 2,5)', any('Posteriore sinistra' in t and '2 gradini' in t for t in texts), texts)
     check('davanti nessun cuneo', not any('Anteriore' in t for t in texts), texts)
     check('banner solleva 2 ruote', page.text_content('#bigTxt') == 'Solleva 2 ruote', page.text_content('#bigTxt'))
     check('banner con nomi brevi', 'Post. destra' in page.text_content('#subTxt') and 'Post. sinistra' in page.text_content('#subTxt'), page.text_content('#subTxt'))
@@ -113,35 +111,34 @@ with sync_playwright() as p:
     page.evaluate('() => { window.__lin = 0.8; }')
     page.wait_for_timeout(1200)
     check('in movimento: segnalato', page.evaluate("() => document.getElementById('app').classList.contains('is-moving')"))
-    check('in movimento: striscia visibile', page.is_visible('#mvTxt'))
+    check('V2.1: in movimento la scritta «In movimento» non compare più', not page.is_visible('#mvTxt'))
     page.evaluate('() => { window.__lin = 0; }')
     page.wait_for_timeout(1200)
     check('fermo di nuovo', not page.evaluate("() => document.getElementById('app').classList.contains('is-moving')"))
 
     # 7. orientamento: "destra"
-    X = math.sin(math.radians(1.2 + 0.7)); Y = math.sin(math.radians(1.0 - 0.4))
-    Z = math.sqrt(1 - X * X - Y * Y)
-    set_g(page, -X * G, -Y * G, Z * G)
-    page.click('.tabbar button[data-tab="setup"]')
-    page.click('#tab-setup [data-orient] button:nth-child(2)')      # la scelta ora sta in Impostazioni
+    def rot(pp, rr):   # telefono con la parte alta verso destra (ruotato di 90°)
+        X = math.sin(math.radians(pp + 0.7)); Y = math.sin(math.radians(rr - 0.4)); Z = math.sqrt(1 - X * X - Y * Y)
+        return [-X * G, -Y * G, Z * G]
+    set_g(page, *rot(0, 0)); page.wait_for_timeout(1200)
+    wizard(page, 'right')   # V2.1: il piano laterale destro si memorizza con il camper in piano
+    set_g(page, *rot(1.2, 1.0))   # V2.1: il verso si sceglie memorizzando il piano laterale destro
     page.click('.tabbar button[data-tab="level"]')
     page.click('#ctrlBox summary')
     page.wait_for_timeout(1500)
     check('orientamento destra: riepilogo', page.text_content('#sumOrient') == 'Destra')
-    check('orientamento destra: promemoria in Livella', page.text_content('#tab-level [data-orient-now]') == 'Destra', page.text_content('#tab-level [data-orient-now]'))
+    check('V2.1: accanto al camper il nome del piano laterale destro', 'laterale destro' in page.text_content('#planeTag'), page.text_content('#planeTag'))
     check('orientamento destra: stesso beccheggio', page.text_content('#pN').startswith('1,2'), page.text_content('#pN'))
     check('orientamento destra: stesso rollio', page.text_content('#rN').startswith('1,0'), page.text_content('#rN'))
     page.screenshot(path=f'{ROOT}/t3b_controls_open.png')
+    page.click('#planeSeg button:has-text("Piano fronte")')   # V2.1: si torna al piano fronte dal selettore in Livella
     page.click('#ctrlBox summary')
-    page.click('.tabbar button[data-tab="setup"]')
-    page.click('#tab-setup [data-orient] button:nth-child(1)')
-    page.click('.tabbar button[data-tab="level"]')
     set_g(page, *vec(1.2, 1.0))
 
     # 8. oltre il cuneo
     set_g(page, *vec(3.0, 0.0))
-    page.wait_for_timeout(1500)
-    check('oltre il cuneo: avviso', 'più di 10' in page.text_content('#notice'), page.text_content('#notice'))
+    page.wait_for_timeout(2600)
+    check('V2.1: 3° di beccheggio, oltre la portata dei cunei per ±0,7°: arancione «Piano sconsigliato» con i gradini', page.text_content('#bigTxt') == 'Piano sconsigliato' and page.locator('#lifts .lift').count() > 0, page.text_content('#bigTxt'))
     set_g(page, *vec(0, 0))
     page.wait_for_timeout(1200)
 
@@ -165,16 +162,15 @@ with sync_playwright() as p:
     page.screenshot(path=f'{ROOT}/t4_setup.png')
 
     # 10. gestione piani
-    page.click('.tabbar button[data-tab="planes"]')
+    page.click('.tabbar button[data-tab="setup"]')
     page.click('details:has(#bkOut) summary')
-    page.click('#planeList button:has-text("Rinomina")')
-    page.fill('#planeList input', 'Letto')
-    page.click('#planeList button:has-text("Salva")')
-    check('rinomina', page.text_content('#planeList .pn b').startswith('Letto'), page.text_content('#planeList .pn b'))
+    check('V2.1: due piani in elenco (fronte e laterale destro), senza Rinomina', page.locator('#planeList .prow').count() == 2 and page.locator('#planeList button:has-text("Rinomina")').count() == 0)
+    page.click('#planeList .prow:has-text("laterale destro") button:has-text("Elimina")')
+    page.click('#planeList button:has-text("Tocca per confermare")')
     check('badge "In uso" leggibile (colore diverso dallo sfondo)',
           page.evaluate("() => { const b = document.querySelector('.badge'); const s = getComputedStyle(b); return s.color !== s.backgroundColor; }"))
     backup = page.input_value('#bkOut')
-    check('backup è JSON valido e aggiornato', json.loads(backup)['planes'][0]['name'] == 'Letto')
+    check('backup è JSON valido e aggiornato (solo il piano fronte)', [p['orient'] for p in json.loads(backup)['planes']] == ['front'])
     page.click('#planeList button:has-text("Elimina")')
     page.click('#planeList button:has-text("Tocca per confermare")')
     check('elimina', page.locator('#planeList .prow').count() == 0)
@@ -191,7 +187,7 @@ with sync_playwright() as p:
     page.evaluate(TICKER)
     set_g(page, *vec(1.2, 1.0))
     page.wait_for_timeout(1500)
-    check('dopo ricarica il piano è ancora attivo', page.input_value('#planeSel') != '')
+    check('dopo ricarica il piano è ancora attivo', page.text_content('#sumPlane') == 'Piano fronte', page.text_content('#sumPlane'))
     check('dopo ricarica stessi cunei', page.locator('#lifts .lift').count() == 2, page.locator('#lifts .lift').count())
 
     # 12. schermo piccolo e scuro
@@ -214,9 +210,7 @@ with sync_playwright() as p:
     page3.click('#simBtn')
     page3.wait_for_timeout(1200)
     check('simulazione: chip', page3.text_content('#chipTxt') == 'Simulazione', page3.text_content('#chipTxt'))
-    page3.click('.tabbar button[data-tab="planes"]')
-    page3.click('#capBtn')
-    page3.wait_for_timeout(5800)
+    wizard(page3, 'front')
     check('simulazione: piano memorizzato', 'memorizzato' in page3.text_content('#capMsg'), page3.text_content('#capMsg'))
     check('simulazione: piano marcato come prova', 'creato in simulazione' in page3.text_content('#planeList'), page3.text_content('#planeList')[:120])
     check('simulazione: riepilogo con (prova)', '(prova)' in page3.text_content('#sumPlane'), page3.text_content('#sumPlane'))

@@ -8,6 +8,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _paths import *
 import json
+from uihelp import wizard, dlg_answer   # V2.1: memorizzare un piano = procedura guidata
 from playwright.sync_api import sync_playwright
 
 URL = 'file://' + OFFICIAL_HTML
@@ -147,8 +148,7 @@ with sync_playwright() as p:
     tab(page, 'setup')
     page.evaluate("() => { document.getElementById('diagBox').open = true; }"); page.wait_for_timeout(400)
     check('diagnostica: mostra la vibrazione e «motore: acceso»', 'motore: acceso' in page.text_content('#diagBox'), '')
-    tab(page, 'planes'); page.fill('#planeName', 'Motore acceso')
-    page.click('#capBtn'); page.wait_for_timeout(5800)
+    wizard(page, 'front')   # V2.1: procedura guidata, nome automatico
     check('con il motore acceso il piano si memorizza', 'memorizzato e attivo' in page.text_content('#capMsg'), page.text_content('#capMsg'))
     tab(page, 'level')
     page.evaluate('window.__amp = 0'); page.wait_for_timeout(1000)
@@ -172,7 +172,7 @@ with sync_playwright() as p:
     page.evaluate("() => { window.__g = [0, 0.9, 9.76]; }")   # ~5° di beccheggio: non in piano
     page.mouse.click(10, 10); page.wait_for_timeout(1200)
     page.evaluate('window.__vib = []')
-    tab(page, 'planes'); page.click('#capBtn'); page.wait_for_timeout(400)
+    tab(page, 'setup'); page.click('#capBtn'); dlg_answer(page, 'phone', 300, False); dlg_answer(page, 'front', 300, False); dlg_answer(page, 'go', 400, False)   # V2.1: procedura guidata
     page.evaluate("() => { window.__g = [0, 0, 9.80665]; }")   # durante il conto alla rovescia il camper risulta in piano
     page.wait_for_timeout(1500)
     vib_during = page.evaluate('window.__vib')

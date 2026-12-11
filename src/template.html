@@ -101,7 +101,10 @@ textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:
 .banner[data-state="lift"] .big{color:var(--lift)}
 /* rosso: con i cunei scelti non si arriva in piano; niente ruote né centimetri, solo il messaggio */
 .banner[data-state="stop"]{background:var(--stop-bg);border-color:var(--stop)}
-.banner[data-state="stop"] .big{color:var(--stop)}
+.banner[data-state="stop"] .big{color:var(--stop);font-size:25px}   /* APK 1.1: due misure più piccolo */
+/* APK 1.1: arancione, piano sconsigliato: entro ±2° sì, nella tolleranza no; ruote e centimetri come per «lift» */
+.banner[data-state="warn"]{background:var(--lift-bg);border-color:var(--warn)}
+.banner[data-state="warn"] .big{color:var(--warn)}
 .sigbtns{display:flex;flex-wrap:wrap;gap:8px}
 
 .fig{display:grid;gap:10px;padding:10px 10px 12px}
@@ -110,6 +113,14 @@ textarea{width:100%;min-height:88px;padding:10px 12px;border-radius:12px;border:
 .helpbtn{position:relative;grid-column:1;grid-row:1;justify-self:end;align-self:end;z-index:2;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
 .helpbtn svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .helpbtn:active{background:var(--rule)}
+/* APK: nome del piano in uso e verso del telefono, in basso a sinistra del camper */
+.planetag{position:relative;grid-column:1;grid-row:1;justify-self:start;align-self:end;z-index:2;display:flex;align-items:center;gap:6px;max-width:calc(100% - 64px);min-height:40px;padding:4px 11px 4px 6px;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel);color:var(--ink);font:600 14.5px/1.1 var(--font-text)}
+.planetag svg{flex:none;width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.planetag b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.planetag[data-none] b{color:var(--ink-2)}
+.planeseg{grid-template-columns:repeat(2,1fr)}
+.planeseg button{min-height:56px;font-size:14px;padding:6px 4px}
+.landset svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .dlgcard.comic{width:min(100%,560px)}
 /* V2.0: in orizzontale il fumetto è diviso in due strisce; una freccia passa dall’una all’altra, «Chiudi» è sempre visibile */
 .dlgcard.comic.wide{width:min(100%,860px)}
@@ -173,6 +184,8 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .ro .d{font-size:14px;line-height:1.25;color:var(--ink-2)}
 .mv{display:none;font:700 14px/1.2 var(--font-display);letter-spacing:.09em;text-transform:uppercase;color:var(--lift);text-align:center}
 .is-moving .mv{display:block}
+/* APK: la scritta «in movimento» non si mostra (Tiziano: non serve e disturba). Resta solo la parte attenuata; il rilevamento continua (raglio, terreno). */
+#mvTxt{display:none!important}
 .is-moving .banner,.is-moving .readouts,.is-moving .lifts{opacity:.55}
 /* V1.9: motore acceso (vibrazione rilevata): l’icona neon del motore che vibra, nella cabina del camper */
 #engIco{display:none;--eng:#FF9A2E;--eng-hot:#FFE7C7}
@@ -256,7 +269,7 @@ details[open] summary{margin-bottom:10px}
 .ctrlbox .ctrl{padding:12px 14px 14px;border-top:1px solid var(--rule)}
 
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.tabbar-in{display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;margin:0 auto}
+.tabbar-in{display:grid;grid-template-columns:repeat(2,1fr);max-width:520px;margin:0 auto}
 .tabbar button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink-2);font:700 14px/1 var(--font-display);letter-spacing:.09em;text-transform:uppercase;position:relative;cursor:pointer}
 .tabbar button[aria-selected="true"]{color:var(--ink)}
 .tabbar button[aria-selected="true"]::before{content:"";position:absolute;top:0;left:24%;right:24%;height:3px;background:var(--vial-edge);border-radius:0 0 3px 3px}
@@ -316,7 +329,7 @@ details[open] summary{margin-bottom:10px}
 html[data-view="land"],html[data-view="land"] body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
 html[data-view="land"] .app{position:fixed;left:0;top:0;width:960px;height:432px;max-width:none;margin:0;padding:10px 18px 12px;transform-origin:0 0;
   display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:8px;overflow:hidden}
-html[data-view="land"] .tabbar,html[data-view="land"] #tab-planes,html[data-view="land"] #tab-setup{display:none!important}
+html[data-view="land"] .tabbar,html[data-view="land"] #tab-setup{display:none!important}
 html[data-view="land"] .top{padding:0;flex-wrap:nowrap;gap:12px}
 html[data-view="land"] h1{font-size:24px;margin-right:auto;white-space:nowrap}
 html[data-view="land"] .chip{font-size:15px;padding:8px 14px}
@@ -337,9 +350,10 @@ html[data-view="land"] #rig .front{font-size:15px}
 html[data-view="land"] #banner{grid-column:2;grid-row:1;padding:10px 16px}
 html[data-view="land"] .banner .big{font-size:52px}
 html[data-view="land"] .banner .sub{font-size:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-html[data-view="land"] .banner[data-state="stop"] .big{font-size:38px}
+html[data-view="land"] .banner[data-state="stop"] .big{font-size:32px}   /* APK 1.1: era 38 */
 html[data-view="land"] #goLandBtn{display:none}
 html[data-view="land"] .helpbtn{position:absolute;grid-area:auto;left:18px;bottom:14px}
+html[data-view="land"] .planetag{position:absolute;grid-area:auto;left:72px;bottom:16px;max-width:360px;font-size:16px}
 html[data-view="land"] .terr{position:absolute;grid-area:auto;top:62px;left:18px}
 html[data-view="land"] .terr:not([hidden])~#neon,html[data-view="land"] .terr:not([hidden])~#rig{margin-top:0}
 html[data-view="land"] #mvTxt{grid-column:2;grid-row:2;margin-top:6px;font-size:16px}
@@ -358,12 +372,12 @@ html[data-view="land"] #ctrlBox .sm b{font-size:19px}
 html[data-view="land"] #ctrlBox .ctrl{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:15;background:var(--panel);border:1.5px solid var(--ink-2);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:14px}
 /* se la colonna di destra non sta nell'altezza, il codice passa a c1, c2 e c3 (testi più piccoli, poi margini più stretti) */
 html[data-view="land"] #tab-level.c1 .banner .big{font-size:40px}
-html[data-view="land"] #tab-level.c1 .banner[data-state="stop"] .big{font-size:32px}
+html[data-view="land"] #tab-level.c1 .banner[data-state="stop"] .big{font-size:27px}
 html[data-view="land"] #tab-level.c1 .banner .sub{font-size:17px;-webkit-line-clamp:2}
 html[data-view="land"] #tab-level.c1 .ro .n{font-size:46px}
 html[data-view="land"] #tab-level.c1 .ro .d{font-size:15px}
 html[data-view="land"] #tab-level.c2 .banner .big{font-size:34px}
-html[data-view="land"] #tab-level.c2 .banner[data-state="stop"] .big{font-size:28px}
+html[data-view="land"] #tab-level.c2 .banner[data-state="stop"] .big{font-size:24px}
 html[data-view="land"] #tab-level.c2 .banner .sub{-webkit-line-clamp:1}
 html[data-view="land"] #tab-level.c2 .ro .n{font-size:40px}
 html[data-view="land"] #tab-level.c2 .ro .d{display:none}
@@ -383,6 +397,9 @@ html[data-view="land"] #tab-level.c3 #notice,html[data-view="land"] #tab-level.c
 #neon[data-neon]{visibility:visible;opacity:.92;transition:none;will-change:opacity}
 #neon[data-neon="red"]{--neon:#FF2442;--neon-hot:#FFDDE2;animation:neon-red 2.4s ease-in-out infinite}
 #neon[data-neon="orange"]{--neon:#FF8A1C;--neon-hot:#FFEBD0;animation:neon-orange 5.2s ease-in-out infinite}
+#neon[data-neon="green"]{--neon:#12D65A;--neon-hot:#5CFF8F;animation:neon-orange 5.2s ease-in-out infinite}   /* APK 1.1: si arriva in piano con i cunei; verde fluo più carico, centro colorato (non quasi bianco) */
+#neon[data-neon="green"] .nh-a{opacity:.32}   /* meno alone, più colore */
+#neon[data-neon="green"] .nh-b{opacity:.95}
 #neon .lamp stop{stop-color:var(--neon)}
 #neon .nh{fill:none;stroke:var(--neon);stroke-linejoin:round}
 #neon .nh-a{stroke-width:24;opacity:.6}
@@ -420,6 +437,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
     <div class="landbtns" data-land-only>
       <button class="btn alt small" type="button" id="fsBtn" aria-pressed="false">Schermo intero</button>
       <button class="btn alt small" type="button" id="exitLandBtn">Verticale</button>
+      <button class="btn alt small landset" type="button" id="landSetBtn" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </header>
 
@@ -433,18 +451,16 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
           <span class="chev" aria-hidden="true"></span>
         </summary>
         <div class="ctrl stack">
-          <label class="field" for="planeSel"><span class="lbl">Piano attivo</span><select id="planeSel"></select></label>
-          <div class="oline" data-phone-only>
-            <div class="ot"><span>Parte alta del telefono verso</span><b data-orient-now>Cabina</b></div>
-            <button class="btn alt small goto-orient" type="button" data-goto="setup" data-focus="orientField">Cambia</button>
-          </div>
+          <span class="lbl" id="planeSegLbl">Piano in uso</span>
+          <div class="seg planeseg" role="radiogroup" aria-labelledby="planeSegLbl" id="planeSeg"></div>
+          <button class="btn alt small" type="button" data-wizard>Memorizza piano</button>
           <p class="hint" data-ext-only hidden>Stai usando un sensore esterno: collegamento e montaggio sono in Impostazioni › Sensore.</p>
         </div>
       </details>
 
       <div class="panel" id="firstRun" hidden>
         <p><b>Prima volta?</b> Con il camper già in piano, memorizza il piano: servono pochi secondi.</p>
-        <p style="margin-top:10px"><button class="btn alt small" type="button" data-goto="planes">Vai a Piani</button></p>
+        <p style="margin-top:10px"><button class="btn alt small" type="button" data-wizard>Memorizza piano</button></p>
       </div>
 
       <div class="banner" id="banner" data-state="wait" aria-live="polite">
@@ -460,9 +476,9 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <summary>Come risolvere</summary>
         <ol class="steps" id="fixList"></ol>
       </details>
-      <div class="mv" id="mvTxt">In movimento: attendi che il camper sia fermo</div>
 
       <figure class="fig panel">
+        <div class="mv" id="mvTxt">In movimento: attendi che il camper sia fermo</div>
         <button class="terr" type="button" id="terrBtn" data-k="off" hidden><svg id="terrIco" viewBox="0 0 32 32" aria-hidden="true"></svg><span class="tt"><b id="terrName"></b><small id="terrTolTxt"></small></span></button>
         <svg id="neon" viewBox="0 0 360 366" aria-hidden="true" focusable="false">
           <defs>
@@ -527,6 +543,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
           </g>
         </svg>
         <button class="fsland" type="button" id="goLandBtn" aria-label="Schermo intero in orizzontale" title="Schermo intero in orizzontale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="9" width="10" height="6" rx="1.6"/></svg></button>
+        <div class="planetag" id="planeTag" role="status"><span id="planeTagIco"></span><b id="planeTagName">Nessun piano</b></div>
         <button class="helpbtn" type="button" id="helpBtn" aria-label="Istruzioni: come mettere in piano il camper" title="Istruzioni"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 21.5a4 4 0 0 1-1.6-7.7 4.5 4.5 0 0 1 6-5.6 5 5 0 0 1 8.6 1.2 4.2 4.2 0 0 1 3.2 6.6 3.6 3.6 0 0 1-3.2 5.5h-3.4c-.2 1.9.3 3.6 1.4 5-2.2-.7-4-2.4-4.9-5H9z"/><path d="M13.9 12.7a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2 1-1.2 1.8v.4"/><path d="M16.2 19.3h.02" stroke-width="2.4"/><path d="M4.2 9.8l1.6.9M6.6 6.6l1 1.4M27.8 9.6l-1.6.9"/></svg></button>
         <p class="hint" style="text-align:center">La bolla va verso il lato più alto del camper.</p>
         <p class="hint terrattr" id="terrAttr" hidden>Terreno: dati © Mapbox © OpenStreetMap</p>
@@ -540,48 +557,32 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
       <div class="notice" id="notice" hidden></div>
     </section>
 
-    <!-- ===== Piani ===== -->
-    <section class="tab" data-tab="planes" id="tab-planes" aria-label="Piani" hidden>
-      <div class="panel stack">
-        <h2>Memorizza un piano</h2>
-        <ol class="steps">
-          <li>Metti il camper in piano e controllalo con una livella a bolla.</li>
-          <li id="stp2">Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto. Sul cruscotto può stare anche in piedi, in verticale, con lo schermo verso il posto di guida (meno preciso del telefono piatto).</li>
-          <li id="stp3">Controlla come è rivolto, scrivi un nome e tocca Memorizza.</li>
-        </ol>
-        <label class="field" for="planeName"><span class="lbl">Nome</span>
-          <input id="planeName" type="text" maxlength="30" placeholder="Es. Tavolo" autocomplete="off"></label>
-        <div class="oline" data-phone-only>
-          <div class="ot"><span>Parte alta del telefono verso</span><b data-orient-now>Cabina</b></div>
-          <button class="btn alt small goto-orient" type="button" data-goto="setup" data-focus="orientField">Cambia</button>
-        </div>
-        <button class="btn" type="button" id="capBtn">Memorizza piano</button>
-        <div class="bar" id="capBarWrap" hidden><i id="capBar"></i></div>
-        <div class="cap" id="capMsg" role="status" aria-live="polite"></div>
-      </div>
-
-      <h2>Piani salvati</h2>
-      <div class="plist" id="planeList"></div>
-      <p class="hint" id="storeWarn" hidden>Il salvataggio non funziona in questa modalità di apertura: i piani restano solo finché l’app è aperta. Aprila con Chrome da un indirizzo https, oppure usa la copia di sicurezza qui sotto.</p>
-
-      <details class="panel">
-        <summary>Copia di sicurezza</summary>
-        <div class="stack">
-          <p class="hint">Copia questo testo e conservalo (per esempio in una nota). Per rimettere i dati incollalo nel secondo riquadro.</p>
-          <textarea id="bkOut" readonly aria-label="Dati da copiare"></textarea>
-          <button class="btn alt small" type="button" id="bkCopy">Copia</button>
-          <textarea id="bkIn" placeholder="Incolla qui i dati da ripristinare" aria-label="Dati da ripristinare"></textarea>
-          <button class="btn alt small" type="button" id="bkImport">Ripristina</button>
-          <div class="cap" id="bkMsg" role="status"></div>
-        </div>
-      </details>
-    </section>
-
     <!-- ===== Impostazioni ===== -->
     <section class="tab" data-tab="setup" id="tab-setup" aria-label="Impostazioni" hidden>
       <div class="panel stack" id="langPanel">
         <h2>Lingua · Language</h2>
         <div class="seg s2 txt" role="radiogroup" aria-label="Lingua · Language" id="langSeg"></div>
+      </div>
+
+      <div class="panel stack" id="planePanel">
+        <h2>Piani</h2>
+        <p class="hint">Un piano dice all’app com’è il camper quando è davvero in piano, con il telefono (o il sensore) nel punto in cui lo terrai. Al massimo tre con il telefono (verso la cabina, a destra, a sinistra) e uno con il sensore Bluetooth: memorizzandone uno uguale, il vecchio viene sostituito.</p>
+        <button class="btn" type="button" id="capBtn" data-wizard>Memorizza piano</button>
+        <div class="bar" id="capBarWrap" hidden><i id="capBar"></i></div>
+        <div class="cap" id="capMsg" role="status" aria-live="polite"></div>
+        <div class="plist" id="planeList"></div>
+        <p class="hint" id="storeWarn" hidden>Il salvataggio non funziona in questa modalità di apertura: i piani restano solo finché l’app è aperta. Usa la copia di sicurezza qui sotto.</p>
+      <details>
+          <summary>Copia di sicurezza</summary>
+          <div class="stack">
+            <p class="hint">Copia questo testo e conservalo (per esempio in una nota). Per rimettere i dati incollalo nel secondo riquadro.</p>
+            <textarea id="bkOut" readonly aria-label="Dati da copiare"></textarea>
+            <button class="btn alt small" type="button" id="bkCopy">Copia</button>
+            <textarea id="bkIn" placeholder="Incolla qui i dati da ripristinare" aria-label="Dati da ripristinare"></textarea>
+            <button class="btn alt small" type="button" id="bkImport">Ripristina</button>
+            <div class="cap" id="bkMsg" role="status"></div>
+          </div>
+        </details>
       </div>
 
       <div class="panel stack" id="themePanel">
@@ -592,7 +593,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
       <div class="panel stack" id="viewPanel">
         <h2>Visualizzazione</h2>
         <div class="seg s2" role="radiogroup" aria-label="Come mostrare l’app" id="viewSeg"></div>
-        <p class="hint">Verticale è la vista di sempre. Orizzontale fisso mostra tutto in una sola schermata che non scorre, a schermo intero: serve per il monitor del camper in cast. Scegliendolo l’app chiede da che parte ruoti il telefono (a sinistra o a destra) e cambia «Parte alta del telefono verso»; tornando in verticale la parte alta torna verso la cabina. Per tornare indietro tocca «Verticale» in alto a destra. Lo schermo resta acceso se in Uso è attivo «Tieni lo schermo acceso».</p>
+        <p class="hint">Verticale è la vista di sempre. Orizzontale fisso mostra tutto in una sola schermata che non scorre, a schermo intero: serve per il monitor del camper in cast. Scegliendolo l’app chiede da che parte ruoti il telefono (a sinistra o a destra) e usa il piano laterale di quel lato; tornando in verticale usa di nuovo il piano fronte. In orizzontale l’ingranaggio in alto a destra riporta alle Impostazioni. Per tornare indietro tocca «Verticale» in alto a destra. Lo schermo resta acceso se in Uso è attivo «Tieni lo schermo acceso».</p>
       </div>
 
       <div class="panel stack" id="appPanel">
@@ -657,13 +658,8 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
 
       <div class="panel stack" id="srcPanel">
         <h2>Sensore</h2>
-        <div class="seg s3" role="radiogroup" aria-label="Da dove arrivano le misure" id="srcSeg"></div>
+        <div class="seg s2" role="radiogroup" aria-label="Da dove arrivano le misure" id="srcSeg"></div>
         <p class="hint" id="srcHint"></p>
-        <div class="field" id="orientField" data-phone-only>
-          <span class="lbl" id="oLbl">Parte alta del telefono verso</span>
-          <div class="seg" role="radiogroup" aria-labelledby="oLbl" data-orient></div>
-          <span class="hint">La parte alta è il lato della fotocamera frontale. Destra e sinistra come le vedi guidando. È la posizione in cui appoggi il telefono quando misuri e quando memorizzi un piano.</span>
-        </div>
         <div class="stack" id="extBox" hidden>
           <div class="extstat" id="extStat" data-state="idle" role="status" aria-live="polite"><b id="extTitle">Non collegato</b><span id="extDetail"></span></div>
           <label class="field" for="fProfile"><span class="lbl">Tipo di sensore</span><select id="fProfile"></select></label>
@@ -746,13 +742,12 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
       </div>
       <div class="cap" id="shareMsg" role="status"></div>
-      <p class="hint" style="text-align:center">Ciuchino Level · versione 2.0 stabile · i dati restano su questo telefono</p>
+      <p class="hint" style="text-align:center">Ciuchino Level · versione 2.1 stabile · i dati restano su questo dispositivo</p>
     </section>
   </main>
 
   <nav class="tabbar" aria-label="Sezioni"><div class="tabbar-in">
     <button type="button" data-tab="level" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="10" cy="13.5" r="2.2"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5"/></svg>Livella</button>
-    <button type="button" data-tab="planes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 4l8 3.5-8 3.5z"/><path d="m4 12 8 3.5 8-3.5"/><path d="m4 16.5 8 3.5 8-3.5"/></svg>Piani</button>
     <button type="button" data-tab="setup" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h5M13 12h7"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="11" cy="12" r="2"/></svg>Impostazioni</button>
   </div></nav>
 </div>
@@ -1055,6 +1050,31 @@ function neonKind(res, level, cfg, prev) {
   const reach = wedgeTop(cfg) + NEON_MARGIN;
   return neonNeed(res) > reach - (prev === 'red' ? NEON_HYST : 0) ? 'red' : 'orange';
 }
+// APK 1.1: tre colori (richiesta di Tiziano). neonKind dice solo «si arriva nella tolleranza» (orange) o no (red); qui diventa:
+//   «green»  → con i cunei si entra nella tolleranza scelta: lampeggia verde, ruote e centimetri come prima;
+//   «orange» → nella tolleranza no, ma entro ±SLEEP_TOL sì (res2: lo stesso calcolo con SLEEP_TOL): «piano sconsigliato», con ruote e centimetri;
+//   «red»    → neanche entro ±SLEEP_TOL: «non è possibile mettere in piano», senza misure.
+// Isteresi come prima: per tornare verso un colore migliore bisogna scendere di NEON_HYST cm sotto la soglia.
+const wedgesFit = (r, cfg, h) => r.level || (neonNeed(r) <= wedgeTop(cfg) + 1e-9 - h && !CORNERS.some(k => r.lifts[k].over));   // nessuna ruota «oltre il cuneo»
+// Il «piano sconsigliato» migliore: la tolleranza più stretta (da cfg.tol + 0,1° a SLEEP_TOL, a passi di 0,1°) che i cunei raggiungono davvero,
+// così le ruote hanno sempre un valore e si dice a quanti gradi si arriva. Se nessuna, il calcolo a SLEEP_TOL (che allora darà il rosso).
+function warnPlan(u, cfg, prev, prevLifts) {
+  const h = prev === 'red' ? NEON_HYST : 0;
+  for (let i = Math.floor(cfg.tol * 10 + 1e-6) + 1; i <= SLEEP_TOL * 10; i++) {
+    const r = computeLifts(u, { ...cfg, tol: i / 10 }, prevLifts);
+    if (wedgesFit(r, cfg, h)) { r.tol = i / 10; return r; }
+  }
+  const r = computeLifts(u, { ...cfg, tol: SLEEP_TOL }, prevLifts); r.tol = SLEEP_TOL; return r;
+}
+const SLEEP_TOL = 2;   // gradi: inclinazione ancora sopportabile per dormire (scelta di Tiziano)
+// Qui (a differenza di neonKind) NON c’è il margine di 15 cm oltre il cuneo: verde e arancione solo se i cunei bastano davvero
+// (prova di Tiziano, 2026-12-10: verde con «21,5 cm oltre il cuneo» era sbagliato).
+function neonKind3(res, level, cfg, prev, res2) {
+  if (level) return null;
+  if (wedgesFit(res, cfg, prev === 'orange' || prev === 'red' ? NEON_HYST : 0)) return 'green';
+  if (res2 && wedgesFit(res2, cfg, prev === 'red' ? NEON_HYST : 0)) return 'orange';
+  return 'red';
+}
 
 // «Per stare ancora meglio» (V1.6). Il camper è già in piano per la tolleranza scelta (verde), ma la tolleranza è più larga di IDEAL_TOL:
 // quali ruote alzare, e di quanto, per scendere entro ±IDEAL_TOL. Stesso calcolo dei cunei di computeLifts, con quella tolleranza.
@@ -1226,13 +1246,9 @@ const EN = {
   'Nessuno': 'None',
   'Telefono verso': 'Phone facing',
   'Cabina': 'Front',
-  'Piano attivo': 'Active reference',
-  'Parte alta del telefono verso': 'Top of the phone facing',
-  'Cambia': 'Change',
   'Stai usando un sensore esterno: collegamento e montaggio sono in Impostazioni › Sensore.': 'You are using an external sensor: connection and mounting are under Settings › Sensor.',
   'Prima volta?': 'First time?',
   'Con il camper già in piano, memorizza il piano: servono pochi secondi.': 'With the camper already level, save the reference: it only takes a few seconds.',
-  'Vai a Piani': 'Go to References',
   'Collega il sensore': 'Connect the sensor',
   'Attiva sensori': 'Enable sensors',
   'Prova con la simulazione': 'Try the simulation',
@@ -1243,20 +1259,13 @@ const EN = {
   'La bolla va verso il lato più alto del camper.': 'The bubble moves toward the higher side of the camper.',
   'Beccheggio': 'Pitch',
   'Rollio': 'Roll',
-  'Memorizza un piano': 'Save a reference',
-  'Metti il camper in piano e controllalo con una livella a bolla.': 'Put the camper level and check it with a spirit level.',
-  'Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto. Sul cruscotto può stare anche in piedi, in verticale, con lo schermo verso il posto di guida (meno preciso del telefono piatto).': 'Place the phone where you will normally use it: table, bed, dashboard. On the dashboard it can also stand upright, in portrait, with the screen facing the driver’s seat (less accurate than lying flat).',
-  'Controlla come è rivolto, scrivi un nome e tocca Memorizza.': 'Check which way it faces, type a name and tap Save.',
-  'Nome': 'Name',
   'Memorizza piano': 'Save reference',
-  'Piani salvati': 'Saved references',
-  'Il salvataggio non funziona in questa modalità di apertura: i piani restano solo finché l’app è aperta. Aprila con Chrome da un indirizzo https, oppure usa la copia di sicurezza qui sotto.': 'Saving does not work in this way of opening the app: references only last while the app is open. Open it in Chrome from an https address, or use the backup below.',
   'Copia di sicurezza': 'Backup',
   'Copia questo testo e conservalo (per esempio in una nota). Per rimettere i dati incollalo nel secondo riquadro.': 'Copy this text and keep it (for example in a note). To restore your data, paste it into the second box.',
   'Copia': 'Copy',
   'Ripristina': 'Restore',
   'Visualizzazione': 'Display',
-  'Verticale è la vista di sempre. Orizzontale fisso mostra tutto in una sola schermata che non scorre, a schermo intero: serve per il monitor del camper in cast. Scegliendolo l’app chiede da che parte ruoti il telefono (a sinistra o a destra) e cambia «Parte alta del telefono verso»; tornando in verticale la parte alta torna verso la cabina. Per tornare indietro tocca «Verticale» in alto a destra. Lo schermo resta acceso se in Uso è attivo «Tieni lo schermo acceso».': 'Portrait is the usual view. Fixed landscape shows everything on a single screen that does not scroll, in full screen: it is meant for the camper’s monitor via cast. When you choose it, the app asks which way you turn the phone (to the left or to the right) and changes “Top of the phone facing”; back in portrait, the top goes back toward the cab. To go back, tap “Portrait” at the top right. The screen stays on if “Keep the screen on” is enabled under Use.',
+  'Verticale è la vista di sempre. Orizzontale fisso mostra tutto in una sola schermata che non scorre, a schermo intero: serve per il monitor del camper in cast. Scegliendolo l’app chiede da che parte ruoti il telefono (a sinistra o a destra) e usa il piano laterale di quel lato; tornando in verticale usa di nuovo il piano fronte. In orizzontale l’ingranaggio in alto a destra riporta alle Impostazioni. Per tornare indietro tocca «Verticale» in alto a destra. Lo schermo resta acceso se in Uso è attivo «Tieni lo schermo acceso».': 'Portrait is the usual view. Fixed landscape shows everything on a single screen that does not scroll, in full screen: it is meant for the camper’s monitor via cast. When you choose it, the app asks which way you turn the phone (left or right) and uses the side reference for that side; back in portrait it uses the front reference again. In landscape the gear at the top right takes you back to Settings. To go back, tap “Portrait” at the top right. The screen stays on if “Keep the screen on” is enabled under Use.',
   'Installa come app': 'Install as an app',
   'Controllo in corso…': 'Checking…',
   'Installa l’app': 'Install the app',
@@ -1278,7 +1287,6 @@ const EN = {
   'Tolleranza': 'Tolerance',
   'Oltre questa inclinazione il camper non è considerato in piano. Con cunei a gradini non serve scendere sotto 0,5°.': 'Beyond this tilt the camper is not considered level. With stepped wedges there is no need to go below 0.5°.',
   'Sensore': 'Sensor',
-  'La parte alta è il lato della fotocamera frontale. Destra e sinistra come le vedi guidando. È la posizione in cui appoggi il telefono quando misuri e quando memorizzi un piano.': 'The top is the side with the front camera. Right and left as you see them when driving. It is the position you rest the phone in when measuring and when saving a reference.',
   'Non collegato': 'Not connected',
   'Tipo di sensore': 'Sensor type',
   'Velocità della porta (baud)': 'Port speed (baud)',
@@ -1332,7 +1340,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Ciuchino Level · versione 2.0 stabile · i dati restano su questo telefono': 'Donkey Level · version 2.0 stable · your data stays on this phone',
+  'Ciuchino Level · versione 2.1 stabile · i dati restano su questo dispositivo': 'Donkey Level · version 2.1 stable · your data stays on this device',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1341,7 +1349,6 @@ const EN = {
   'Torna a verticale': 'Back to portrait',
   'Camper visto dall’alto con livella a bolla e altezza dei cunei per ogni ruota': 'Camper seen from above with a bubble level and the wedge height for each wheel',
   'Schermo intero in orizzontale': 'Landscape full screen',
-  'Es. Tavolo': 'E.g. Table',
   'Dati da copiare': 'Data to copy',
   'Incolla qui i dati da ripristinare': 'Paste the data to restore here',
   'Dati da ripristinare': 'Data to restore',
@@ -1402,6 +1409,9 @@ const EN = {
   'oltre il cuneo': 'beyond the wedge',
   'oltre il cuneo (max {top} cm)': 'beyond the wedge (max {top} cm)',
   'resta a terra': 'stays on the ground',
+  'gradino': 'step',
+  'gradini': 'steps',
+  '+{m} cm mancano': '+{m} cm missing',
   'Nessun sensore': 'No sensor',
   'Nessun dato': 'No data',
   'Sensori attivi': 'Sensors active',
@@ -1419,21 +1429,15 @@ const EN = {
   'Il sensore non è nella posizione indicata in Impostazioni › Sensore: controlla gli assi X e Z.': 'The sensor is not in the position set under Settings › Sensor: check the X and Z axes.',
   // Piani, memorizzazione, copia di sicurezza
   'prova': 'test',
-  'Nessuno (superficie in piano)': 'None (level surface)',
-  'altro sensore': 'other sensor',
   'Telefono con la parte alta verso {dir}': 'Phone with its top toward the {dir}',
   'Sensore esterno ({src}{dev})': 'External sensor ({src}{dev})',
   'Nessun piano salvato.': 'No saved references.',
-  'Nuovo nome': 'New name',
   'Salva': 'Save',
   'Annulla': 'Cancel',
   'In uso': 'In use',
   'creato in simulazione': 'created in simulation',
-  'Usa': 'Use',
-  'Rinomina': 'Rename',
   'Tocca per confermare': 'Tap to confirm',
   'Elimina': 'Delete',
-  'Piano {n}': 'Reference {n}',
   'Nessun dato dai sensori: controlla la scheda Livella.': 'No data from the sensors: check the Level tab.',
   'Lascia fermo il telefono… {n}': 'Keep the phone still… {n}',
   'Lascia fermo il camper… {n}': 'Keep the camper still… {n}',
@@ -1453,8 +1457,6 @@ const EN = {
   'Ripristinati {n} piano.': 'Restored {n} reference.',
   'Ripristinati {n} piani.': 'Restored {n} references.',
   'Testo non valido: incolla i dati copiati da questa app.': 'Invalid text: paste the data copied from this app.',
-  'Nella scheda Livella controlla che il sensore esterno sia collegato e fermo.': 'On the Level tab, check that the external sensor is connected and still.',
-  'Scrivi un nome e tocca Memorizza.': 'Type a name and tap Save.',
   // Domande: da che parte è ruotato il telefono, salvare la tolleranza (V1.3)
   'Da che parte ruoti il telefono?': 'Which way do you turn the phone?',
   'Per l’orizzontale a schermo intero: la parte alta del telefono punterà a sinistra o a destra del camper? L’app la usa per leggere bene beccheggio e rollio. Tornando in verticale la parte alta torna verso la cabina.': 'For full-screen landscape: will the top of the phone point to the left or to the right of the camper? The app uses this to read pitch and roll correctly. Back in portrait, the top goes back toward the cab.',
@@ -1712,6 +1714,32 @@ const EN = {
   'Bluetooth': 'Bluetooth',
   'USB': 'USB',
   'WitMotion WT901BLE / BWT901 / WT9011DCL': 'WitMotion WT901BLE / BWT901 / WT9011DCL',
+  // APK 1.0: piani guidati
+  'Nessun piano': 'No reference',
+  'Piano in uso: {name}': 'Reference in use: {name}',
+  'Metti prima il camper in piano e controllalo con una livella a bolla. Con quale sensore memorizzi il piano?': 'First get the camper level and check it with a spirit level. Which sensor are you saving the reference with?',
+  'Sensori del telefono': 'Phone sensors',
+  'Sensore Bluetooth': 'Bluetooth sensor',
+  'Il sensore Bluetooth non è collegato. Tocca Collega, scegli il sensore dall’elenco e, quando risulta collegato, tocca di nuovo Memorizza piano.': 'The Bluetooth sensor is not connected. Tap Connect, choose the sensor from the list and, once it shows as connected, tap Save reference again.',
+  'Posiziona il sensore': 'Place the sensor',
+  'Fissa il sensore al camper come indicano le frecce (asse X verso la cabina, come impostato in Sensore) e appoggialo in piano. Non toccarlo durante la misura.': 'Fix the sensor to the camper as the arrows show (X axis towards the cab, as set in Sensor) and lay it flat. Don’t touch it while it measures.',
+  'Memorizza': 'Save',
+  'In che verso appoggi il telefono?': 'Which way does the phone face?',
+  'La parte alta del telefono (il lato della fotocamera frontale) punta verso la cabina, a destra o a sinistra, come le vedi guidando.': 'The top of the phone (the front camera side) points towards the cab, to the right or to the left, as seen when driving.',
+  'Metti il telefono al suo posto': 'Put the phone in its place',
+  'Ora appoggia il telefono esattamente dove lo terrai ogni volta, con la parte alta verso {dir}. Poi tocca Memorizza e non toccarlo per qualche secondo.': 'Now place the phone exactly where you will keep it every time, with its top towards {dir}. Then tap Save and don’t touch it for a few seconds.',
+  'Piano fronte': 'Front reference',
+  'Piano laterale destro': 'Right side reference',
+  'Piano laterale sinistro': 'Left side reference',
+  'Piano sensore': 'Sensor reference',
+  'Piano in uso': 'Reference in use',
+  'Un piano dice all’app com’è il camper quando è davvero in piano, con il telefono (o il sensore) nel punto in cui lo terrai. Al massimo tre con il telefono (verso la cabina, a destra, a sinistra) e uno con il sensore Bluetooth: memorizzandone uno uguale, il vecchio viene sostituito.': 'A reference tells the app how the camper reads when it is truly level, with the phone (or the sensor) where you will keep it. Up to three with the phone (towards the cab, right, left) and one with the Bluetooth sensor: saving the same kind again replaces the old one.',
+  'Il salvataggio non funziona in questa modalità di apertura: i piani restano solo finché l’app è aperta. Usa la copia di sicurezza qui sotto.': 'Saving doesn’t work in this mode: references only last while the app is open. Use the backup below.',
+  // APK 1.0: piani guidati
+  // APK 1.1: piano sconsigliato
+  'Piano sconsigliato': 'Not recommended',
+  'Con i cunei arrivi solo a ±{d}°: {w}': 'With the wedges you only get to ±{d}°: {w}',
+  'Sei entro ±{d}°, ma i cunei non bastano per fare meglio.': 'You are within ±{d}°, but the wedges can’t do better.'
 };
 // ==== I18N END ====
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1958,6 +1986,12 @@ const TERRAIN_ICON = {
 /* ===== Sorgenti dei sensori ===== */
 const SOURCES = ['phone', 'ble', 'serial'];
 const SRC_NAME = { phone: 'Telefono', ble: 'Bluetooth', serial: 'USB' };
+// APK: nella scelta si vedono solo telefono e Bluetooth. Il codice dell’USB resta (serial) per un uso futuro.
+const UI_SOURCES = ['phone', 'ble'];
+// APK: i piani si memorizzano con il percorso guidato. Con il telefono al massimo tre (verso la cabina, a destra, a sinistra), con il sensore uno.
+const PLANE_ORIENTS = ['front', 'right', 'left'];
+const PLANE_NAME = { front: 'Piano fronte', right: 'Piano laterale destro', left: 'Piano laterale sinistro', ext: 'Piano sensore' };
+const planeKind = p => (p.src === 'phone' ? p.orient : 'ext');
 const AXIS_NAME = { front: 'Avanti', rear: 'Indietro', left: 'Sinistra', right: 'Destra', up: 'Su', down: 'Giù' };
 const BAUDS = [9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600];
 // Per ogni profilo: i codici (UUID) del servizio e della caratteristica con le notifiche. Se sono più d'uno si provano in ordine.
@@ -1989,8 +2023,8 @@ const THEME_COLOR = { dark: '#0D1310', light: '#EDF1EC' };   // colore della bar
 // Le soglie sono stime (il rumore di un telefono fermo sul tavolo è circa 0,02–0,03 m/s²): vanno controllate sul camper vero
 // (Impostazioni › Diagnostica sensori mostra la vibrazione misurata).
 const VIB_WIN = 500;           // ms: finestra della misura della vibrazione (V1.10: era 1,5 s; più corta, così si vede presto che è finita)
-const VIB_ON = 0.07;           // m/s²: sopra, per VIB_ON_MS di fila, il motore si considera acceso
-const VIB_OFF = 0.045;         // m/s²: sotto, per VIB_OFF_MS di fila, spento (isteresi: l’icona non lampeggia)
+const VIB_ON = 0.3;            // m/s²: sopra, per VIB_ON_MS di fila, il motore si considera acceso (APK 1.1: misurato da Tiziano sul camper; era 0,07)
+const VIB_OFF = 0.1;           // m/s²: sotto, per VIB_OFF_MS di fila, spento (isteresi: l’icona non lampeggia; APK 1.1: era 0,045)
 const VIB_ON_MS = 2000, VIB_OFF_MS = 1500;   // V1.10: spento circa 2 s dopo la fine della vibrazione (0,5 s di misura + 1,5 s), richiesta dell’utente; era 4 s
 const VIB_MIN_RATE = 20;       // misure al secondo: sotto, la vibrazione non si può misurare (il motore risulta spento)
 const VIB_STEADY_WIN = 1500;   // ms: finestra per giudicare se il telefono è fermo «in media»
@@ -2027,9 +2061,9 @@ function blockStats(buf, now, windowMs, blockMs = ENGINE_BLOCK) {
 }
 // Stato del motore: { on, cand } (cand: da quando la misura dice il contrario di «on»). vib null = non misurabile → spento subito.
 const ENGINE_OFF = Object.freeze({ on: false, cand: null });
-function engineNext(st, vib, steady, now) {
+function engineNext(st, vib, steady, now, on = VIB_ON, off = VIB_OFF) {
   if (vib == null) return ENGINE_OFF;
-  const want = st.on ? !(vib < VIB_OFF) : (vib > VIB_ON && steady);
+  const want = st.on ? !(vib < off) : (vib > on && steady);
   if (want === st.on) return st.cand == null ? st : { on: st.on, cand: null };
   if (st.cand == null) return { on: st.on, cand: now };
   return now - st.cand >= (st.on ? VIB_OFF_MS : VIB_ON_MS) ? { on: want, cand: null } : st;
@@ -2119,10 +2153,16 @@ function sanitizePlane(p) {
   if (n[2] < 0.5 && !dash) return null;
   const out = { id: String(p.id || uid()), name: String(p.name || 'Piano').slice(0, 30), orient: ORIENTS.includes(p.orient) ? p.orient : 'front', ref: n, savedAt: Number(p.savedAt) || Date.now(), sim: p.sim === true,
     src, dev: src === 'phone' ? '' : String(p.dev || '').slice(0, 40) };
+  if (p.auto === true) out.auto = true;   // APK: nome dato dall’app (si traduce con la lingua)
   if (dash) out.dash = dash;
   return out;
 }
-const planeLabel = p => p.name + (p.sim ? ' (' + t('prova') + ')' : '');
+const planeLabel = p => (p.auto ? t(PLANE_NAME[planeKind(p)]) : p.name) + (p.sim ? ' (' + t('prova') + ')' : '');
+// APK: il piano in uso segue il sensore e il verso del telefono: con il telefono quello memorizzato nello stesso verso, con il sensore quello del sensore.
+function syncPlane() {
+  const match = S.planes.filter(p => p.src === S.src && (S.src !== 'phone' || p.orient === S.orient));
+  S.planeId = match.length ? match[match.length - 1].id : null;
+}
 function sanitizeSettings(o) {
   const s = { ...DEFAULTS };
   if (o && typeof o === 'object') {
@@ -2154,7 +2194,7 @@ function load() {
     S.planes = (Array.isArray(o.planes) ? o.planes : []).map(sanitizePlane).filter(Boolean);
     S.planeId = S.planes.some(p => p.id === o.planeId) ? o.planeId : null;
     S.orient = ORIENTS.includes(o.orient) ? o.orient : 'front';
-    S.src = SOURCES.includes(o.src) ? o.src : 'phone';
+    S.src = UI_SOURCES.includes(o.src) ? o.src : 'phone';
     S.ext = sanitizeExt(o.ext);
     S.terrain = sanitizeTerrain(o.terrain);   // V1.7: a parte da «settings», così il token non finisce nella copia di sicurezza
   } catch (e) { /* dati rovinati: si riparte dai valori predefiniti */ }
@@ -2171,6 +2211,18 @@ const currentPlane = () => S.planes.find(p => p.id === S.planeId) || null;
 function updateSummary() {
   const p = currentPlane();
   setText($('#sumPlane'), p ? planeLabel(p) : t('Nessuno'));
+  // APK: nome del piano e verso del telefono anche accanto al camper
+  const tag = $('#planeTag');
+  if (tag) {
+    const sig = (p ? p.id + planeLabel(p) : '-') + '|' + S.src + '|' + S.orient + '|' + LANG;
+    if (tag.dataset.sig !== sig) {
+      tag.dataset.sig = sig;
+      $('#planeTagIco').innerHTML = S.src === 'phone' ? phoneIcon(S.orient) : srcIcon(S.src);
+      setText($('#planeTagName'), p ? planeLabel(p) : t('Nessun piano'));
+      tag.toggleAttribute('data-none', !p);
+      tag.setAttribute('aria-label', t('Piano in uso: {name}', { name: p ? planeLabel(p) : t('Nessun piano') }) + ' · ' + (S.src === 'phone' ? t('Telefono verso') + ' ' + t(ORIENT_NAME[S.orient]) : t(SRC_NAME[S.src])));
+    }
+  }
   if (S.src === 'phone') { setText($('#sumOrientK'), t('Telefono verso')); setText($('#sumOrient'), t(ORIENT_NAME[S.orient])); }
   else { setText($('#sumOrientK'), t('Sensore')); setText($('#sumOrient'), t(SRC_NAME[S.src]) + ' · ' + t(EXT_LABEL[ext.status])); }
 }
@@ -2203,8 +2255,9 @@ let engine = ENGINE_OFF, engineVib = null;
 function engineUpdate(now, rate) {
   engineVib = rate >= VIB_MIN_RATE && !sim.on ? vibLevel(buf, now) : null;   // nella simulazione il motore non c’è
   let steady = engine.on;
-  if (!engine.on && engineVib != null && engineVib > VIB_ON) { const b = blockStats(buf, now, VIB_STEADY_WIN); steady = !!b && b.spread < VIB_STEADY; }
-  engine = engineNext(engine, engineVib, steady, now);
+  const von = VIB_ON, voff = VIB_OFF;
+  if (!engine.on && engineVib != null && engineVib > von) { const b = blockStats(buf, now, VIB_STEADY_WIN); steady = !!b && b.spread < VIB_STEADY; }
+  engine = engineNext(engine, engineVib, steady, now, von, voff);
 }
 const liveStats = (now, rate) => (engine.on ? blockStats(buf, now, ENGINE_WIN) : windowStats(buf, now, winFor(rate)));
 function onMotion(e) {
@@ -2492,6 +2545,7 @@ async function setSource(kind) {
   if (kind === 'serial' && !PROFILES[S.ext.profile].serial) S.ext.profile = 'text';
   buf.length = 0; resetExtCounters();
   sensor.startedAt = performance.now();
+  syncPlane();
   save(); initSettings(); renderOrientAll(); renderPlaneSelect(); renderPlaneList(); render();
   if (kind === 'serial') serialAuto();
 }
@@ -2513,7 +2567,7 @@ function renderOrient() {
       const b = document.createElement('button');
       b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(S.orient === o));
       b.innerHTML = phoneIcon(o) + '<span>' + t(ORIENT_NAME[o]) + '</span>';
-      b.addEventListener('click', () => { S.orient = o; save(); renderOrient(); render(); });
+      b.addEventListener('click', () => { S.orient = o; syncPlane(); save(); renderOrient(); renderAllPlanes(); });
       box.appendChild(b);
     });
   });
@@ -2525,8 +2579,6 @@ function renderOrientAll() {
   const isPhone = S.src === 'phone';
   $$('[data-phone-only]').forEach(el => { el.hidden = !isPhone; });
   $$('[data-ext-only]').forEach(el => { el.hidden = isPhone; });
-  setText($('#stp2'), t(isPhone ? 'Appoggia il telefono nel punto che userai di solito: tavolo, letto, cruscotto. Sul cruscotto può stare anche in piedi, in verticale, con lo schermo verso il posto di guida (meno preciso del telefono piatto).' : 'Nella scheda Livella controlla che il sensore esterno sia collegato e fermo.'));
-  setText($('#stp3'), t(isPhone ? 'Controlla come è rivolto, scrivi un nome e tocca Memorizza.' : 'Scrivi un nome e tocca Memorizza.'));
   renderOrient();
 }
 function srcIcon(k) {
@@ -2542,7 +2594,7 @@ function fillSelect(sel, items, value) {
 function renderSrcUI() {
   const seg = $('#srcSeg');
   seg.textContent = '';
-  SOURCES.forEach(k => {
+  UI_SOURCES.forEach(k => {
     const b = document.createElement('button');
     b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(S.src === k));
     b.innerHTML = srcIcon(k) + '<span>' + t(SRC_NAME[k]) + '</span>';
@@ -2598,67 +2650,64 @@ function bindExt(id, key, parse, restart) {
     initSettings(); render();
   });
 }
+// APK: in Livella i piani memorizzati sono pulsanti; toccarne uno lo usa e mette il telefono in quel verso (o passa al sensore).
 function renderPlaneSelect() {
-  const sel = $('#planeSel');
-  sel.textContent = '';
-  const none = document.createElement('option');
-  none.value = ''; none.textContent = t('Nessuno (superficie in piano)');
-  sel.appendChild(none);
-  S.planes.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = planeLabel(p) + (p.src !== S.src ? ' · ' + t('altro sensore') : ''); sel.appendChild(o); });
-  sel.value = S.planeId || '';
+  const seg = $('#planeSeg');
+  seg.textContent = '';
+  const mk = (label, icon, on, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(on));
+    b.innerHTML = icon + '<span></span>'; b.lastChild.textContent = label;
+    b.addEventListener('click', fn);
+    seg.appendChild(b);
+  };
+  sortedPlanes().forEach(p => mk(planeLabel(p), p.src === 'phone' ? phoneIcon(p.orient) : srcIcon(p.src), p.id === S.planeId, () => usePlane(p)));
+  if (!S.planes.length) mk(t('Nessun piano'), phoneIcon(S.orient), true, () => {});
   $('#firstRun').hidden = S.planes.length > 0;
+}
+// Ordine fisso: fronte, destro, sinistro, sensore; poi eventuali piani di prima (dalla copia di sicurezza).
+const KIND_ORDER = { front: 0, right: 1, left: 2, ext: 3 };
+const sortedPlanes = () => S.planes.slice().sort((a, b) => (a.auto ? KIND_ORDER[planeKind(a)] : 9) - (b.auto ? KIND_ORDER[planeKind(b)] : 9));
+async function usePlane(p) {
+  if (p.src !== S.src) await setSource(p.src);
+  if (p.src === 'phone') S.orient = p.orient;
+  S.planeId = p.id;
+  save(); renderOrient(); renderAllPlanes();
+  if (isLand()) enterFull(false);   // APK 1.1: lo schermo gira dalla parte del piano scelto
 }
 const ORIENT_META = { front: 'cabina', right: 'destra', rear: 'retro', left: 'sinistra' };
 const planeSource = p => (p.src === 'phone' ? t('Telefono con la parte alta verso {dir}', { dir: t(ORIENT_META[p.orient]) }) : t('Sensore esterno ({src}{dev})', { src: t(SRC_NAME[p.src]), dev: p.dev ? ', ' + p.dev : '' }));
-let renaming = null, deleting = null, deleteTimer = null;
+let deleting = null, deleteTimer = null;
+// In Impostazioni › Piani: i piani memorizzati, con verso, data e il pulsante per eliminarli.
 function renderPlaneList() {
   const box = $('#planeList');
   box.textContent = '';
   if (!S.planes.length) {
     const p = document.createElement('p'); p.className = 'empty'; p.textContent = t('Nessun piano salvato.'); box.appendChild(p); return;
   }
-  S.planes.forEach(p => {
+  sortedPlanes().forEach(p => {
     const row = document.createElement('div');
     row.className = 'panel prow' + (p.id === S.planeId ? ' active' : '');
     const when = new Date(p.savedAt).toLocaleDateString(LOCALE[LANG], { day: 'numeric', month: 'short', year: 'numeric' });
-    if (renaming === p.id) {
-      const ed = document.createElement('div'); ed.className = 'edit';
-      const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 30; inp.value = p.name; inp.setAttribute('aria-label', t('Nuovo nome'));
-      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn small'; ok.textContent = t('Salva');
-      const no = document.createElement('button'); no.type = 'button'; no.className = 'btn alt small'; no.textContent = t('Annulla');
-      ok.addEventListener('click', () => { const v = inp.value.trim(); if (v) p.name = v.slice(0, 30); renaming = null; save(); renderAllPlanes(); });
-      no.addEventListener('click', () => { renaming = null; renderPlaneList(); });
-      ed.append(inp, ok, no); row.appendChild(ed);
-      setTimeout(() => inp.focus(), 0);
-    } else {
-      const pn = document.createElement('div'); pn.className = 'pn';
-      const b = document.createElement('b'); b.textContent = p.name;
-      if (p.id === S.planeId) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = t('In uso'); b.appendChild(bd); }
-      const meta = document.createElement('span'); meta.textContent = planeSource(p) + ' · ' + when + (p.sim ? ' · ' + t('creato in simulazione') : '') + (p.src !== S.src ? ' · ' + t('altro sensore') : '');
-      pn.append(b, meta); row.appendChild(pn);
-      const acts = document.createElement('div'); acts.className = 'acts';
-      if (p.id !== S.planeId) {
-        const use = document.createElement('button'); use.type = 'button'; use.className = 'btn small'; use.textContent = t('Usa');
-        use.addEventListener('click', () => { S.planeId = p.id; save(); renderAllPlanes(); showTab('level'); });
-        acts.appendChild(use);
+    const pn = document.createElement('div'); pn.className = 'pn';
+    const b = document.createElement('b'); b.textContent = planeLabel(p);
+    if (p.id === S.planeId) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = t('In uso'); b.appendChild(bd); }
+    const meta = document.createElement('span'); meta.textContent = planeSource(p) + ' · ' + when + (p.sim ? ' · ' + t('creato in simulazione') : '');
+    pn.append(b, meta); row.appendChild(pn);
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn danger small';
+    del.textContent = t(deleting === p.id ? 'Tocca per confermare' : 'Elimina');
+    del.addEventListener('click', () => {
+      if (deleting === p.id) {
+        clearTimeout(deleteTimer); deleting = null;
+        S.planes = S.planes.filter(x => x.id !== p.id);
+        syncPlane(); save(); renderAllPlanes();
+      } else {
+        deleting = p.id; renderPlaneList();
+        clearTimeout(deleteTimer); deleteTimer = setTimeout(() => { deleting = null; renderPlaneList(); }, 4000);
       }
-      const rn = document.createElement('button'); rn.type = 'button'; rn.className = 'btn alt small'; rn.textContent = t('Rinomina');
-      rn.addEventListener('click', () => { renaming = p.id; renderPlaneList(); });
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'btn danger small';
-      del.textContent = t(deleting === p.id ? 'Tocca per confermare' : 'Elimina');
-      del.addEventListener('click', () => {
-        if (deleting === p.id) {
-          clearTimeout(deleteTimer); deleting = null;
-          S.planes = S.planes.filter(x => x.id !== p.id);
-          if (S.planeId === p.id) S.planeId = null;
-          save(); renderAllPlanes();
-        } else {
-          deleting = p.id; renderPlaneList();
-          clearTimeout(deleteTimer); deleteTimer = setTimeout(() => { deleting = null; renderPlaneList(); }, 4000);
-        }
-      });
-      acts.append(rn, del); row.appendChild(acts);
-    }
+    });
+    acts.appendChild(del); row.appendChild(acts);
     box.appendChild(row);
   });
 }
@@ -2671,7 +2720,7 @@ function showTab(name, focusId) {
   $$('.tabbar button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   window.scrollTo(0, 0);
   if (focusId) { const el = document.getElementById(focusId); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }
-  if (name === 'planes') refreshBackup();
+  if (name === 'setup') refreshBackup();
 }
 
 /* ===== Domande: finestra al centro (V1.3) ===== */
@@ -2852,12 +2901,14 @@ function driveRender() {
 
 /* ===== Memorizzare un piano ===== */
 let capturing = false;
+// APK: il piano ha il nome dato dall’app (fronte, laterale destro o sinistro, sensore) e sostituisce quello dello stesso tipo.
 async function capturePlane() {
   if (capturing) return;
   const btn = $('#capBtn'), msg = $('#capMsg'), wrap = $('#capBarWrap'), bar = $('#capBar');
   const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
   const mount = currentMount(), src = S.src, devName = ext.name, orient = S.orient;
-  const name = ($('#planeName').value.trim() || t('Piano {n}', { n: S.planes.length + 1 })).slice(0, 30);
+  const kind = src === 'phone' ? orient : 'ext';
+  const name = t(PLANE_NAME[kind]);
   capturing = true; btn.disabled = true; say('');
   hush();   // V1.9: niente suoni né vibrazioni mentre si memorizza il piano (muoverebbero il telefono)
   const r0 = sampleRate(performance.now());
@@ -2879,12 +2930,62 @@ async function capturePlane() {
   if (dash && isLand()) { say(t('In orizzontale il piano si memorizza solo con il telefono piatto.'), true); return; }   // V1.8: piano da cruscotto solo in verticale
   if (dash && !(st.g[1] > Math.abs(st.g[0]))) { say(t('Con il telefono in piedi il piano si memorizza solo in verticale: parte alta in su, verso il muso, e schermo verso il posto di guida.'), true); return; }
   if (gv[2] < 0.9 && !dash) { say(t(src === 'phone' ? 'Appoggia il telefono in piano, con lo schermo verso l’alto.' : 'Il sensore non risulta montato come indicato in Impostazioni › Sensore: controlla gli assi X e Z.'), true); return; }
-  const plane = { id: uid(), name, orient, ref: norm3(gv), savedAt: Date.now(), sim: sim.on, src, dev: src === 'phone' ? '' : String(devName || '').slice(0, 40) };
+  const plane = { id: uid(), name, auto: true, orient, ref: norm3(gv), savedAt: Date.now(), sim: sim.on, src, dev: src === 'phone' ? '' : String(devName || '').slice(0, 40) };
   if (dash) plane.dash = dash;
+  S.planes = S.planes.filter(p => !(p.auto && planeKind(p) === kind));   // al massimo un piano per tipo: il nuovo sostituisce il vecchio
   S.planes.push(plane); S.planeId = plane.id; save();
-  $('#planeName').value = '';
   say(dash ? t('Piano “{name}” memorizzato e attivo. Con il telefono in piedi è meno preciso di un piano fatto con il telefono piatto, ma si può usare: tienilo sempre in verticale, con lo schermo dritto verso il posto di guida.', { name }) : t('Piano “{name}” memorizzato e attivo.', { name }));
   renderAllPlanes();
+}
+
+// APK: percorso guidato per memorizzare un piano (Impostazioni › Piani, oppure da Livella).
+// 1. Che sensore usi? Bluetooth: va collegato e fissato secondo le frecce. Telefono: in che verso lo appoggi?
+// 2. Promemoria: telefono (o sensore) esattamente dove resterà, camper in piano. 3. Memorizza: misura e salva con il nome automatico.
+async function planeWizard() {
+  if (capturing) return;
+  if (isLand()) setView('portrait', true);
+  showTab('setup', 'planePanel');
+  const kind = await openDialog({
+    title: t('Memorizza piano'),
+    text: t('Metti prima il camper in piano e controllalo con una livella a bolla. Con quale sensore memorizzi il piano?'),
+    buttons: [{ value: 'phone', label: t('Sensori del telefono'), icon: phoneIcon('front') }, { value: 'ble', label: t('Sensore Bluetooth'), icon: srcIcon('ble') }, { value: 'cancel', label: t('Annulla'), alt: true, wide: true }],
+    cancel: 'cancel'
+  });
+  if (kind === 'ble') {
+    if (S.src !== 'ble') await setSource('ble');
+    if (ext.status !== 'live') {
+      const c = await openDialog({
+        title: t('Collega il sensore'),
+        text: t('Il sensore Bluetooth non è collegato. Tocca Collega, scegli il sensore dall’elenco e, quando risulta collegato, tocca di nuovo Memorizza piano.'),
+        buttons: [{ value: 'go', label: t('Collega') }, { value: 'cancel', label: t('Annulla'), alt: true }], cancel: 'cancel'
+      });
+      if (c === 'go') { showTab('setup', 'srcPanel'); extConnect(); }
+      return;
+    }
+    const ok = await openDialog({
+      title: t('Posiziona il sensore'),
+      text: t('Fissa il sensore al camper come indicano le frecce (asse X verso la cabina, come impostato in Sensore) e appoggialo in piano. Non toccarlo durante la misura.'),
+      buttons: [{ value: 'go', label: t('Memorizza') }, { value: 'cancel', label: t('Annulla'), alt: true }], cancel: 'cancel'
+    });
+    if (ok === 'go') await capturePlane();
+    return;
+  }
+  if (kind !== 'phone') return;
+  if (S.src !== 'phone') await setSource('phone');
+  const dir = await openDialog({
+    title: t('In che verso appoggi il telefono?'),
+    text: t('La parte alta del telefono (il lato della fotocamera frontale) punta verso la cabina, a destra o a sinistra, come le vedi guidando.'),
+    buttons: PLANE_ORIENTS.map(o => ({ value: o, label: t(PLANE_NAME[o]), icon: phoneIcon(o) })).concat([{ value: 'cancel', label: t('Annulla'), alt: true, wide: true }]),
+    cancel: 'cancel'
+  });
+  if (!PLANE_ORIENTS.includes(dir)) return;
+  S.orient = dir; syncPlane(); save(); renderOrient(); renderAllPlanes();
+  const ok = await openDialog({
+    title: t('Metti il telefono al suo posto'),
+    text: t('Ora appoggia il telefono esattamente dove lo terrai ogni volta, con la parte alta verso {dir}. Poi tocca Memorizza e non toccarlo per qualche secondo.', { dir: t(ORIENT_META[dir]) }),
+    buttons: [{ value: 'go', label: t('Memorizza') }, { value: 'cancel', label: t('Annulla'), alt: true }], cancel: 'cancel'
+  });
+  if (ok === 'go') await capturePlane();
 }
 
 /* ===== Copia di sicurezza ===== */
@@ -2908,7 +3009,7 @@ function importBackup() {
     if (o.ext) { S.ext = sanitizeExt(o.ext); }
     if (o.settings || o.ext) initSettings();
     if (o.settings) driveApply();   // V1.9: la copia può accendere o spegnere la sicurezza in viaggio
-    if (!S.planeId && S.planes.length) S.planeId = S.planes[0].id;
+    syncPlane();
     save(); renderAllPlanes();
     msg.textContent = t(added === 1 ? 'Ripristinati {n} piano.' : 'Ripristinati {n} piani.', { n: added });
   } catch (e) { msg.textContent = t('Testo non valido: incolla i dati copiati da questa app.'); }
@@ -3583,7 +3684,7 @@ const wheelEls = {};
 // (0,3 s se era spento, 0,6 s se cambia colore): con il camper in movimento le misure ballano e il lampeggio non deve ripartire a ogni misura.
 // neonNow è invece la decisione di adesso (con la sua isteresi): da lì dipendono i testi e le ruote, il lampeggio la segue con questo ritardo.
 const neon = { kind: null, cand: undefined, since: 0 };
-let neonNow = null;
+let neonNow = null, lastWarn = null;   // lastWarn (APK 1.1): i cunei del «piano sconsigliato» di prima, per non farli ballare
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 function setNeon(kind) {
   const was = neon.kind;
@@ -3599,7 +3700,7 @@ function neonUpdate(kind, now) {
   if (kind === neon.kind) { neon.cand = undefined; return; }
   if (kind === null) { setNeon(null); return; }
   if (neon.cand !== kind) { neon.cand = kind; neon.since = now; return; }
-  if (now - neon.since >= (neon.kind === null ? 300 : 600)) setNeon(kind);
+  if (neon.kind !== null || now - neon.since >= 300) setNeon(kind);   // APK 1.1: fra un colore e l’altro subito (le ruote cambiano subito)
 }
 WHEEL_KEYS.forEach(k => { wheelEls[k] = { g: $('.wheel[data-w="' + k + '"]'), n: $('#wn-' + k), u: $('#wu-' + k), s: $('#ws-' + k) }; });
 
@@ -3613,11 +3714,11 @@ let liftSig = '';
 // Quale gradino usare: «2 gradini» = il secondo gradino del cuneo; rampa continua se non ci sono gradini.
 const stepText = w => (w.steps != null ? t(w.steps === 1 ? '{n} gradino' : '{n} gradini', { n: w.steps }) : t('rampa continua'));
 // soft (V1.6): è il consiglio «per stare ancora meglio» che si dà quando si è già in piano: le stesse righe, in grigio, con un titolo.
-function renderLifts(res, hide, soft) {
+function renderLifts(res, hide, soft, base) {   // base (APK 1.1, arancione): il calcolo con la tolleranza scelta, per dire quanti cm mancano
   const cfg = S.settings;
   const list = hide ? [] : WHEEL_KEYS.filter(k => res.lifts[k].cm > 0).sort((a, b) => res.lifts[b].cm - res.lifts[a].cm);
   const top = wedgeTop(cfg);
-  const sig = list.map(k => k + res.lifts[k].cm.toFixed(2) + ':' + res.lifts[k].steps + (res.lifts[k].over ? 'o' : '')).join('|') + '#' + top + (soft ? 's' : '');
+  const sig = list.map(k => k + res.lifts[k].cm.toFixed(2) + ':' + res.lifts[k].steps + (res.lifts[k].over ? 'o' : '') + (base ? '/' + (base.lifts[k].edge || 0).toFixed(1) : '')).join('|') + '#' + top + (soft ? 's' : '') + LANG;
   if (sig === liftSig) return;
   liftSig = sig;
   const box = $('#lifts');
@@ -3629,16 +3730,59 @@ function renderLifts(res, hide, soft) {
   }
   list.forEach(k => {
     const w = res.lifts[k];
-    const sub = w.over ? t('oltre il cuneo (max {top} cm)', { top: fmt0(top) }) : stepText(w);
+    const miss = base ? Math.max(0, (base.lifts[k].edge || 0) - w.cm) : 0;
+    const sub = w.over ? t('oltre il cuneo (max {top} cm)', { top: fmt0(top) }) : stepText(w) + (miss >= 0.05 ? ' · ' + t('+{m} cm mancano', { m: fmt1(miss) }) : '');
+    const big = !soft && !w.over && w.steps != null ? String(w.steps) + '<small>' + t(w.steps === 1 ? 'gradino' : 'gradini') + '</small>' : fmt1(w.cm) + '<small>cm</small>';
     const row = document.createElement('div'); row.className = soft ? 'lift soft' : 'lift';
-    row.innerHTML = miniCar(k) + '<div class="lt"><b>' + t(WHEELS[k]) + '</b><span class="' + (w.over ? 'warn' : '') + '">' + sub + '</span></div><div class="lv">' + fmt1(w.cm) + '<small>cm</small></div>';
+    row.innerHTML = miniCar(k) + '<div class="lt"><b>' + t(WHEELS[k]) + '</b><span class="' + (w.over ? 'warn' : '') + '">' + sub + '</span></div><div class="lv">' + big + '</div>';
     box.appendChild(row);
   });
 }
+// APK: il messaggio cambia solo se la situazione nuova dura almeno BANNER_CALM_MS (niente sfarfallio vicino ai limiti).
+// «Cerco i sensori» e simili (wait), e l’uscita da quello stato, si mostrano subito.
+const BANNER_CALM_MS = 1000;
+const bannerCalm = { shown: '', cand: '', since: 0 };
+// Conta il messaggio principale (stato e titolo): la riga sotto si aggiorna subito finché il titolo resta lo stesso.
 function setBanner(state, big, sub) {
-  const b = $('#banner');
+  const b = $('#banner'), key = state + '|' + big, now = performance.now();
+  if (key !== bannerCalm.shown && bannerCalm.shown && state !== 'wait' && b.dataset.state !== 'wait') {
+    if (key !== bannerCalm.cand) { bannerCalm.cand = key; bannerCalm.since = now; return; }
+    if (now - bannerCalm.since < BANNER_CALM_MS) return;
+  }
+  bannerCalm.shown = key; bannerCalm.cand = '';
   if (b.dataset.state !== state) b.dataset.state = state;
   setText($('#bigTxt'), big); setText($('#subTxt'), sub);
+}
+// APK: in verticale il riquadro del messaggio ha sempre l’altezza del messaggio più lungo, così il camper sotto non si sposta.
+// Si misura con una copia invisibile, a ogni cambio di larghezza o di lingua. Il testo non si taglia mai (è un'altezza minima).
+let bannerFitSig = '';
+function bannerFit() {
+  const b = $('#banner');
+  if (isLand()) { b.style.minHeight = ''; bannerFitSig = ''; return; }
+  const sig = b.clientWidth + '|' + LANG;
+  if (!b.clientWidth || sig === bannerFitSig) return;
+  bannerFitSig = sig;
+  const tol = fmt1(DEFAULTS.tol), names = WHEEL_KEYS.map(k => t(WHEEL_SHORT[k]));
+  const cases = [
+    ['level', t('In piano'), t('Inclinazione entro ±{tol}°. Fermati qui.', { tol }) + '\n' + t('Per stare ancora meglio (±{tol}°): cm in grigio.', { tol: fmt1(IDEAL_TOL) })],
+    ['stop', t('Non è possibile mettere in piano'), t('Cerca un punto meno inclinato.')],
+    ['warn', t('Piano sconsigliato'), t('Con i cunei arrivi solo a ±{d}°: {w}', { d: fmt1(1.9), w: names.slice(0, 3).join(' · ') })],
+    ['warn', t('Piano sconsigliato'), t('Sei entro ±{d}°, ma i cunei non bastano per fare meglio.', { d: fmt1(1.9) })],
+    ['lift', t('Solleva {n} ruote', { n: 4 }), names.join(' · ')],
+    ['lift', t('Solleva 1 ruota'), t('Serve più del cuneo: {w}', { w: names.reduce((a, c) => (c.length > a.length ? c : a)) })]
+  ];
+  const probe = b.cloneNode(true);
+  probe.removeAttribute('id'); probe.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;min-height:0;width:' + b.getBoundingClientRect().width + 'px';
+  b.parentNode.appendChild(probe);
+  let h = 0;
+  for (const [st, big, sub] of cases) {
+    probe.dataset.state = st;
+    probe.querySelector('.big').textContent = big; probe.querySelector('.sub').textContent = sub;
+    h = Math.max(h, probe.getBoundingClientRect().height);
+  }
+  probe.remove();
+  b.style.minHeight = Math.ceil(h) + 'px';
 }
 function setNotice(text) {
   const n = $('#notice');
@@ -3759,16 +3903,20 @@ function renderCore() {
   bubbleEl.style.transform = 'translate(' + (vx * travel).toFixed(1) + 'px, ' + (vy * travel).toFixed(1) + 'px)';
   tolEl.setAttribute('r', (cfg.tol / range * travel).toFixed(1));
   // neon e rosso: se con i cunei scelti (più il margine) non si arriva in piano, niente ruote né centimetri
-  const kind = neonKind(res, level, cfg, neonNow);
+  // APK 1.1: se nella tolleranza scelta non si arriva, si rifà il calcolo con ±SLEEP_TOL (piano sconsigliato ma sopportabile)
+  const res2 = !level && cfg.tol < SLEEP_TOL && !wedgesFit(res, cfg, NEON_HYST) ? warnPlan(u, cfg, neonNow, lastWarn) : null;
+  const kind = neonKind3(res, level, cfg, neonNow, res2);
   neonNow = kind;
   neonUpdate(kind, now);
-  const stop = kind === 'red';
-  const state = level ? 'level' : stop ? 'stop' : 'lift';
+  const stop = kind === 'red', warn = kind === 'orange';
+  const L = warn ? res2 : res;   // le ruote e i centimetri da mostrare
+  lastWarn = warn ? res2.lifts : null;
+  const state = level ? 'level' : stop ? 'stop' : warn ? 'warn' : 'lift';
   if (rigEl.dataset.state !== state) rigEl.dataset.state = state;
 
   // ruote
   WHEEL_KEYS.forEach(k => {
-    const w = res.lifts[k], e = wheelEls[k];
+    const w = L.lifts[k], e = wheelEls[k];
     const lifting = !level && !stop && w.cm > 0;
     const sw = soft ? soft.lifts[k] : null, softUp = !!sw && sw.cm > 0;   // V1.6: ruota da alzare «per stare ancora meglio» (in grigio)
     e.g.classList.toggle('lift', lifting);
@@ -3779,6 +3927,12 @@ function renderCore() {
       else { setText(e.n, 'OK'); setText(e.u, ''); setText(e.s, ''); }
     }
     else if (stop) { setText(e.n, ''); setText(e.u, ''); setText(e.s, ''); }
+    else if (lifting && w.steps != null && !w.over) {
+      // APK 1.1 (Tiziano): con i cunei a gradini, in verde solo quanti gradini; in arancione anche quanti cm mancano per la tolleranza scelta
+      const miss = warn ? Math.max(0, (res.lifts[k].edge || 0) - w.cm) : 0;
+      setText(e.n, String(w.steps)); setText(e.u, miss >= 0.05 ? ' +' + fmt1(miss) + ' cm' : '');   // accanto al numero, piccolo: i cm che mancano
+      setText(e.s, t(w.steps === 1 ? 'gradino' : 'gradini'));
+    }
     else if (lifting) {
       setText(e.n, fmt1(w.cm)); setText(e.u, ' cm');
       setText(e.s, w.over ? t('oltre il cuneo') : stepText(w));
@@ -3787,6 +3941,7 @@ function renderCore() {
 
   // numeri
   const pct = a => Math.abs(Math.tan(a * DEG) * 100);
+  carVals.p = res.pitch; carVals.r = res.roll;   // APK 1.1: per la bolla sullo schermo dell’auto
   setText($('#pN'), fmt1(Math.abs(res.pitch)) + '°');
   setText($('#rN'), fmt1(Math.abs(res.roll)) + '°');
   const pDir = t(Math.abs(res.pitch) <= cfg.tol ? 'in piano' : (res.pitch > 0 ? 'muso più alto' : 'muso più basso'));
@@ -3799,11 +3954,16 @@ function renderCore() {
     setBanner('level', t('In piano'), t('Inclinazione entro ±{tol}°. Fermati qui.', { tol: fmt1(cfg.tol) }) + (soft ? '\n' + t('Per stare ancora meglio (±{tol}°): cm in grigio.', { tol: fmt1(IDEAL_TOL) }) : ''));
   } else if (stop) {
     setBanner('stop', t('Non è possibile mettere in piano'), t('Cerca un punto meno inclinato.'));
+  } else if (warn) {
+    const up = WHEEL_KEYS.filter(k => L.lifts[k].cm > 0).sort((a, b) => L.lifts[b].cm - L.lifts[a].cm), names = up.map(k => t(WHEEL_SHORT[k]));
+    setBanner('warn', t('Piano sconsigliato'), up.length
+      ? t('Con i cunei arrivi solo a ±{d}°: {w}', { d: fmt1(L.tol), w: names.join(' · ') })
+      : t('Sei entro ±{d}°, ma i cunei non bastano per fare meglio.', { d: fmt1(L.tol) }));
   } else {
     const up = WHEEL_KEYS.filter(k => res.lifts[k].cm > 0).sort((a, b) => res.lifts[b].cm - res.lifts[a].cm), names = up.map(k => t(WHEEL_SHORT[k]));
     setBanner('lift', t(names.length === 1 ? 'Solleva 1 ruota' : 'Solleva {n} ruote', { n: names.length }), names.length === 1 ? t(res.lifts[up[0]].over ? 'Serve più del cuneo: {w}' : 'Basta un cuneo: {w}', { w: names[0] }) : names.join(' · '));
   }
-  renderLifts(soft || res, (level && !soft) || stop, !!soft);
+  renderLifts(soft || L, (level && !soft) || stop, !!soft, warn ? res : null);
 
   // avvisi di contesto
   let note = sensorNote(st.g);
@@ -3812,7 +3972,7 @@ function renderCore() {
   else if (cp && cp.src !== S.src) note = t('Il piano “{name}” è stato memorizzato con {a} e ora usi {b}: la misura può avere uno scarto. Memorizza di nuovo il piano con questo sensore.', { name: cp.name, a: t(cp.src === 'phone' ? 'il telefono' : 'un sensore esterno'), b: t(S.src === 'phone' ? 'il telefono' : 'il sensore esterno') });
   else if (stop) { /* il banner dice già che non è possibile e cosa fare */ }
   else if (err > 12) note = t('Pendenza forte, oltre 12°: i cunei non bastano. Sposta il camper in un punto meno inclinato.');
-  else if (!level && WHEEL_KEYS.some(k => res.lifts[k].over)) note = t('Serve più di {top} cm: cerca un punto meno inclinato o usa due cunei sovrapposti.', { top: fmt0(wedgeTop(cfg)) });
+  else if (!level && WHEEL_KEYS.some(k => L.lifts[k].over)) note = t('Serve più di {top} cm: cerca un punto meno inclinato o usa due cunei sovrapposti.', { top: fmt0(wedgeTop(cfg)) });
   else if (cfg.bray && !audioRunning()) note = t('Tocca lo schermo una volta per attivare il raglio: il telefono tiene i suoni bloccati finché non lo tocchi.');
   setNotice(note);
 
@@ -3821,7 +3981,27 @@ function renderCore() {
   updateDiag(st, now);
 }
 
-function render() { renderCore(); landTouch(); driveRender(); }
+function render() { bannerFit(); renderCore(); landTouch(); driveRender(); carPush(); }
+// APK 1.1 (prototipo Android Auto): due volte al secondo manda allo schermo dell’auto quello che la pagina mostra.
+// Lo legge dalla pagina stessa (messaggio, gradi, ruote), così l’auto dice esattamente le stesse cose del telefono.
+const carVals = { p: null, r: null };
+let carT = 0, carSig = '';
+function carPush() {
+  if (!window.DONKEY_APK || typeof window.DONKEY_APK.car !== 'function') return;
+  const now = performance.now();
+  if (now - carT < 500) return;
+  const cp = currentPlane(), txt = sel => { const e = $(sel); return e ? e.textContent : ''; };
+  const d = {
+    lang: LANG, state: $('#banner').dataset.state, big: txt('#bigTxt'), sub: txt('#subTxt'),
+    pitch: txt('#pN'), roll: txt('#rN'), pDir: txt('#pD'), rDir: txt('#rD'), pitchV: carVals.p, rollV: carVals.r,
+    plane: cp ? planeLabel(cp) : '',
+    wheels: WHEEL_KEYS.map(k => ({ k, n: wheelEls[k].n.textContent, u: wheelEls[k].u.textContent, s: wheelEls[k].s.textContent, lift: wheelEls[k].g.classList.contains('lift') }))
+  };
+  const sig = JSON.stringify(d);
+  if (sig === carSig && now - carT < 2000) return;   // uguale a prima: basta ripeterlo ogni 2 s (l’auto capisce che l’app è aperta)
+  carT = now; carSig = sig;
+  try { window.DONKEY_APK.car(d); } catch (e) { /* niente */ }
+}
 
 function updateDiag(st, now) {
   if (!$('#diagBox').open) return;
@@ -3930,7 +4110,10 @@ function landLayout() {
 // Schermo intero e blocco in orizzontale: il browser li concede solo in certi casi, quindi ogni richiesta può fallire senza danni.
 async function enterFull(fromTap) {
   try { if (fromTap && !document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* resta il pulsante Schermo intero */ }
-  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) { /* si ruota il telefono a mano */ }
+  // APK 1.1 (richiesta di Tiziano): lo schermo gira dalla parte scelta, non da quella che decide il sensore.
+  // Parte alta del telefono a sinistra = orizzontale «primario» (telefono ruotato in senso antiorario), a destra = «secondario».
+  const side = S.src === 'phone' && S.orient === 'left' ? 'landscape-primary' : S.src === 'phone' && S.orient === 'right' ? 'landscape-secondary' : 'landscape';
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock(side); } catch (e) { /* si ruota il telefono a mano */ }
 }
 async function leaveFull() {
   try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* niente */ }
@@ -3954,7 +4137,7 @@ function applyView(fromTap) {
 function setView(v, fromTap) {
   if (!VIEWS.includes(v) || S.settings.view === v) return;
   // Tornando in verticale la parte alta del telefono è di nuovo verso la cabina (V1.3). Con un sensore esterno «orient» non si usa e non si tocca.
-  if (v === 'portrait' && S.src === 'phone' && S.orient !== PORTRAIT_ORIENT) { S.orient = PORTRAIT_ORIENT; renderOrient(); }
+  if (v === 'portrait' && S.src === 'phone' && S.orient !== PORTRAIT_ORIENT) { S.orient = PORTRAIT_ORIENT; syncPlane(); renderOrient(); renderAllPlanes(); }
   S.settings.view = v; save(); applyView(fromTap);
 }
 // Dalla vista verticale all’orizzontale con un tocco (icona o «Orizzontale fisso»): con il sensore del telefono si chiede da che parte lo si ruota
@@ -3969,7 +4152,7 @@ async function askLand() {
   });
   const o = landOrient(side);
   if (!o || isLand()) return;
-  S.orient = o; renderOrient();
+  S.orient = o; syncPlane(); renderOrient(); renderAllPlanes();
   setView('land', true);
 }
 const requestView = v => { if (v === 'land' && !isLand()) askLand(); else setView(v, true); };
@@ -4049,7 +4232,7 @@ function applyLang() {
   liftSig = '';
   initSettings();
   renderOrientAll(); renderPlaneSelect(); renderPlaneList(); renderViewUI(); renderThemeUI(); renderLangUI(); renderResetLabel();
-  ['#capMsg', '#bkMsg', '#mountMsg', '#brayMsg', '#appMsg', '#mbMsg'].forEach(s => { if (!(s === '#capMsg' && capturing)) setText($(s), ''); });
+  ['#capMsg', '#bkMsg', '#mountMsg', '#brayMsg', '#appMsg', '#mbMsg', '#vibMsg'].forEach(s => { if (!(s === '#capMsg' && capturing)) setText($(s), ''); });
   appRender();
   if (!appState.standalone && appHttp()) appRunChecks();   // i controlli dell’installazione si riscrivono nella nuova lingua
   render();
@@ -4062,6 +4245,8 @@ function setLang(l) {
 /* ===== Avvio ===== */
 function init() {
   load();
+  if (S.src === 'phone' && !PLANE_ORIENTS.includes(S.orient)) S.orient = 'front';   // APK: «retro» non si usa più
+  syncPlane();
   applyTheme();
   LANG = S.settings.lang; setLocale(); registerStatic(); translateStatic(); document.documentElement.lang = LANG;   // prima di costruire il resto, così i testi fissi sono quelli originali
   if (isAppleMobile(navigator.userAgent, navigator.platform, navigator.maxTouchPoints) || location.hash === '#iphone') showIosGate();
@@ -4084,8 +4269,8 @@ function init() {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', landLayout);
   document.addEventListener('fullscreenchange', () => { $('#fsBtn').setAttribute('aria-pressed', String(!!document.fullscreenElement)); landLayout(); });
   document.addEventListener('pointerdown', e => { const cb = $('#ctrlBox'); if (isLand() && cb.open && !cb.contains(e.target)) cb.open = false; });
-  $('#planeSel').addEventListener('change', e => { S.planeId = e.target.value || null; save(); renderPlaneList(); render(); });
-  $('#capBtn').addEventListener('click', capturePlane);
+  $$('[data-wizard]').forEach(b => b.addEventListener('click', () => { $('#ctrlBox').open = false; planeWizard(); }));
+  $('#landSetBtn').addEventListener('click', () => { setView('portrait', true); showTab('setup'); });   // APK: ingranaggio della vista orizzontale
   $('#bkCopy').addEventListener('click', copyBackup);
   $('#bkImport').addEventListener('click', importBackup);
   $('#permBtn').addEventListener('click', async () => { await askPermission(); sensor.startedAt = performance.now(); });

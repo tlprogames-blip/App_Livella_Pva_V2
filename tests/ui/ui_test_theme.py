@@ -140,7 +140,7 @@ with sync_playwright() as pw:
         btns: [...document.querySelectorAll('#themeSeg button')].map(b => [b.dataset.th, b.getAttribute('role'), b.type, b.textContent.trim(), !!b.querySelector('svg[aria-hidden="true"]')]),
         order: [...q('#tab-setup').querySelectorAll(':scope > .panel')].map(p => p.id || '·').slice(0, 4) }; }""")
     check('il riquadro «Tema» c’è una volta sola ed è nella scheda Impostazioni', P['n'] == 1 and P['inSetup'], P)
-    check('sta fra «Lingua» e «Visualizzazione» (i primi riquadri: Lingua, Tema, Visualizzazione, Installa come app)', P['order'] == ['langPanel', 'themePanel', 'viewPanel', 'appPanel'], P['order'])
+    check('V2.1: sta fra «Piani» e «Visualizzazione» (i primi riquadri: Lingua, Piani, Tema, Visualizzazione)', P['order'] == ['langPanel', 'planePanel', 'themePanel', 'viewPanel'], P['order'])
     check('titolo «Tema», gruppo di scelte per i lettori di schermo «Tema dell’app»', P['h2'] == 'Tema' and P['aria'] == 'Tema dell’app' and P['role'] == 'radiogroup', (P['h2'], P['aria'], P['role']))
     check('due scelte, nell’ordine Scuro e Chiaro: pulsanti veri (type=button, role=radio) con icona (nascosta ai lettori di schermo)',
           P['btns'] == [['dark', 'radio', 'button', 'Scuro', True], ['light', 'radio', 'button', 'Chiaro', True]], P['btns'])
@@ -252,7 +252,7 @@ with sync_playwright() as pw:
     page.context.close()
 
     page = make(browser, scheme='dark', state=base(theme='light', tol=1.1))
-    tab(page, 'planes'); page.click('#tab-planes details summary')
+    tab(page, 'setup'); page.click('#tab-setup details summary')
     bk = json.loads(page.input_value('#bkOut'))
     check('copia di sicurezza: contiene il tema (light) insieme al resto delle impostazioni', bk['settings'].get('theme') == 'light' and bk['settings']['tol'] == 1.1 and bk['app'] == 'camper-in-piano', bk['settings'])
     DV = bk['dv']
@@ -264,7 +264,7 @@ with sync_playwright() as pw:
     check('…ma il tema di questo telefono non cambia (resta «light», e l’app resta chiara)', s['theme'] == 'light' and is_th(page, 'light')[0], s)
     other['settings']['theme'] = 'light'
     go_setup(page); page.tap('#themeSeg button[data-th="dark"]'); page.wait_for_timeout(250)
-    tab(page, 'planes'); page.fill('#bkIn', json.dumps(other)); page.click('#bkImport'); page.wait_for_timeout(300)
+    tab(page, 'setup'); page.fill('#bkIn', json.dumps(other)); page.click('#bkImport'); page.wait_for_timeout(300)
     s = settings(page)
     check('ripristino di una copia con tema «light» mentre qui è «dark»: il tema di questo telefono resta «dark»', s['theme'] == 'dark' and is_th(page, 'dark')[0], s)
     old = {'app': 'camper-in-piano', 'v': 2, 'dv': DV, 'settings': {'tol': 0.9}, 'planes': [], 'ext': {}}   # come una copia della V1.4: senza «theme»

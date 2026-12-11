@@ -58,7 +58,7 @@ const used = new Map();   // testo italiano → dove si usa
 const add = (k, where) => { if (!used.has(k)) used.set(k, where); };
 for (const m of js.matchAll(/(?<![A-Za-z0-9_$.])t\(/g)) strIn(firstArg(js, m.index + m[0].length)).forEach(s => add(s, 't()'));
 for (const m of js.matchAll(/(?<![A-Za-z0-9_$.])M\(/g)) strIn(firstArg(js, m.index + m[0].length)).forEach(s => add(s, 'M()'));
-for (const name of ['ORIENT_NAME', 'WHEELS', 'WHEEL_SHORT', 'SRC_NAME', 'AXIS_NAME', 'EXT_LABEL', 'VIEW_NAME', 'THEME_NAME', 'ORIENT_META', 'FIX_STEPS', 'TERRAIN_NAME', 'TERRAIN_DESC']) strIn(block(name)).forEach(s => add(s, name));
+for (const name of ['ORIENT_NAME', 'WHEELS', 'WHEEL_SHORT', 'SRC_NAME', 'AXIS_NAME', 'EXT_LABEL', 'VIEW_NAME', 'THEME_NAME', 'ORIENT_META', 'FIX_STEPS', 'TERRAIN_NAME', 'TERRAIN_DESC', 'PLANE_NAME']) strIn(block(name)).forEach(s => add(s, name));
 for (const m of block('PROFILES').matchAll(/(?:name|hint): '((?:[^'\\\n]|\\.)*)'/g)) add(unq(m[1]), 'PROFILES');
 for (const m of js.matchAll(/\b(?:bad|warn)\('[a-z0-9-]+', '((?:[^'\\\n]|\\.)*)'\)/g)) add(unq(m[1]), 'manifest');
 // Note dei lettori dei sensori (blocco PARSERS, in italiano): noteText() le traduce quando le mostra
@@ -142,7 +142,7 @@ ok('apostrofi e virgolette dell’inglese sono quelli curvi (’ “ ”), come 
 }
 
 // ---------- 5. altri punti fermi ----------
-ok('la lingua predefinita è l’italiano (nessun rilevamento automatico)', /lang: 'it', theme: 'dark', drive: true \}\)/.test(js) && !/navigator\.language/.test(js));
+ok('la lingua predefinita è l’italiano (nessun rilevamento automatico)', /lang: 'it', theme: 'dark', drive: true(, [^}]*)? \}\)/.test(js) && !/navigator\.language/.test(js));
 ok('le lingue sono italiano e inglese, ognuna col proprio nome', /const LANGS = \['it', 'en'\]/.test(js) && /it: 'Italiano', en: 'English'/.test(js));
 ok('il testo per chi ha JavaScript spento è in entrambe le lingue', /<noscript>[^<]*<p[^>]*>Questa app ha bisogno di JavaScript\. · This app needs JavaScript\.<\/p><\/noscript>/.test(body));
 ok('il numero di ruote si scrive col singolare e col plurale in inglese', EN['Solleva 1 ruota'] === 'Lift 1 wheel' && EN['Solleva {n} ruote'] === 'Lift {n} wheels');
