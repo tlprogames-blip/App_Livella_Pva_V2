@@ -50,9 +50,10 @@ try:
         page.reload(); page.wait_for_timeout(800)
         check('offline: l’app si apre', page.title() == 'Donkey Level' and page.is_visible('.tabbar'), page.title())
         check('offline: nessun errore di rete in pagina', not [e for e in errs if 'PAGEERROR' in e], errs)
-        page.click('.tabbar button[data-tab="planes"]')
-        page.fill('#planeName', 'prova offline')
-        check('offline: l’app risponde', page.is_visible('#capBtn'))
+        page.click('.tabbar button[data-tab="setup"]')
+        page.click('#capBtn'); page.wait_for_timeout(400)   # V2.1: «Memorizza piano» apre la procedura guidata
+        check('offline: l’app risponde («Memorizza piano» apre la prima domanda)', page.is_visible('#dlg'))
+        page.keyboard.press('Escape')
         ctx.set_offline(False)
         ctx.close()
 

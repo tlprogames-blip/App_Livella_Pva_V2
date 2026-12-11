@@ -88,6 +88,8 @@ CHILDREN = """() => [...document.querySelectorAll('#tab-setup > *')].map(e => e.
 V13_KIDS = ['langPanel', 'viewPanel', 'appPanel', 'div', 'wedgePanel', 'srcPanel', 'div', 'brayPanel', 'div', 'diagBox', 'resetBtn', 'p']
 # dalla V1.5 c'è in più il riquadro «Tema» (themePanel), subito dopo «Lingua»
 V15_KIDS = V13_KIDS[:1] + ['themePanel'] + V13_KIDS[1:]
+# V2.1: dopo «Lingua» c'è il riquadro «Piani» (la scheda Piani non c'è più)
+V15_KIDS = V15_KIDS[:1] + ['planePanel'] + V15_KIDS[1:]
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(**LAUNCH, args=['--no-sandbox'])

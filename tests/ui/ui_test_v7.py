@@ -36,14 +36,14 @@ with sync_playwright() as p:
     # ---------- 1. «Impostazioni» al posto di «Misure» ----------
     page = new_page(browser)
     tabs = page.evaluate("() => [...document.querySelectorAll('.tabbar button')].map(b => b.textContent.trim())")   # il maiuscolo è solo stile (CSS)
-    check('barra delle schede: Livella · Piani · Impostazioni', tabs == ['Livella', 'Piani', 'Impostazioni'], tabs)
+    check('barra delle schede (V2.1: niente scheda Piani): Livella · Impostazioni', tabs == ['Livella', 'Impostazioni'], tabs)
     check('la scheda si chiama Impostazioni anche per i lettori di schermo', page.get_attribute('#tab-setup', 'aria-label') == 'Impostazioni')
     tab(page, 'setup')
     check('pulsante di ripristino: «Ripristina impostazioni predefinite»', page.text_content('#resetBtn') == 'Ripristina impostazioni predefinite', page.text_content('#resetBtn'))
     check('piè di pagina: versione 2.1', 'versione 2.1' in page.text_content('#tab-setup'))
     check('in nessun testo dell’app resta «Misure»', 'Misure' not in visible_text(page))
-    check('ordine dei pannelli: Lingua (nuovo nella V1.2, in testa), Tema (nuovo nella V1.5), poi come prima: Visualizzazione, Installa come app, Il tuo camper, Cunei, Sensore',
-          page.evaluate("() => [...document.querySelectorAll('#tab-setup > .panel h2')].map(h => h.textContent).slice(0, 7)") == ['Lingua · Language', 'Tema', 'Visualizzazione', 'Installa come app', 'Il tuo camper', 'Cunei', 'Sensore'])
+    check('ordine dei pannelli (V2.1): Lingua in testa, Piani, Tema, poi come prima: Visualizzazione, Installa come app, Il tuo camper, Cunei, Sensore',
+          page.evaluate("() => [...document.querySelectorAll('#tab-setup > .panel h2')].map(h => h.textContent).slice(0, 8)") == ['Lingua · Language', 'Piani', 'Tema', 'Visualizzazione', 'Installa come app', 'Il tuo camper', 'Cunei', 'Sensore'], page.evaluate("() => [...document.querySelectorAll('#tab-setup > .panel h2')].map(h => h.textContent).slice(0, 8)"))
     check('nessun errore in console (schede)', page.errors == [], page.errors)
     page.context.close()
     for w in (360, 320):
@@ -53,48 +53,24 @@ with sync_playwright() as p:
         check(f'{w}px: la pagina non scorre di lato', pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
         pg.context.close()
 
-    # ---------- 2. Come è rivolto il telefono: si sceglie in Impostazioni ----------
-    page = new_page(browser)
-    tab(page, 'setup')
-    check('Impostazioni: quattro scelte Cabina · Destra · Retro · Sinistra', page.locator('#tab-setup [data-orient] button').all_inner_texts() == ['Cabina', 'Destra', 'Retro', 'Sinistra'], page.locator('#tab-setup [data-orient] button').all_inner_texts())
-    check('la scelta sta nel pannello «Sensore»', page.evaluate("() => document.querySelector('#orientField').closest('.panel').querySelector('h2').textContent") == 'Sensore')
-    check('Livella e Piani non hanno più la scelta', page.locator('#tab-level [data-orient]').count() == 0 and page.locator('#tab-planes [data-orient]').count() == 0)
-    check('predefinito Cabina', [b.get_attribute('aria-checked') for b in page.locator('#tab-setup [data-orient] button').all()] == ['true', 'false', 'false', 'false'])
-    page.click('#tab-setup [data-orient] button:nth-child(3)')   # Retro
-    check('scelta salvata: Retro', stored(page)['orient'] == 'rear', stored(page)['orient'])
-    tab(page, 'level')
-    page.click('#ctrlBox summary')
-    check('Livella: promemoria «Retro» (solo da leggere) con il pulsante Cambia', page.text_content('#tab-level [data-orient-now]') == 'Retro' and page.is_visible('#tab-level .goto-orient'))
-    page.click('#tab-level .goto-orient')
-    check('«Cambia» in Livella porta in Impostazioni, alla scelta', page.is_visible('#tab-setup') and page.evaluate("() => { const r = document.querySelector('#orientField').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"))
-    tab(page, 'planes')
-    check('Piani: promemoria «Retro» e pulsante Cambia', page.text_content('#tab-planes [data-orient-now]') == 'Retro' and page.is_visible('#tab-planes .goto-orient'))
-    page.click('#tab-planes .goto-orient')
-    page.click('#tab-setup [data-orient] button:nth-child(1)')
+    # ---------- 2. Come è rivolto il telefono (V2.1): si sceglie memorizzando il piano, non più in Impostazioni ----------
+    page = new_page(browser, planes=False)
+    sim(page, 0.0, 0.0)                       # simulazione accesa: senza sensori veri servono dati per poter memorizzare
+    check('V2.1: nessuna scelta del verso in Impostazioni né in Livella', page.locator('[data-orient] button').count() == 0 and page.locator('#orientField').count() == 0)
+    wizard(page, 'left')
+    st = stored(page)
+    check('V2.1: il piano memorizzato con «laterale sinistro» ha verso «left» e nome automatico', len(st['planes']) == 1 and st['planes'][0]['orient'] == 'left' and st['planes'][0].get('auto') is True and st['orient'] == 'left', st['planes'])
+    tab(page, 'level'); page.click('#ctrlBox summary')
+    check('V2.1: in Livella il riepilogo dice «Sinistra» e il selettore mostra il piano', page.text_content('#sumOrient') == 'Sinistra' and 'laterale sinistro' in page.text_content('#planeSeg'), (page.text_content('#sumOrient'), page.text_content('#planeSeg')))
     check('nessun errore in console (orientamento)', page.errors == [], page.errors)
     page.context.close()
 
-    # il piano memorizzato usa la scelta fatta in Impostazioni
-    page = new_page(browser, planes=False)
-    sim(page, 0.0, 0.0)                       # simulazione accesa: senza sensori veri servono dati per poter memorizzare
-    tab(page, 'setup'); page.click('#tab-setup [data-orient] button:nth-child(3)')
-    tab(page, 'planes'); page.fill('#planeName', 'Dietro'); page.click('#capBtn')
-    for _ in range(40):                       # 3 s di attesa + 2 s di misura, poi il messaggio finale
-        page.wait_for_timeout(250)
-        if 'memorizzato' in (page.text_content('#capMsg') or ''): break
-    st = stored(page)
-    check('piano memorizzato con «Retro» scelto in Impostazioni', len(st['planes']) == 1 and st['planes'][0]['orient'] == 'rear', page.text_content('#capMsg'))
-    page.context.close()
-
-    # sensore esterno: la scelta del telefono sparisce, il rimando punta a Impostazioni › Sensore
+    # sensore esterno: il rimando punta a Impostazioni › Sensore
     page = new_page(browser)
     tab(page, 'setup')
     page.click('#srcSeg button:nth-child(2)')   # Bluetooth
-    check('sensore esterno: scelta dell’orientamento nascosta', not page.is_visible('#orientField'))
     tab(page, 'level'); page.click('#ctrlBox summary')
     check('sensore esterno: in Livella il rimando è a «Impostazioni › Sensore»', 'Impostazioni › Sensore' in page.text_content('#tab-level [data-ext-only]'))
-    tab(page, 'setup'); page.click('#srcSeg button:nth-child(1)')
-    check('torna il telefono: la scelta ricompare', page.is_visible('#orientField'))
     page.context.close()
 
     # ---------- 3. Modelli di cunei ----------
@@ -136,11 +112,17 @@ with sync_playwright() as p:
     # oltre il cuneo
     sim(page, 3.0, 0.0)
     for pid, name, top, over in [('fiamma-level-up', 'Fiamma Level Up', '10', True), ('fiamma-level-up-jumbo', 'Fiamma Level Up Jumbo', '11', True), ('fiamma-level-up-premium-s', 'Fiamma Level Up Premium S', '12', True), ('thule-levelers', 'Thule Levelers', '11,2', True), ('milenco-quattro-3', 'Milenco Quattro 3', '17,8', False)]:
-        tab(page, 'setup'); page.select_option('#fPreset', pid); tab(page, 'level'); page.wait_for_timeout(700)
+        tab(page, 'setup'); page.select_option('#fPreset', pid); tab(page, 'level'); page.wait_for_timeout(2600)
         r = rows(page); n = notice(page)
         if over:
-            # V1.6: «oltre il cuneo» mostra i cm per ENTRARE nella tolleranza (13,4 = 17,27 − 4,03 + 0,1 con ±0,7°, per eccesso al mm), non quelli per il centro (17,3 nella V1.5)
-            check(f'{name}: beccheggio 3° = oltre il cuneo (max {top} cm), 13,4 cm per entrare in ±0,7° (17,3 era il centro, V1.5), con l’avviso', r['Posteriore destra'][1] == f'oltre il cuneo (max {top} cm)' and r['Posteriore destra'][0] == '13,4' and f'Serve più di {top} cm' in n, (r, n))
+            # V2.1: prima era «oltre il cuneo» (13,4 cm per entrare in ±0,7°) con l’avviso. Ora i cunei al gradino più alto portano entro ±2°
+            # (tolleranza del sonno): arancione «Piano sconsigliato», le due ruote dietro all'ultimo gradino e quanti cm mancano (13,3 − il massimo).
+            miss = 13.27 - float(top.replace(',', '.'))
+            ok = (set(r) == {'Posteriore sinistra', 'Posteriore destra'} and all(v[0] == {'10': '10,0', '11': '11,0', '12': '12,0'}.get(top, top) for v in r.values())
+                  and all(abs(float(v[1].split('+')[1].split(' ')[0].replace(',', '.')) - miss) <= 0.15 and v[1].endswith('cm mancano') for v in r.values()))
+            check(f'{name}: beccheggio 3° (V2.1) = arancione «Piano sconsigliato», due ruote dietro all’ultimo gradino ({top} cm) e «+{miss:.1f} cm mancano» (±0,1)'.replace('.', ',').replace('V2,1', 'V2.1'),
+                  ok and page.text_content('#bigTxt') == 'Piano sconsigliato' and page.get_attribute('#banner', 'data-state') == 'warn', (r, page.text_content('#bigTxt')))
+            check(f'{name}: con i cunei mostrati il camper resta entro ±2° (modello fisico)', after(3.0, 0.0, r, tol=2.0) <= 1.0, after(3.0, 0.0, r, tol=2.0))
         else:
             check(f'{name}: beccheggio 3° (17,3 cm) = 17,8 cm al quarto gradino, nessun avviso di troppo', r['Posteriore destra'] == ('17,8', '4 gradini') and 'Serve più di' not in n, (r, n))
     # Premium (7 · 13 · 17): 17 è l’ultimo gradino, ma due cunei da 17 bastano per 3° (17,3 cm): non c’è nessun «oltre il cuneo»
@@ -225,10 +207,20 @@ with sync_playwright() as p:
     r = rows(page)
     check('solo rollio (sinistra più bassa): le due ruote di sinistra, alte uguali (5,0 cm) — niente avvisi', set(r) == {'Anteriore sinistra', 'Posteriore sinistra'} and r['Anteriore sinistra'] == r['Posteriore sinistra'] == ('5,0', '2 gradini') and notice(page) == '', (r, notice(page)))
     sim(page, 3.0, 0.0)
-    check('solo beccheggio forte: due ruote dietro, oltre il cuneo, con l’avviso', set(rows(page)) == {'Posteriore sinistra', 'Posteriore destra'} and 'Serve più di 10 cm' in notice(page), (rows(page), notice(page)))
+    r = rows(page)
+    # V2.1: prima «oltre il cuneo» con l’avviso; ora con i cunei da 10 cm si arriva entro ±2°: arancione, ultimo gradino e i cm che mancano
+    check('solo beccheggio forte (V2.1): due ruote dietro all’ultimo gradino con «+3,3 cm mancano», arancione «Piano sconsigliato»',
+          set(r) == {'Posteriore sinistra', 'Posteriore destra'} and all(v == ('10,0', '4 gradini · +3,3 cm mancano') for v in r.values()) and page.text_content('#bigTxt') == 'Piano sconsigliato' and after(3.0, 0.0, r, tol=2.0) <= 1.0, (r, page.text_content('#bigTxt')))
     sim(page, 2.1, 4.0)
     r = rows(page)
-    check('una ruota sola in una buca troppo profonda (24 cm): un cuneo solo, «oltre il cuneo», banner «Serve più del cuneo»', set(r) == {'Posteriore destra'} and r['Posteriore destra'][1] == 'oltre il cuneo (max 10 cm)' and page.text_content('#subTxt') == 'Serve più del cuneo: Post. destra' and 'Serve più di 10 cm' in notice(page), (r, page.text_content('#subTxt'), notice(page)))
+    # V2.1: una ruota in una buca di 24 cm. Prima: un cuneo solo «oltre il cuneo». Ora l’app cerca la tolleranza più stretta raggiungibile con i cunei
+    # (qui circa ±1,7°), mostra i cunei per quella e i cm che mancano alla ruota più bassa
+    sub = page.text_content('#subTxt')
+    check('buca troppo profonda (24 cm) (V2.1): arancione, «Con i cunei arrivi solo a ±…°», post. destra all’ultimo gradino con i cm che mancano, entro ±2°',
+          page.text_content('#bigTxt') == 'Piano sconsigliato' and sub.startswith('Con i cunei arrivi solo a ±') and 'Post. destra' in sub and r.get('Posteriore destra', ('', ''))[0] == '10,0' and 'cm mancano' in r['Posteriore destra'][1] and after(2.1, 4.0, r, tol=2.0) <= 1.0, (r, sub))
+    sim(page, 6.0, 0.0)
+    # V2.1: rosso, neanche ±2° con i cunei: nessuna misura, solo il messaggio
+    check('beccheggio 6° (V2.1): rosso «Non è possibile mettere in piano», nessuna ruota', page.text_content('#bigTxt') == 'Non è possibile mettere in piano' and page.get_attribute('#banner', 'data-state') == 'stop' and rows(page) == {}, (page.text_content('#bigTxt'), rows(page)))
     sim(page, 0.0, 0.0)
     check('tutto a posto: «In piano» e livella verde, nessun cuneo', page.text_content('#bigTxt') == 'In piano' and page.get_attribute('#rig', 'data-state') == 'level' and not page.is_visible('#notice') and rows(page) == {}, (page.text_content('#bigTxt'), notice(page)))
     # dopo il riavvio
@@ -291,7 +283,7 @@ with sync_playwright() as p:
 
     # ---------- 6. Copia di sicurezza e ripristino ----------
     page = new_page(browser, settings={'preset': 'milenco-quattro-3', 'wedges': 2})
-    tab(page, 'planes'); page.click('#tab-planes details summary')
+    tab(page, 'setup'); page.click('#tab-setup details summary')
     bk = json.loads(page.input_value('#bkOut'))
     check('copia di sicurezza: contiene modello e numero di cunei, senza più la scelta dell’asse', (bk['settings']['preset'], bk['settings']['wedges']) == ('milenco-quattro-3', 2) and 'axis2' not in bk['settings'], bk['settings'])
     old5 = dict(bk); old5['settings'] = {k: v for k, v in bk['settings'].items() if k not in ('preset', 'wedges')}
@@ -299,10 +291,10 @@ with sync_playwright() as p:
     tab(page, 'setup')
     check('copia della versione 5 (senza le voci nuove): tornano i valori di partenza (Personalizzato, 3 cunei)', (page.input_value('#fPreset'), settings(page)['wedges']) == ('custom', 3) and page.is_visible('#customWedge') and ONES(page) == ['3'], (page.input_value('#fPreset'), settings(page)))
     old6 = dict(bk); old6['settings'] = {**bk['settings'], 'wedges': 4, 'axis2': 'pitch'}
-    tab(page, 'planes'); page.fill('#bkIn', json.dumps(old6)); page.click('#bkImport'); page.wait_for_timeout(300)
+    tab(page, 'setup'); page.fill('#bkIn', json.dumps(old6)); page.click('#bkImport'); page.wait_for_timeout(300)
     tab(page, 'setup')
     check('copia della versione 6 (4 cunei, asse beccheggio): diventa 3 cunei e l’asse sparisce dalle impostazioni salvate', page.input_value('#fPreset') == 'milenco-quattro-3' and ONES(page) == ['3'] and settings(page)['wedges'] == 3 and 'axis2' not in settings(page), settings(page))
-    tab(page, 'planes'); page.fill('#bkIn', json.dumps(bk)); page.click('#bkImport'); page.wait_for_timeout(300)
+    tab(page, 'setup'); page.fill('#bkIn', json.dumps(bk)); page.click('#bkImport'); page.wait_for_timeout(300)
     tab(page, 'setup')
     check('copia con le voci nuove: modello e cunei tornano come erano', page.input_value('#fPreset') == 'milenco-quattro-3' and ONES(page) == ['2'] and settings(page)['wedges'] == 2 and 'Gradini: 4 · 9 · 13 · 17,8 cm' in page.text_content('#presetHint'))
     page.click('#resetBtn'); page.click('#resetBtn'); page.wait_for_timeout(300)

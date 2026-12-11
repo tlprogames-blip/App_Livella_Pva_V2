@@ -66,10 +66,10 @@ with sync_playwright() as pw:
     check('Android: l’immagine dell’asino non viene nemmeno caricata (nessun «src»: non pesa sul telefono)', G['src'] is None, G['src'])
     page.tap('.tabbar button[data-tab="setup"]'); page.wait_for_timeout(250)
     ok_tab = page.evaluate("() => !document.querySelector('#tab-setup').hidden")
-    page.tap('.tabbar button[data-tab="planes"]'); page.wait_for_timeout(250)
-    ok_tab2 = page.evaluate("() => !document.querySelector('#tab-planes').hidden")
+    page.tap('.tabbar button[data-tab="setup"]'); page.wait_for_timeout(250)
+    ok_tab2 = page.evaluate("() => !document.querySelector('#tab-setup').hidden")
     page.tap('.tabbar button[data-tab="level"]'); page.wait_for_timeout(250)
-    check('Android: si passa da una scheda all’altra (Impostazioni, Piani, Livella) toccando la barra', ok_tab and ok_tab2 and page.evaluate("() => !document.querySelector('#tab-level').hidden"))
+    check('Android: si passa da una scheda all’altra (Impostazioni, Livella; V2.1: niente scheda Piani) toccando la barra', ok_tab and ok_tab2 and page.evaluate("() => !document.querySelector('#tab-level').hidden"))
     check('Android: nessun errore in console e il raglio non parte da solo', page.errors == [] and brays(page) == [], (page.errors, brays(page)))
     page.context.close()
 
@@ -90,11 +90,11 @@ with sync_playwright() as pw:
     check('l’app resta visibile sullo sfondo (sfondo del popup semitrasparente, la livella ha ancora le sue misure)', 0.3 < alpha < 0.9 and G['rig'][4] > 100, (G['bg'], G['rig']))
     check('l’app è ferma: inert e nascosta ai lettori di schermo (aria-hidden)', G['inert'] is True and G['aria'] == 'true', (G['inert'], G['aria']))
     NI = page.evaluate(NOINERT)
-    check('non ci si arriva: in ogni punto delle tre schede della barra e della livella c’è il popup, non l’app (anche togliendo «inert» per prova: il popup sta sopra anche per ordine di sovrapposizione)',
-          all(G['tabsCovered']) and G['rigCovered'] and len(G['tabsCovered']) == 3 and all(NI['tabs']) and len(NI['tabs']) == 3 and NI['rig'], (G['tabsCovered'], G['rigCovered'], NI))
+    check('non ci si arriva: in ogni punto delle due schede della barra e della livella c’è il popup, non l’app (anche togliendo «inert» per prova: il popup sta sopra anche per ordine di sovrapposizione)',
+          all(G['tabsCovered']) and G['rigCovered'] and len(G['tabsCovered']) == 2 and all(NI['tabs']) and len(NI['tabs']) == 2 and NI['rig'], (G['tabsCovered'], G['rigCovered'], NI))
     # provare a usare l'app: toccare la scheda «Impostazioni» (dove si vedrebbe) non fa nulla
     tabs = page.evaluate("() => [...document.querySelectorAll('.tabbar button')].map(t => { const r = t.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })")
-    tap_at(page, *tabs[2]); tap_at(page, *tabs[1])
+    tap_at(page, *tabs[1]); tap_at(page, *tabs[0])
     G = page.evaluate(GEO)
     check('toccare la barra delle schede non cambia scheda: si resta su «Livella» e il popup è ancora lì', G['shown'] and G['tabLevel'] and not G['tabSetup'], (G['shown'], G['tabLevel'], G['tabSetup']))
     # non si chiude: tocco sullo sfondo, Esc, Tab
@@ -144,7 +144,7 @@ with sync_playwright() as pw:
     check('iPad moderno (nome da Mac + schermo a tocco): compare il popup, l’app è ferma', G['shown'] and G['inert'] is True and G['complete'], (G['shown'], G['inert']))
     check('iPad: l’asino è grande ma non enorme (al massimo 560 px), centrato e tutto nello schermo', b[4] <= 560.5 and b[4] >= 500 and abs((b[0] + b[2]) / 2 - G['vw'] / 2) <= 1 and b[1] >= 0 and b[3] <= G['vh'], b)
     NI = page.evaluate(NOINERT)
-    check('iPad: tutte e tre le schede sono coperte dal popup (anche togliendo «inert» per prova: conta l’ordine di sovrapposizione)', all(G['tabsCovered']) and all(NI['tabs']) and len(NI['tabs']) == 3, (G['tabsCovered'], NI))
+    check('iPad: tutte e due le schede (V2.1: niente scheda Piani) sono coperte dal popup (anche togliendo «inert» per prova: conta l’ordine di sovrapposizione)', all(G['tabsCovered']) and all(NI['tabs']) and len(NI['tabs']) == 2, (G['tabsCovered'], NI))
     page.context.close()
     page = open_app(browser, IPHONE.replace('iPhone; CPU iPhone OS', 'iPad; CPU OS'), 820, 1180, 2, True, True, device('iPad', 5))
     check('iPad con il nome all’antica («iPad» nel nome del browser): compare il popup', page.evaluate(GEO)['shown'])

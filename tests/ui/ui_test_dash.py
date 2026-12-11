@@ -5,6 +5,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _paths import *
 import json, math
+from uihelp import wizard, dlg_answer   # V2.1: memorizzare un piano = procedura guidata
 from playwright.sync_api import sync_playwright
 
 URL = 'file://' + OFFICIAL_HTML
@@ -61,10 +62,9 @@ with sync_playwright() as p:
     note = page.text_content('#notice') if page.is_visible('#notice') else ''
     check('senza piano, telefono in piedi: avviso «Appoggia il telefono in piano»', 'Appoggia il telefono in piano' in note, note)
 
-    tab(page, 'planes')
-    check('istruzioni: si può tenere in piedi sul cruscotto', 'può stare anche in piedi, in verticale' in page.text_content('#stp2'), page.text_content('#stp2'))
-    page.fill('#planeName', 'Cruscotto')
-    page.click('#capBtn'); page.wait_for_timeout(5800)
+    tab(page, 'setup')
+    # V2.1: il riquadro con i passi scritti (#stp2, «può stare anche in piedi») non c'è più: si memorizza con la procedura guidata e il nome è automatico
+    wizard(page, 'front')
     msg = page.text_content('#capMsg')
     check('piano memorizzato con il telefono in piedi, con l’avviso di precisione', 'memorizzato e attivo. Con il telefono in piedi è meno preciso di un piano fatto con il telefono piatto, ma si può usare' in msg, msg)
     st = page.evaluate("() => JSON.parse(localStorage.getItem('camper-in-piano.v1'))")
@@ -106,43 +106,46 @@ with sync_playwright() as p:
     page.set_viewport_size({'width': 915, 'height': 412}); page.reload(); page.evaluate(TICKER); set_g(page, upright(0, 0, 80)); page.wait_for_timeout(1600)
     view = page.evaluate('document.documentElement.dataset.view')
     land_note = page.text_content('#notice') if page.is_visible('#notice') else ''
-    check('vista orizzontale con il piano da cruscotto: chiede un altro piano', view == 'land' and 'vale solo in verticale' in land_note and 'memorizza un altro piano' in land_note, (view, land_note))
+    # V2.1: il piano in uso segue il verso del telefono. In orizzontale con la parte alta a sinistra il piano da cruscotto (verso Cabina) non si usa:
+    # non c'è un piano «laterale sinistro», quindi l'app chiede di appoggiare il telefono in piano (fino alla 2.0: «vale solo in verticale, memorizza un altro piano»)
+    check('vista orizzontale (verso sinistra) con solo il piano da cruscotto: quel piano non si usa e l’app chiede di appoggiare il telefono in piano', view == 'land' and 'Appoggia il telefono in piano' in land_note, (view, land_note))
     page.screenshot(path=f'{UI_OUT}/dash_3_land.png')
-    page.evaluate("() => document.getElementById('capBtn').click()"); page.wait_for_timeout(5800)
-    check('vista orizzontale, telefono in piedi: non si memorizza', 'In orizzontale il piano si memorizza solo con il telefono piatto' in page.text_content('#capMsg'), page.text_content('#capMsg'))
+    page.evaluate("() => document.querySelector('#ctrlBox [data-wizard]').click()"); dlg_answer(page, 'phone', 400, False); dlg_answer(page, 'left', 400, False); dlg_answer(page, 'go', 5800, False)
+    # V2.1: «Memorizza piano» riporta prima in verticale, quindi il blocco «in orizzontale solo con il telefono piatto» non scatta più da qui.
+    # Punto aperto (scritto nel CHANGELOG): così un piano in piedi si memorizza anche scegliendo «laterale sinistro». Il test registra com'è oggi.
+    check('V2.1: «Memorizza piano» dalla vista orizzontale torna prima in verticale', page.evaluate('document.documentElement.dataset.view') == 'portrait', page.evaluate('document.documentElement.dataset.view'))
+    check('V2.1 (punto aperto): in verticale il piano in piedi si memorizza, anche con il verso «laterale sinistro»', 'Piano laterale sinistro' in page.text_content('#capMsg') and 'Con il telefono in piedi' in page.text_content('#capMsg'), page.text_content('#capMsg'))
     page.evaluate("() => { const o = JSON.parse(localStorage.getItem('camper-in-piano.v1')); o.settings.view = 'portrait'; o.orient = 'front'; localStorage.setItem('camper-in-piano.v1', JSON.stringify(o)); }")
     page.set_viewport_size({'width': 412, 'height': 915}); page.reload(); page.evaluate(TICKER); set_g(page, upright(0, 0, 80)); page.wait_for_timeout(1600)
     check('di nuovo in verticale: nessun avviso', not page.is_visible('#notice') or 'Appoggia' not in page.text_content('#notice') and 'verticale' not in page.text_content('#notice'))
-    tab(page, 'planes'); page.click('#tab-planes details summary')
+    tab(page, 'setup'); page.click('#tab-setup details summary')
     bk = json.loads(page.input_value('#bkOut'))
     check('la copia di sicurezza contiene la matrice', bk['planes'][0].get('dash') == pl.get('dash'))
     broken = json.loads(json.dumps(bk)); broken['planes'][0]['dash'] = [[1, 0, 0], [1, 0, 0], [0, 0, 1]]; broken['planes'][0]['id'] = 'rovinato'
     page.fill('#bkIn', json.dumps(broken)); page.click('#bkImport'); page.wait_for_timeout(300)
     st2 = page.evaluate("() => JSON.parse(localStorage.getItem('camper-in-piano.v1'))")
-    check('copia con matrice rovinata (telefono in piedi): quel piano non entra', [x['id'] for x in st2['planes']] == [pl['id']], [x['id'] for x in st2['planes']])
+    check('copia con matrice rovinata (telefono in piedi): quel piano non entra', 'rovinato' not in [x['id'] for x in st2['planes']] and pl['id'] in [x['id'] for x in st2['planes']], [x['id'] for x in st2['planes']])
     page.evaluate("() => { localStorage.removeItem('camper-in-piano.v1'); }"); page.reload(); page.evaluate(TICKER)
-    tab(page, 'planes'); page.click('#tab-planes details summary')
+    tab(page, 'setup'); page.click('#tab-setup details summary')
     page.fill('#bkIn', json.dumps(bk)); page.click('#bkImport'); page.wait_for_timeout(300)
     st3 = page.evaluate("() => JSON.parse(localStorage.getItem('camper-in-piano.v1'))")
-    check('copia buona: il piano da cruscotto torna', len(st3['planes']) == 1 and st3['planes'][0].get('dash') == pl.get('dash'))
+    check('copia buona: il piano da cruscotto torna', any(x['id'] == pl['id'] and x.get('dash') == pl.get('dash') for x in st3['planes']), [x['id'] for x in st3['planes']])
 
     # telefono a faccia in giù: resta l'errore di sempre
     page.evaluate("() => { localStorage.removeItem('camper-in-piano.v1'); }"); page.reload(); page.evaluate(TICKER)
     set_g(page, [0, 0.5, -9.7]); page.wait_for_timeout(1300)
-    tab(page, 'planes'); page.click('#capBtn'); page.wait_for_timeout(5800)
+    wizard(page, 'front')
     check('a faccia in giù: non si memorizza', 'Appoggia il telefono in piano' in page.text_content('#capMsg'), page.text_content('#capMsg'))
 
     # telefono in piedi ma girato di lato (orizzontale): non si memorizza
     set_g(page, [9.0, 1.0, 3.5]); page.wait_for_timeout(1300)
-    page.click('#capBtn'); page.wait_for_timeout(5800)
+    wizard(page, 'front')
     check('telefono in piedi girato di lato: non si memorizza', 'solo in verticale' in page.text_content('#capMsg'), page.text_content('#capMsg'))
 
     # inglese
     page.evaluate("() => { const o = JSON.parse(localStorage.getItem('camper-in-piano.v1') || '{}'); o.settings = Object.assign({}, o.settings, { lang: 'en' }); localStorage.setItem('camper-in-piano.v1', JSON.stringify(o)); }")
     page.reload(); page.evaluate(TICKER); set_g(page, upright(0, 0, 85)); page.wait_for_timeout(1200)
-    tab(page, 'planes')
-    check('inglese: istruzioni', 'stand upright' in page.text_content('#stp2'), page.text_content('#stp2'))
-    page.click('#capBtn'); page.wait_for_timeout(5800)
+    wizard(page, 'front')
     check('inglese: messaggio del piano in piedi', 'less accurate than a reference saved with the phone lying flat' in page.text_content('#capMsg'), page.text_content('#capMsg'))
 
     check('nessun errore della pagina', not errors, errors)

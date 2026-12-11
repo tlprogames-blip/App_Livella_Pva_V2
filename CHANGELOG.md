@@ -23,8 +23,23 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 ### Prove
 - `node tests/run-all.mjs`: tutti i 587 controlli superati (test copiati dall'APK, con i test nuovi dei tre colori in `test-neon.mjs`).
 - `node tests/mutation-check.mjs`: tutte le 185 mutazioni rilevate.
-- Prove nel browser (`tests/ui/`): vedi la sezione «Prove nel browser» qui sotto.
+- Prove nel browser (`tests/ui/`): vedi la sezione «Prove nel browser» qui sotto (2.579 superati, 6 falliti già noti dalla V1.7.1).
 - Provate dall'utente sul telefono con l'APK (stessa pagina): rotazione forzata, tre colori, gradini. **La PWA 2.1 in Chrome non è stata provata sul telefono.**
+
+### Prove nel browser (`python3 tests/ui/run-ui.py`, Chromium del computer con sensori finti, 2026-12-11)
+- 20 file, **2.579 controlli superati, 6 falliti**. I 6 sono i contrasti del tema chiaro in `ui_test_terrain` (4,41:1 invece di 4,5:1), che falliscono uguali dalla V1.7.1 con questo Chromium: non dipendono dalla 2.1. Durata circa 31 minuti.
+- I test sono stati **riscritti alle regole della 2.1**, non spenti. Cosa è cambiato nelle attese, e perché:
+  - niente scheda Piani: si memorizza con la procedura guidata (`wizard()` in `uihelp.py`), nomi automatici, solo «Elimina» nell'elenco; niente scelta del verso in Impostazioni (si legge il riepilogo «Telefono verso»); «Retro» salvato diventa Cabina;
+  - sulle ruote il numero di gradini invece dei cm: `rows()` ricava i cm dall'altezza del gradino del modello salvato, così i controlli sui cm e il modello fisico «dopo i cunei resta in tolleranza» restano quelli di prima;
+  - tre colori: dove prima c'era «oltre il cuneo» con l'avviso (3° di beccheggio, buca di 24 cm) ora c'è l'arancione «Piano sconsigliato» con l'ultimo gradino e i cm che mancano, e si controlla col modello fisico che si resti entro ±2°; `ui_test_neon` riscritto (verde, arancione, rosso, isteresi di 2 cm, discesa da 5° a 0°: rosso → arancione → verde → in piano; con ±2° l'arancione non c'è);
+  - il messaggio cambia dopo 1 s di calma: le attese dopo un cambio di inclinazione sono passate a 2,2–2,6 s;
+  - orizzontale: blocco dalla parte scelta (`landscape-primary` a sinistra, `landscape-secondary` a destra; con il sensore esterno `landscape`);
+  - sensore USB nascosto: si controlla che la scelta non si veda (le prove USB sono tolte con la scelta);
+  - il riquadro con i passi scritti (`#stp2`, «può stare anche in piedi») non c'è più: tolti i due controlli su quel testo.
+- `upgrade_from_1_6.py` (prova a parte dell'aggiornamento 1.6 → 1.7, fuori da `run-ui.py`) non è stato rieseguito: serve la cartella della V1.6.
+
+### Punto aperto (trovato con le prove, uguale nell'APK 2.1)
+- «Memorizza piano» dalla vista orizzontale riporta prima in verticale, quindi il blocco «in orizzontale il piano si memorizza solo con il telefono piatto» non scatta più. Così un piano con il telefono **in piedi** si può memorizzare anche scegliendo «laterale sinistro» o «laterale destro», dove non ha senso. Da sistemare in una prossima versione (per esempio: in piedi solo con il verso Cabina). `ui_test_dash` registra com'è oggi.
 
 ---
 

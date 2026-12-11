@@ -12,13 +12,13 @@ import os, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUITES = [
-    ('ui_test2', 'Schermate principali: stati, tolleranza, piani, orientamento del telefono, simulazione'),
+    ('ui_test2', 'Schermate principali: stati, tolleranza, piani guidati (V2.1), verso del telefono, simulazione'),
     ('ui_test_land', 'Visualizzazione orizzontale a schermo fisso su molte dimensioni di schermo'),
-    ('ui_test_ext', 'Sensori esterni Bluetooth e USB con dispositivi finti'),
+    ('ui_test_ext', 'Sensori esterni Bluetooth con dispositivi finti (dalla V2.1 la scelta USB è nascosta)'),
     ('ui_test_bray', 'Raglio di conferma dopo 4 secondi di bolla verde'),
     ('ui_test_install', 'Pannello «Installa come app» e i suoi controlli'),
     ('ui_test_v7', 'Impostazioni: modelli di cunei, 2 o 3 cunei, un cuneo solo, arrotondamento, copia di sicurezza'),
-    ('ui_test_neon', 'Neon e regola del rosso (V1.6: conta quanto serve per ENTRARE nella tolleranza): «Non è possibile mettere in piano» senza ruote né cm, arancione con le ruote, soglie, isteresi'),
+    ('ui_test_neon', 'Neon a tre colori (V2.1): verde se i cunei portano nella tolleranza, arancione «Piano sconsigliato» se solo entro ±2°, rosso «Non è possibile mettere in piano» senza ruote né cm; soglie, isteresi, discesa verso il piano'),
     ('ui_test_ideal', 'Consiglio in grigio «Per stare ancora meglio (±0,5°)» (V1.6): resta verde ma mostra i cm per scendere sotto ±0,5°; isteresi, nessun consiglio se non si arriva, lingue, temi, orizzontale'),
     ('ui_test_golandscape', 'Icona «schermo intero in orizzontale» nella scheda Livella in verticale'),
     ('ui_test_lang', 'Lingue: italiano e inglese in tutta l’app, verticale e orizzontale'),

@@ -74,7 +74,7 @@ with sync_playwright() as pw:
 
     # ---------- 2. non copre niente (testi del disegno, ruote, elenco, bolla) negli stati peggiori ----------
     for name, (p_, r_) in (('in piano', (0, 0)), ('davanti a destra più bassa (FR)', (-2, -2)), ('davanti a sinistra più bassa (FL)', (-2, 2)), ('rosso', (4, 4)), ('rosso, destra', (-4, -4))):
-        sim(page, p_, r_, 1700)
+        sim(page, p_, r_, 2600)
         hit = page.evaluate(UNDER)
         check(f'{name}: il pulsante non copre testi né ruote', hit == [], hit)
     # senza segnale
@@ -110,7 +110,7 @@ with sync_playwright() as pw:
     ask_land(page, 'right', 900)
     check('risposto: vista orizzontale fissa attiva e salvata', page.evaluate('document.documentElement.dataset.view') == 'land' and settings(page)['view'] == 'land', settings(page).get('view'))
     check('...a schermo intero (chiesto una volta)', page.evaluate('window.__fs') == 1 and page.evaluate('!!document.fullscreenElement'), page.evaluate('window.__fs'))
-    check('...con la rotazione bloccata in orizzontale', page.evaluate('window.__lock') == ['landscape'], page.evaluate('window.__lock'))
+    check('...con la rotazione bloccata in orizzontale dalla parte scelta (V2.1: «A destra» = landscape-secondary)', page.evaluate('window.__lock') == ['landscape-secondary'], page.evaluate('window.__lock'))
     check('...e l’icona non c’è più', not page.is_visible('#goLandBtn'))
     check('...con lo schermo ancora in verticale compare l’invito a ruotare e «Torna a verticale»', page.is_visible('#rotHint') and page.is_visible('#rotExit'))
     check('...senza errori in console', page.errors == [], page.errors)
@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width': 412, 'height': 915}); page.wait_for_timeout(500)
     check('...e l’icona torna disponibile', page.is_visible('#goLandBtn'))
     page.tap('#goLandBtn'); ask_land(page, 'left', 700)
-    check('si può rientrare con l’icona più volte (secondo tocco e risposta: di nuovo orizzontale, schermo intero chiesto di nuovo)', page.evaluate('document.documentElement.dataset.view') == 'land' and page.evaluate('window.__fs') == 2 and page.evaluate('window.__lock') == ['landscape', 'landscape'], (page.evaluate('window.__fs'), page.evaluate('window.__lock')))
+    check('si può rientrare con l’icona più volte (secondo tocco e risposta: di nuovo orizzontale, schermo intero chiesto di nuovo)', page.evaluate('document.documentElement.dataset.view') == 'land' and page.evaluate('window.__fs') == 2 and page.evaluate('window.__lock') == ['landscape-secondary', 'landscape-primary'], (page.evaluate('window.__fs'), page.evaluate('window.__lock')))
     page.click('#rotExit'); page.wait_for_timeout(600)
     check('«Torna a verticale» dall’invito a ruotare: di nuovo verticale e l’icona c’è', page.evaluate('document.documentElement.dataset.view') == 'portrait' and page.is_visible('#goLandBtn'))
     page.context.close()
@@ -135,7 +135,7 @@ with sync_playwright() as pw:
     page = make(browser)
     page.tap('#goLandBtn'); ask_land(page, 'right', 800)
     b2 = (page.evaluate('document.documentElement.dataset.view'), page.evaluate('window.__fs'), page.evaluate('window.__lock'), settings(page)['view'])
-    check('icona e «Orizzontale fisso» in Impostazioni fanno la stessa cosa (vista, schermo intero, blocco, impostazione salvata)', a == b2 == ('land', 1, ['landscape'], 'land'), (a, b2))
+    check('icona e «Orizzontale fisso» in Impostazioni fanno la stessa cosa (vista, schermo intero, blocco, impostazione salvata)', a == b2 == ('land', 1, ['landscape-secondary'], 'land'), (a, b2))
     page.context.close()
 
     # ---------- 6. da tastiera ----------
@@ -153,7 +153,7 @@ with sync_playwright() as pw:
 
     # ---------- 7. solo nella scheda Livella; mai in orizzontale ----------
     page = make(browser)
-    for tb in ('planes', 'setup'):
+    for tb in ('setup',):
         tab(page, tb); page.wait_for_timeout(200)
         check(f'scheda {tb}: l’icona non si vede', not page.is_visible('#goLandBtn'))
     tab(page, 'level'); page.wait_for_timeout(200)

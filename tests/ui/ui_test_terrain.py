@@ -544,7 +544,7 @@ def sc_lifecycle(browser):
     check('dopo il ripristino: il token resta (è del telefono, non un\'impostazione) e l\'avviso già letto resta', terr_saved(page) == {'on': False, 'btn': False, 'ok': True, 'token': TOKEN}, terr_saved(page))
     # copia di sicurezza
     page.evaluate("document.querySelector('#bkOut').closest('details').open = true") if page.evaluate("!!document.querySelector('#bkOut').closest('details')") else None
-    tab(page, 'planes'); page.evaluate("(() => { const d = document.querySelector('#bkOut').closest('details'); if (d) d.open = true; })()"); run(page, 1, fix=False, wait=0)
+    tab(page, 'setup'); page.evaluate("(() => { const d = document.querySelector('#bkOut').closest('details'); if (d) d.open = true; })()"); run(page, 1, fix=False, wait=0)
     bk = page.input_value('#bkOut')
     check('la copia di sicurezza NON contiene il token né niente del terreno', TOKEN not in bk and 'terrain' not in bk.lower() and 'mapbox' not in bk.lower() and 'token' not in bk.lower(), bk[:200])
     page.close()
@@ -552,7 +552,7 @@ def sc_lifecycle(browser):
 def sc_backup_restore(browser):
     page = make(browser, terrain=ON)
     run(page, 1, fix=False, wait=0)
-    tab(page, 'planes'); page.evaluate("(() => { const d = document.querySelector('#bkIn').closest('details'); if (d) d.open = true; })()")
+    tab(page, 'setup'); page.evaluate("(() => { const d = document.querySelector('#bkIn').closest('details'); if (d) d.open = true; })()")
     bk = json.dumps({'app': 'camper-in-piano', 'v': 2, 'dv': 2, 'settings': {'tol': 1.1, 'step': 3}, 'planes': [], 'ext': {}, 'terrain': {'on': False, 'btn': False, 'ok': True, 'token': TOKEN2}})
     page.fill('#bkIn', bk); page.click('#bkImport'); run(page, 1, fix=False, wait=0)
     check('una copia di sicurezza ripristinata cambia le impostazioni (tolleranza 1,1°)', settings(page).get('tol') == 1.1, settings(page))
