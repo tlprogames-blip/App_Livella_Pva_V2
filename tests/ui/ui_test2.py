@@ -60,7 +60,7 @@ with sync_playwright() as p:
     check('senza sensori: chip', page.text_content('#chipTxt') == 'Nessun sensore', page.text_content('#chipTxt'))
     check('senza sensori: banner', page.text_content('#bigTxt') == 'Nessun dato', page.text_content('#bigTxt'))
     check('senza sensori: messaggio', len(page.text_content('#subTxt')) > 10, page.text_content('#subTxt'))
-    check('senza sensori: pulsante simulazione visibile', page.is_visible('#simBtn'))
+    check('senza sensori: pulsante simulazione NON visibile (dalla 2.2 la simulazione è nascosta)', not page.is_visible('#simBtn'))
     check('riepilogo: nessun piano', page.text_content('#sumPlane') == 'Nessuno', page.text_content('#sumPlane'))
     check('riepilogo: orientamento cabina', page.text_content('#sumOrient') == 'Cabina')
     check('comandi chiusi di default', not page.evaluate("() => document.getElementById('ctrlBox').open"))
@@ -207,7 +207,7 @@ with sync_playwright() as p:
     page3.on('pageerror', lambda e: errors.append('PAGEERROR3 ' + str(e)))
     page3.goto(URL)
     page3.wait_for_timeout(3000)
-    page3.click('#simBtn')
+    page3.eval_on_selector('#simBtn', 'el => el.click()')   # dalla 2.2 il pulsante è nascosto: il codice resta
     page3.wait_for_timeout(1200)
     check('simulazione: chip', page3.text_content('#chipTxt') == 'Simulazione', page3.text_content('#chipTxt'))
     wizard(page3, 'front')

@@ -38,7 +38,7 @@ def italian_left(lst):
         if IT_RE.search(s2) or re.search(r'[àèéìòù]', s2, re.I): bad.append(s)
     return bad
 # uguali nelle due lingue per forza: nomi propri, sigle, unità
-SAME_OK = re.compile(r"^(OK|0|[–·]|cm|g|mg|m/s²|Bluetooth|USB|English|Italiano|Lingua · Language|Prova|WitMotion.*|Fiamma .*|Thule .*|Milenco .*|[0-9., ·°%±+\-]+(cm)?|X|Y|Z|FL|FR|RL|RR|Bluetooth: .*|USB: .*|Questa app.*)$")
+SAME_OK = re.compile(r"^(OK|0|2D|3D|[–·]|cm|g|mg|m/s²|Bluetooth|USB|English|Italiano|Lingua · Language|Prova|WitMotion.*|Fiamma .*|Thule .*|Milenco .*|[0-9., ·°%±+\-]+(cm)?|X|Y|Z|FL|FR|RL|RR|Bluetooth: .*|USB: .*|Questa app.*)$")
 
 def go_setup(page): tab(page, 'setup'); page.wait_for_timeout(150)
 def lang_btn(page, l): return page.locator(f'#langSeg button[data-lang="{l}"]')
@@ -153,7 +153,7 @@ try:
     s = ui_state(page)
     check('senza segnale: «No data» e spiegazione in inglese', s['big'] == 'No data' and s['sub'].startswith('No data from the sensors. Check in Chrome (⋮ › Settings › Site settings › Motion sensors) that access is allowed.'), (s['big'], s['sub'][:140]))
     check('senza segnale: i fatti dell’indirizzo sono in inglese («Address», «Secure context», «In a preview»)', re.search(r'Address: file://\(file\) · Secure context: (yes|no) · In a preview: no$', s['sub']) is not None, s['sub'])
-    check('senza segnale: pulsante «Try the simulation»', page.is_visible('#sigBtns') and 'Try the simulation' in page.text_content('#sigBtns'), page.text_content('#sigBtns'))
+    check('senza segnale: pulsanti in inglese («Enable sensors»; dalla 2.2 «Try the simulation» resta nascosto)', 'Enable sensors' in page.text_content('#sigBtns') and 'Try the simulation' in page.text_content('#sigBtns') and not page.is_visible('#simBtn'), page.text_content('#sigBtns'))
     alltxt = texts(page)
     check('senza segnale: nessuna parola italiana e nessun testo senza traduzione', italian_left(alltxt) == [] and misses(page) == [], (italian_left(alltxt)[:6], misses(page)[:6]))
     check('stati in inglese: nessun errore in console', page.errors == [], page.errors)

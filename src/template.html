@@ -189,6 +189,14 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 .is-moving .banner,.is-moving .readouts,.is-moving .lifts{opacity:.55}
 /* V1.9: motore acceso (vibrazione rilevata): l’icona neon del motore che vibra, nella cabina del camper */
 #engIco{display:none;--eng:#FF9A2E;--eng-hot:#FFE7C7}
+/* APK 2.4: onde del motore acceso nella grafica «Ciuchino» (nella classica resta la spia) */
+#engVib{display:none;--eng:#FF9A2E}
+:root[data-theme="light"] #engVib{--eng:#C84700}
+html[data-skin="ciuchino"] #engIco{display:none!important}
+html[data-skin="ciuchino"] #engVib.on{display:inline}
+#engVib .vb{fill:none;stroke:var(--eng);stroke-width:4;stroke-linecap:round;opacity:.9;filter:drop-shadow(0 0 3px var(--eng))}
+@media (prefers-reduced-motion:no-preference){ #engVib.on .vb{animation:eng-wave 1.2s ease-out infinite} #engVib.on .vb1{animation-delay:.2s} #engVib.on .vb2{animation-delay:.4s} }
+@keyframes eng-wave{0%{opacity:.12}20%{opacity:1}60%,100%{opacity:.12}}
 :root[data-theme="light"] #engIco{--eng:#C84700;--eng-hot:#FFB070}
 #engIco.on{display:inline}
 #engIco .eg{fill:none;stroke:var(--eng);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -306,6 +314,115 @@ details[open] summary{margin-bottom:10px}
 .dlgrich .nota{margin-top:6px;padding-left:10px;border-left:3px solid var(--ink-2)}
 .dlgrich a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 /* In viaggio (V1.9): sopra 10 km/h la schermata di sicurezza copre tutto; l’immagine segue la lingua e il verso dello schermo. */
+/* ===== Inclinometro (APK 2.2) ===== */
+/* Tutto in una schermata, senza scorrere (Tiziano): colonna a tutta altezza, i quadranti prendono lo spazio che resta.
+   La riga dell'avviso di pericolo c'è sempre (invisibile se non serve), così l'avviso non sposta i riquadri. */
+.incl{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;touch-action:pan-y;display:flex;flex-direction:column;height:100vh;height:100dvh;
+  padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));will-change:transform}
+.incl:focus{outline:none}
+.incl.anim{transition:transform .26s cubic-bezier(.2,.7,.2,1)}
+.incl-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex:none;min-width:0}
+.incl-top>div:first-child{flex:1 1 auto;min-width:0}
+.incl-top .k{display:block;font-size:13px;color:var(--ink-2);letter-spacing:.04em;text-transform:uppercase;font-weight:600;white-space:nowrap}
+.incl-st{display:flex;align-items:center;gap:7px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:28px;line-height:1.05;color:var(--go);white-space:nowrap}
+.incl-st i{width:20px;height:20px;border-radius:50%;background:currentColor;flex:none;display:inline-block}
+.incl[data-zone="warn"] .incl-st{color:var(--warn)}
+.incl[data-zone="danger"] .incl-st{color:var(--stop)}
+.incl-gps{display:flex;flex-direction:column;gap:1px;font-size:13px;color:var(--ink-2);flex:none}
+.incl-gps span{display:flex;gap:6px;justify-content:flex-end;align-items:baseline;white-space:nowrap}
+.incl-gps b{color:var(--ink);font-weight:600;font-size:14px;min-width:58px;text-align:right}
+.incl-top .btn{flex:none;padding-left:12px;padding-right:12px}
+.incl-cards{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:1fr 1fr;gap:10px}
+.ic{position:relative;min-height:0;min-width:0;background:var(--panel);border:1.5px solid var(--rule);border-radius:20px;padding:8px 12px 8px;display:flex;flex-direction:column}
+.ic-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px;font-weight:600;color:var(--ink-2);flex:none;white-space:nowrap}
+.ic-h b{color:var(--go);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.ic[data-zone="warn"] .ic-h b,.ic[data-zone="warn"] .ic-v{color:var(--warn)}
+.ic[data-zone="danger"]{border-color:var(--stop);animation:ic-pulse 1.2s ease-in-out infinite}
+.ic[data-zone="danger"] .ic-h b,.ic[data-zone="danger"] .ic-v{color:var(--stop)}
+@keyframes ic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,60,80,0)}50%{box-shadow:0 0 0 4px rgba(255,60,80,.45)}}
+@media (prefers-reduced-motion:reduce){.ic[data-zone="danger"]{animation:none;box-shadow:0 0 0 3px rgba(255,60,80,.45)}}
+.ic-body{position:relative;flex:1 1 auto;min-height:0}
+.ic-g{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ic-g text{fill:var(--ink-2);font-size:11px;font-family:Barlow,sans-serif}
+.ic-g .tk{stroke:var(--ink-2);stroke-width:1.4;opacity:.75}
+.ic-g .nd{stroke:var(--go);stroke-width:3;stroke-linecap:round}
+.ic-g .ndot{fill:var(--go)}
+.ic[data-zone="warn"] .nd{stroke:var(--warn)} .ic[data-zone="warn"] .ndot{fill:var(--warn)}
+.ic[data-zone="danger"] .nd{stroke:var(--stop)} .ic[data-zone="danger"] .ndot{fill:var(--stop)}
+.ic-g .gl{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 4;opacity:.6}
+.ic-n{position:absolute;right:0;bottom:0;font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1;color:var(--go);display:flex;align-items:flex-start}
+.ic-v{font-size:clamp(40px,7vh,64px);color:var(--go)}
+.ic-n sup{font-size:22px;color:var(--ink-2);margin-left:2px}
+.ic-warn{flex:none;margin-top:4px;height:34px;padding:0 10px;border-radius:10px;background:var(--stop-bg);color:var(--stop);font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden;visibility:hidden}
+.ic-warn span{overflow:hidden;text-overflow:ellipsis}
+.ic-warn svg{flex:none}
+.ic[data-zone="danger"] .ic-warn{visibility:visible}
+.incl-note{flex:none;margin-top:6px;font-size:13px;color:var(--ink-2)}
+.incl-note:empty{display:none}
+.incl-hint{display:none}
+/* Pagina Confort (APK 2.2): il sole del pomeriggio attorno al camper, quadrante che gira con la bussola */
+.cf-st{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:26px;line-height:1.05;color:var(--sun);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conf{--sun:#FCC800}
+.cf-view{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+/* un solo pulsante tondo: tocca per scegliere cosa gira (icona bussola = gira l'orizzonte, icona camper = gira il camper) */
+.cf-rot{position:absolute;left:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer}
+.cf-rot svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cf-rot .nn{fill:#E0604E;stroke:none}
+.cf-rot[data-rot="oriz"] .ic,.cf-rot[data-rot="car"] .io{display:none}
+.cf-view .btn{width:auto;min-width:48px}
+.cf-view .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cf-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.cf-dial{flex:1 1 auto;min-height:0;position:relative;background:var(--panel);border:1.5px solid var(--rule);border-radius:20px}
+#confG{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);overflow:visible}
+#confG text{font-family:Barlow,sans-serif;fill:var(--ink-2);font-size:15px}
+#confG .cn{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;fill:var(--ink)}
+#confG .cn.n{fill:#E0604E}
+#confG .tm{fill:var(--ink);font-weight:600;font-size:14px;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+#confG .rg{fill:none;stroke:var(--ink-2);stroke-width:1.5;opacity:.7}
+#confG .tk{stroke:var(--ink-2);stroke-width:1.4;opacity:.7}
+#confG .sec{fill:var(--sun);opacity:.2}
+#confG .arc{fill:none;stroke:var(--sun);stroke-width:10;stroke-linecap:round;opacity:.9}
+#confG .sn{fill:var(--sun)}
+#confG .vl{stroke:var(--sun);stroke-width:1.5;stroke-dasharray:3 4;opacity:.8}
+#confG .nocomp{opacity:.45}
+#confG .door{fill:var(--ink-2);opacity:.8}
+#confG .door.on{fill:var(--stop);opacity:1}
+.cf-door{font-size:15px;font-weight:700;color:var(--stop);background:var(--stop-bg);border-radius:10px;padding:6px 10px}
+.cf-door:empty{display:none}
+.cf-info{flex:none;display:flex;flex-direction:column;gap:3px}
+.cf-info p{margin:0}
+.cf-hd{font-size:14px;color:var(--ink-2)}
+.cf-time{font-size:17px;font-weight:600}
+.cf-adv{font-size:15px}
+.cf-adv:empty,.cf-time:empty{display:none}
+@media (orientation:landscape){
+  .cf-main{flex-direction:row}
+  .cf-dial{flex:1 1 0}
+  .cf-info{flex:0 0 40%;justify-content:center;gap:8px}
+  .cf-time{font-size:20px}
+  .cf-adv{font-size:17px}
+}
+/* Puntini delle pagine (Livella · Inclinometro · Confort): fanno capire che di lato c’è altro */
+.pgdots{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:76;display:flex;gap:8px;pointer-events:none;padding:4px 8px;border-radius:10px;background:rgba(8,14,11,.35)}
+.pgdots i{width:8px;height:8px;border-radius:50%;background:var(--ink-2);opacity:.55;display:block;transition:width .2s,opacity .2s}
+.pgdots i.on{width:20px;border-radius:4px;background:var(--ink);opacity:1}
+.incl{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+.pgshift{transition:translate .26s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.incl.anim,.pgshift,.pgdots i{transition:none}}
+#tab-level{touch-action:pan-y}
+/* orizzontale (Tiziano): riquadri il più grandi possibile, uno accanto all'altro; in alto, in una riga, stato, altitudine, velocità e Chiudi */
+@media (orientation:landscape){
+  .incl{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  .incl-cards{grid-template-rows:1fr;grid-template-columns:1fr 1fr}
+  .incl-top{margin-bottom:6px}
+  .incl-top>div:first-child{display:flex;align-items:baseline;gap:12px}
+  .incl-st{font-size:30px}
+  .incl-gps{flex-direction:row;gap:26px}
+  .incl-gps span{flex-direction:column;align-items:flex-end;gap:0}
+  .incl-gps small{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .incl-gps b{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:32px;line-height:1}
+  .ic-v{font-size:clamp(44px,15vh,76px)}
+}
 .drivelock{position:fixed;inset:0;z-index:80;background:#000;display:flex;align-items:center;justify-content:center;overscroll-behavior:none;touch-action:none}
 .drivelock:focus{outline:none}
 .drivelock img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -352,8 +469,40 @@ html[data-view="land"] .banner .big{font-size:52px}
 html[data-view="land"] .banner .sub{font-size:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 html[data-view="land"] .banner[data-state="stop"] .big{font-size:32px}   /* APK 1.1: era 38 */
 html[data-view="land"] #goLandBtn{display:none}
+/* APK 2.2 (Tiziano): schermo intero in verticale. Si vedono solo avviso (più piccolo), camper e misure, in una schermata; si esce col tasto o col «indietro» */
+.fsport{right:60px}
+html[data-view="land"] #portFsBtn{display:none}
+.fsport[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html.pfs .top,html.pfs #ctrlBox,html.pfs #firstRun,html.pfs .tabbar,html.pfs #lifts,html.pfs .fig>.hint:not(.terrattr),html.pfs #goLandBtn{display:none!important}
+html.pfs .fsport{right:8px}
+/* la pagina non scorre: l'app occupa lo schermo esatto (tacca e barre comprese) e il disegno del camper prende lo spazio che resta */
+html.pfs,html.pfs body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+html.pfs .app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;display:flex;flex-direction:column;box-sizing:border-box;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.pfs main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html.pfs #tab-level{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px 10px 24px;box-sizing:border-box;overflow:hidden}
+/* il riquadro sotto le misure c'è sempre (Tiziano), alto due righe: senza avviso mostra «–», così il camper non si sposta */
+html.pfs #notice{display:flex!important;align-items:center;font-size:13px;line-height:1.3;padding:6px 10px;height:46px;box-sizing:border-box;overflow:hidden}
+html.pfs #notice[hidden]{font-size:0;border-color:var(--rule)}
+html.pfs #notice[hidden]::before{content:"–";font-size:15px;color:var(--ink-2)}
+html.pfs #sigBtns .btn{min-height:40px}
+html.pfs #tab-level>*{flex:none}
+html.pfs .banner{padding:6px 12px;border-radius:12px;gap:1px}
+html.pfs .banner .big{font-size:22px}
+html.pfs .banner[data-state="stop"] .big{font-size:18px}
+html.pfs .banner .sub{font-size:13px;line-height:1.25}
+html.pfs #tab-level>.fig{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;gap:6px;padding:8px 8px 10px}
+html.pfs #rig,html.pfs #neon{height:100%;max-height:none;min-height:0}
+html.pfs .terr:not([hidden])~#neon,html.pfs .terr:not([hidden])~#rig{margin-top:50px}
+html.pfs .readouts{padding-top:6px}
+html.pfs .ro .n{font-size:40px}
+html.pfs .terrattr{font-size:11px;text-align:center}
 html[data-view="land"] .helpbtn{position:absolute;grid-area:auto;left:18px;bottom:14px}
 html[data-view="land"] .planetag{position:absolute;grid-area:auto;left:72px;bottom:16px;max-width:360px;font-size:16px}
+/* APK 2.2 (Tiziano): in wide niente etichetta del piano; l'icona in basso a sinistra gira lo schermo dall'altra parte */
+html[data-view="land"] .planetag{display:none}
+#flipBtn{display:none}
+html[data-view="land"] #flipBtn{display:grid;left:392px}   /* a destra del camper, specchio del fumetto */
 html[data-view="land"] .terr{position:absolute;grid-area:auto;top:62px;left:18px}
 html[data-view="land"] .terr:not([hidden])~#neon,html[data-view="land"] .terr:not([hidden])~#rig{margin-top:0}
 html[data-view="land"] #mvTxt{grid-column:2;grid-row:2;margin-top:6px;font-size:16px}
@@ -406,6 +555,18 @@ html[data-view="land"] #tab-level.c3 #notice,html[data-view="land"] #tab-level.c
 #neon .nh-b{stroke-width:9;opacity:.85}
 #neon .nt{fill:none;stroke:var(--neon);stroke-width:3.4;stroke-linejoin:round}
 #neon .nc{fill:none;stroke:var(--neon-hot);stroke-width:1.3;stroke-linejoin:round}
+/* APK 2.3 (Tiziano): grafica «Ciuchino», la foto dall'alto al posto del disegno, con il tubo neon che segue la sua sagoma più le ruote */
+#rig .skin{display:none}
+/* APK 2.4 (Tiziano): con Ciuchino le gomme sono vere (foto); il colore dello stato (cunei, in piano) le tinge e le contorna */
+#rig .tyreimg{display:none}
+html[data-skin="ciuchino"] #rig .tyreimg{display:inline}
+html[data-skin="ciuchino"] #rig .tyre{fill-opacity:0;stroke:none}
+html[data-skin="ciuchino"] #rig .wheel.lift .tyre,html[data-skin="ciuchino"] #rig[data-state="level"] .tyre{fill-opacity:1;mix-blend-mode:color;stroke:var(--lift);stroke-width:2.5}
+html[data-skin="ciuchino"] #rig[data-state="level"] .tyre{stroke:var(--go)}
+html[data-skin="ciuchino"] #rig[data-state="level"] .wheel.soft .tyre{fill-opacity:0;stroke:none}
+html[data-skin="ciuchino"] #rig .body{display:none}
+html[data-skin="ciuchino"] #rig .skin{display:inline}
+html[data-skin="ciuchino"] #rig .vial{fill-opacity:.82}
 @keyframes neon-red{   /* 2,4 s: spento, accensione a scatto come un tubo di gas, acceso, si spegne piano */
   0%,12%{opacity:.08}
   14%{opacity:.9}
@@ -470,7 +631,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
       <div class="sigbtns" id="sigBtns" hidden>
         <button class="btn small" type="button" id="extBtn" hidden>Collega il sensore</button>
         <button class="btn alt small" type="button" id="permBtn" hidden>Attiva sensori</button>
-        <button class="btn alt small" type="button" id="simBtn">Prova con la simulazione</button>
+        <button class="btn alt small" type="button" id="simBtn" hidden>Prova con la simulazione</button>
       </div>
       <details class="panel" id="fixBox" hidden>
         <summary>Come risolvere</summary>
@@ -489,6 +650,8 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
             <filter id="nBlurB" filterUnits="userSpaceOnUse" x="20" y="-60" width="320" height="490" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.5"/></filter>
             <!-- contorno unico del camper (cabina + corpo + 4 ruote) allargato di 6 unità, con gli angoli concavi arrotondati: un tubo solo, senza incroci -->
             <path id="nShape" d="M106 248L106 248.4L105.8 249L105.6 249.5L105.3 249.9L104.9 250.3L104.5 250.6L104.1 250.8L103.7 250.9L103 251L95 251L93.9 251L92.9 251.2L91.7 251.4L90.4 251.8L89.3 252.3L88.2 252.9L87.4 253.5L86.4 254.2L85.5 255.1L84.7 256.1L83.9 257.2L83.5 258L82.9 259.2L82.5 260.4L82.2 261.6L82 262.9L82 263.8L82 304L82.1 305.7L82.3 307L82.8 308.6L83.5 310L84.3 311.4L85.2 312.6L86.4 313.8L87.6 314.7L89 315.5L89.9 315.9L91.1 316.4L92.3 316.7L93.5 316.9L95 317L103 317L103.4 317L103.9 317.1L104.4 317.4L104.9 317.7L105.3 318.1L105.6 318.5L105.8 318.9L105.9 319.3L106 319.9L106 334L106.1 335.8L106.2 337.1L106.6 338.7L106.9 340L107.5 341.5L107.8 342.4L108.5 343.6L109.5 345.3L110.7 346.8L112 348.3L113.5 349.6L114.2 350.2L115.6 351.1L117.3 352L119.1 352.8L120.4 353.2L122.3 353.6L124.2 353.9L126 354L234 354L235.2 354L236.8 353.8L237.7 353.6L239 353.4L240.6 352.9L241.5 352.5L243.3 351.7L245 350.7L245.8 350.2L246.8 349.3L248.3 348L249.3 346.8L250 346.1L251.1 344.4L251.7 343.3L252.2 342.4L252.9 340.6L253.4 339L253.6 337.7L253.9 336.1L254 334L254 319.9L254.1 319.3L254.2 318.9L254.4 318.5L254.8 318L255.1 317.7L255.6 317.4L256.1 317.1L256.7 317L265.8 317L266.7 316.9L267.7 316.7L269.2 316.3L270.4 315.8L271.5 315.2L272.4 314.7L273.4 313.9L274.1 313.3L274.9 312.4L275.7 311.4L276.4 310.3L277.1 308.8L277.6 307.3L277.9 305.7L278 304.2L278 263.8L278 262.9L277.8 261.6L277.5 260.4L277.2 259.4L276.7 258.3L276.1 257.2L275.5 256.4L274.8 255.4L273.9 254.5L272.9 253.7L271.8 252.9L270.7 252.3L269.6 251.8L268.3 251.4L267.1 251.2L266.1 251L265 251L257 251L256.3 250.9L255.9 250.8L255.5 250.6L255.1 250.3L254.8 250L254.5 249.7L254.3 249.3L254.1 248.9L254 248.4L254 248L254 138L253.9 135.9L254 135.5L254.1 135L254.2 134.6L254.6 134.1L254.9 133.8L255.2 133.5L255.7 133.2L256.2 133.1L256.9 133L265 133L266.1 133L267.4 132.8L268.6 132.5L269.8 132.1L270.7 131.7L271.5 131.2L272.6 130.5L273.6 129.8L274.5 128.9L275.3 127.9L276.1 126.8L276.5 126L277.1 124.8L277.5 123.6L277.8 122.4L278 121.1L278 120.2L278 80L278 78.9L277.8 77.6L277.6 76.7L277.3 75.8L276.9 74.9L276.5 74L275.7 72.6L275.2 71.9L274.5 71.1L273.9 70.5L273.1 69.8L271.8 68.9L271 68.5L270.1 68.1L268.6 67.5L267.1 67.2L265.5 67L254.5 67L252.9 67.2L251.4 67.5L249.9 68.1L248.1 68.9L247.4 69.1L246.8 69.1L246.1 69L245.6 68.8L245 68.3L244.7 68L244.3 67.5L244.1 67L244 66.4L244 60L243.9 58L243.8 56.3L243.6 54.9L243.3 53.2L243 51.4L242.4 49.4L241.8 47.7L241.3 46.4L240.5 44.4L239.7 42.9L239 41.7L238 40.2L237 38.7L235.7 37L234.5 35.7L233.6 34.7L232 33.2L231 32.3L229.6 31.2L227.8 30L226.3 29L225.1 28.3L223.6 27.5L221.6 26.7L220 26L218.6 25.6L216.9 25.1L214.8 24.7L213.1 24.4L211.3 24.2L209.6 24L208 24L151.8 24L150.4 24L148.7 24.2L146.5 24.4L144.8 24.7L143.4 25L141.4 25.6L139.7 26.2L138.4 26.7L136.8 27.4L135.2 28.2L133.7 29L132.2 30L130.7 31L129.3 32.1L128 33.2L126.7 34.4L125.2 36L124.1 37.3L123 38.7L122.2 39.8L121.2 41.3L120.2 43.2L119.5 44.4L118.8 46.1L118 48L117.5 49.7L117 51.4L116.7 52.8L116.4 54.5L116.2 56.3L116.1 58L116 60L116 66.6L115.8 67.1L115.6 67.7L115.3 68L114.9 68.4L114.3 68.8L113.8 69L113.2 69.1L112.5 69.1L111.8 68.9L110.4 68.2L108.9 67.6L107.4 67.2L105.8 67L95 67L93.9 67L92.9 67.2L91.4 67.5L89.9 68.1L88.7 68.6L87.4 69.5L86.1 70.5L85.2 71.4L84.5 72.4L83.6 73.7L82.9 75.2L82.4 76.7L82.1 78.3L82 79.8L82 120.2L82 121.1L82.2 122.4L82.5 123.6L82.8 124.6L83.3 125.7L83.9 126.8L84.7 127.9L85.5 128.9L86.4 129.8L87.1 130.3L88.2 131.1L89.3 131.7L90.2 132.1L91.4 132.5L92.6 132.8L93.9 133L95 133L103.1 133L103.8 133.1L104.2 133.2L104.6 133.4L105 133.7L105.4 134.1L105.6 134.4L105.8 134.8L106 135.2L106.1 135.6L106.1 136.1L106 138Z"/>
+            <!-- APK 2.3: il tubo della grafica «Ciuchino», ricavato dal contorno della foto dall'alto più le 4 ruote, allargato di 6 unità -->
+            <path id="nShapeC" d="M135.4 28.2L128.5 30.2L123.5 32.4L120.9 34.2L117.4 37.9L115.5 41.5L115.2 42.8L114.2 45.2L113.6 48.5L113.1 49.8L112.9 51.5L111.9 55.5L111.8 57.6L111.2 59.4L111.1 61.6L110.9 62.8L110.1 64.2L108.9 65.6L107.1 66.6L106.2 66.9L93.2 67.1L91.5 67.5L89.8 68.1L87.4 69.5L85.4 71.2L83.8 73.5L82.8 75.6L82.2 77.5L82.0 79.6L82.0 120.4L82.2 122.5L83.0 125.0L83.8 126.5L85.4 128.8L87.4 130.5L89.8 131.9L91.5 132.5L93.2 132.9L101.5 133.0L106.2 133.6L107.9 134.4L109.2 135.6L110.1 137.0L110.6 138.8L110.6 141.8L110.0 144.4L110.0 154.0L110.6 156.6L110.6 234.2L109.6 237.8L109.5 239.4L109.0 241.1L108.9 245.6L108.4 247.4L107.5 248.8L106.1 250.0L104.9 250.6L102.8 251.0L93.2 251.1L90.4 251.9L88.5 252.8L86.9 253.9L85.4 255.2L83.8 257.5L83.0 259.0L82.2 261.5L82.0 263.6L82.0 304.4L82.6 308.0L83.8 310.5L85.4 312.8L87.4 314.5L89.8 315.9L91.5 316.5L93.2 316.9L105.1 317.1L107.2 318.0L108.6 319.2L109.5 320.6L110.0 322.4L110.0 332.4L111.0 336.9L112.0 339.0L113.5 341.1L114.6 342.4L116.6 343.8L119.5 345.1L122.2 345.4L123.5 345.8L128.0 346.0L129.1 346.4L132.8 346.5L135.9 347.0L141.4 347.1L144.5 347.6L151.0 347.6L154.1 348.1L168.0 348.2L171.1 348.8L188.1 348.8L191.2 348.2L193.9 348.4L194.8 348.6L196.5 349.6L198.2 351.6L200.0 353.0L201.5 353.6L203.1 353.9L205.1 353.6L208.4 352.0L210.5 351.6L217.1 351.8L219.1 352.5L220.8 352.8L222.8 352.8L224.4 352.5L225.9 351.9L227.0 351.0L228.8 348.4L230.2 347.0L231.8 346.2L233.9 345.9L238.1 345.8L240.9 345.1L243.5 343.9L246.0 341.8L247.2 340.1L249.0 336.6L249.9 332.9L249.9 328.8L250.4 326.6L250.4 322.4L251.1 320.1L252.6 318.4L254.4 317.4L255.2 317.1L266.8 316.9L268.5 316.5L270.2 315.9L272.6 314.5L274.6 312.8L276.2 310.5L277.2 308.4L277.8 306.5L278.0 304.4L278.0 263.6L277.8 261.5L277.2 259.6L276.2 257.5L274.6 255.2L272.6 253.5L270.2 252.1L268.5 251.5L266.8 251.1L255.9 250.9L255.0 250.6L253.2 249.6L251.8 247.9L251.1 246.2L251.0 242.6L250.5 240.5L250.2 237.8L249.4 235.4L249.1 232.6L248.8 231.4L248.8 227.8L249.2 225.6L249.2 179.4L249.9 176.8L249.9 168.2L249.2 165.6L249.2 156.8L249.9 154.1L249.9 144.9L249.2 142.2L249.2 138.9L249.8 137.1L250.6 135.8L252.0 134.5L253.2 133.9L258.4 133.0L266.8 132.9L268.5 132.5L270.2 131.9L272.6 130.5L274.6 128.8L276.2 126.5L277.0 125.0L277.8 122.5L278.0 120.4L278.0 79.6L277.4 76.0L276.2 73.5L274.6 71.2L272.6 69.5L270.2 68.1L268.5 67.5L266.8 67.1L254.1 66.9L253.2 66.6L251.5 65.6L250.2 64.2L249.5 62.8L249.1 60.0L248.2 56.6L248.0 54.2L247.0 50.4L246.8 48.6L246.4 47.9L246.1 46.4L244.9 42.6L243.2 38.9L240.8 35.6L237.6 33.1L234.9 31.6L231.4 30.2L223.9 28.1L218.1 26.9L217.0 26.9L215.4 26.4L213.1 26.2L210.2 25.8L205.8 25.6L203.0 25.1L198.6 25.1L195.5 24.6L192.6 24.5L167.2 24.5L164.4 24.6L161.2 25.1L156.4 25.1L154.0 25.6L150.1 25.8L147.2 26.2L145.0 26.4L143.4 26.9L141.1 27.0L140.0 27.4Z"/>
           </defs>
           <rect x="-120" y="-120" width="600" height="606" fill="url(#nLight)"/>
           <use href="#nShape" class="nh nh-a" filter="url(#nBlurA)"/>
@@ -503,6 +666,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
             <rect x="112" y="124" width="136" height="224" rx="14"/>
             <rect x="134" y="46" width="92" height="30" rx="9" class="glass"/>
           </g>
+          <image class="skin" id="rigSkin" x="103.5" y="30" width="153" height="318"/>
           <defs><filter id="engGlow" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
           <!-- V1.9: motore acceso (vibrazione rilevata), neon nella cabina; si accende con la classe «on» -->
           <g id="engIco" transform="translate(180 99) scale(0.89)" filter="url(#engGlow)">
@@ -521,17 +685,19 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
             <g class="eh"><rect x="-13" y="-9" width="26" height="19" rx="3"/><path d="M-8 -4.5h16M-8 -1h16M-8 2.5h16M-8 6h16"/></g>
           </g>
           <text class="front" x="180" y="20" text-anchor="middle">FRONTE</text>
+          <!-- APK 2.4 (Tiziano): con la grafica «Ciuchino» il motore acceso si vede con onde di vibrazione ai due angoli del muso, dalla più vicina alla più lontana -->
+          <g id="engVib"><path class="vb vb0" d="M121.6 25.4A40 40 0 0 0 93.4 53.6M238.4 25.4A40 40 0 0 1 266.6 53.6"/><path class="vb vb1" d="M119.1 15.7A50 50 0 0 0 83.7 51.1M240.9 15.7A50 50 0 0 1 276.3 51.1"/><path class="vb vb2" d="M116.5 6.0A60 60 0 0 0 74.0 48.5M243.5 6.0A60 60 0 0 1 286.0 48.5"/></g>
 
-          <g class="wheel" data-w="FL"><rect class="tyre" x="88" y="73" width="24" height="54" rx="7"/>
+          <g class="wheel" data-w="FL"><image class="tyreimg" x="88" y="73" width="24" height="54" preserveAspectRatio="none"/><rect class="tyre" x="88" y="73" width="24" height="54" rx="7"/>
             <text x="80" y="102" text-anchor="end"><tspan class="wv" id="wn-FL">0</tspan><tspan class="wu" id="wu-FL"> cm</tspan></text>
             <text class="ws" x="80" y="120" text-anchor="end" id="ws-FL">a terra</text></g>
-          <g class="wheel" data-w="FR"><rect class="tyre" x="248" y="73" width="24" height="54" rx="7"/>
+          <g class="wheel" data-w="FR"><image class="tyreimg" x="248" y="73" width="24" height="54" preserveAspectRatio="none"/><rect class="tyre" x="248" y="73" width="24" height="54" rx="7"/>
             <text x="280" y="102"><tspan class="wv" id="wn-FR">0</tspan><tspan class="wu" id="wu-FR"> cm</tspan></text>
             <text class="ws" x="280" y="120" id="ws-FR">a terra</text></g>
-          <g class="wheel" data-w="RL"><rect class="tyre" x="88" y="257" width="24" height="54" rx="7"/>
+          <g class="wheel" data-w="RL"><image class="tyreimg" x="88" y="257" width="24" height="54" preserveAspectRatio="none"/><rect class="tyre" x="88" y="257" width="24" height="54" rx="7"/>
             <text x="80" y="286" text-anchor="end"><tspan class="wv" id="wn-RL">0</tspan><tspan class="wu" id="wu-RL"> cm</tspan></text>
             <text class="ws" x="80" y="304" text-anchor="end" id="ws-RL">a terra</text></g>
-          <g class="wheel" data-w="RR"><rect class="tyre" x="248" y="257" width="24" height="54" rx="7"/>
+          <g class="wheel" data-w="RR"><image class="tyreimg" x="248" y="257" width="24" height="54" preserveAspectRatio="none"/><rect class="tyre" x="248" y="257" width="24" height="54" rx="7"/>
             <text x="280" y="286"><tspan class="wv" id="wn-RR">0</tspan><tspan class="wu" id="wu-RR"> cm</tspan></text>
             <text class="ws" x="280" y="304" id="ws-RR">a terra</text></g>
 
@@ -542,8 +708,10 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
             <circle class="bubble" id="bubble" r="9" cx="0" cy="0"/>
           </g>
         </svg>
+        <button class="fsland fsport" type="button" id="portFsBtn" aria-pressed="false" aria-label="Schermo intero in verticale" title="Schermo intero in verticale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="9" y="6.5" width="6" height="11" rx="1.6"/></svg></button>
         <button class="fsland" type="button" id="goLandBtn" aria-label="Schermo intero in orizzontale" title="Schermo intero in orizzontale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="9" width="10" height="6" rx="1.6"/></svg></button>
         <div class="planetag" id="planeTag" role="status"><span id="planeTagIco"></span><b id="planeTagName">Nessun piano</b></div>
+        <button class="helpbtn" type="button" id="flipBtn" aria-label="Gira lo schermo dall’altra parte" title="Gira lo schermo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11.5a10 10 0 0 1 17.3-2.2"/><path d="M25 4.5v5.3h-5.3"/><path d="M25 20.5a10 10 0 0 1-17.3 2.2"/><path d="M7 27.5v-5.3h5.3"/><rect x="11.5" y="13" width="9" height="6" rx="1.4"/></svg></button>
         <button class="helpbtn" type="button" id="helpBtn" aria-label="Istruzioni: come mettere in piano il camper" title="Istruzioni"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 21.5a4 4 0 0 1-1.6-7.7 4.5 4.5 0 0 1 6-5.6 5 5 0 0 1 8.6 1.2 4.2 4.2 0 0 1 3.2 6.6 3.6 3.6 0 0 1-3.2 5.5h-3.4c-.2 1.9.3 3.6 1.4 5-2.2-.7-4-2.4-4.9-5H9z"/><path d="M13.9 12.7a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2 1-1.2 1.8v.4"/><path d="M16.2 19.3h.02" stroke-width="2.4"/><path d="M4.2 9.8l1.6.9M6.6 6.6l1 1.4M27.8 9.6l-1.6.9"/></svg></button>
         <p class="hint" style="text-align:center">La bolla va verso il lato più alto del camper.</p>
         <p class="hint terrattr" id="terrAttr" hidden>Terreno: dati © Mapbox © OpenStreetMap</p>
@@ -705,7 +873,13 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <h2>Uso</h2>
         <label class="switch"><input type="checkbox" id="fAlerts"><span class="track"></span><span>Suono e vibrazione: bip più veloci quando ti avvicini, avviso quando sei in piano</span></label>
         <label class="switch"><input type="checkbox" id="fWake"><span class="track"></span><span>Tieni lo schermo acceso</span></label>
-        <label class="switch"><input type="checkbox" id="fDrive"><span class="track"></span><span>Sicurezza in viaggio: oltre 10 km/h (GPS) l’app si blocca e torna alla bolla quando rallenti</span></label>
+        <label class="switch"><input type="checkbox" id="fDrive"><span class="track"></span><span>Sicurezza in viaggio: oltre 40 km/h (GPS) l’app si blocca e torna alla schermata precedente quando rallenti</span></label>
+        <p class="hint">L’inclinometro lo apri scorrendo di lato sulla schermata Livella.</p>
+        <button class="btn alt small" type="button" id="inclOpen">Apri l’inclinometro</button>
+        <p class="hint">Scorrendo ancora, dopo l’inclinometro c’è la pagina Confort: da che parte sarà il sole dalle 16:00 alle 19:00, per scegliere come parcheggiare.</p>
+        <button class="btn alt small" type="button" id="confOpen">Apri Confort</button>
+        <label class="field" for="fSkin"><span class="lbl">Grafica della livella</span><select id="fSkin"><option value="classic">Classica</option><option value="ciuchino">Ciuchino</option></select></label>
+        <label class="field" for="fStart"><span class="lbl">All’apertura mostra</span><select id="fStart"><option value="0">Livella</option><option value="1">Inclinometro</option><option value="2">Confort</option></select></label>
         <div class="cap" id="driveMsg" role="status"></div>
       </div>
 
@@ -717,7 +891,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <div class="cap" id="brayMsg" role="status"></div>
       </div>
 
-      <div class="panel stack">
+      <div class="panel stack" id="simPanel" hidden>   <!-- APK 2.2 (Tiziano): pannello tolto dalla vista; il codice resta per le prove al computer -->
         <h2>Simulazione</h2>
         <p class="hint">Per provare l’app senza sensori, per esempio dal computer.</p>
         <label class="switch"><input type="checkbox" id="simOn"><span class="track"></span><span>Usa valori simulati</span></label>
@@ -742,7 +916,7 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
         <button class="btn" type="button" id="shareBtn">Dillo ad un amico!</button>
       </div>
       <div class="cap" id="shareMsg" role="status"></div>
-      <p class="hint" style="text-align:center">Ciuchino Level · versione 2.1 stabile · i dati restano su questo dispositivo</p>
+      <p class="hint" style="text-align:center">Ciuchino Level · versione 2.5 stabile · i dati restano su questo dispositivo</p>
     </section>
   </main>
 
@@ -769,6 +943,46 @@ html[data-view="land"] #neon{grid-column:1;grid-row:1/-1;width:100%;height:100%;
 <div class="drivelock" id="driveLock" role="alertdialog" aria-modal="true" aria-label="Ciuchino Level: disponibile solo quando rallenterai" tabindex="-1" hidden>
   <img class="dl-p" id="driveImgP" alt="" decoding="async"><img class="dl-l" id="driveImgL" alt="" decoding="async">
 </div>
+<div class="incl" id="incl" role="dialog" aria-modal="true" aria-labelledby="inclName" tabindex="-1" data-zone="ok" hidden>
+  <div class="incl-top">
+    <div><span class="k" id="inclName">Inclinometro</span><span class="incl-st" id="inclSt"><i aria-hidden="true"></i><span id="inclStTxt">Stabile</span></span></div>
+    <div class="incl-gps"><span><small>Altitudine</small><b id="inclAlt">–</b></span><span><small>Velocità</small><b id="inclSpd">–</b></span></div>
+    <button class="btn alt small" type="button" id="inclClose">Chiudi</button>
+  </div>
+  <div class="incl-cards">
+    <section class="ic" id="icRoll" data-zone="ok">
+      <div class="ic-h"><span>Inclinazione laterale</span><b class="ic-d"></b></div>
+      <div class="ic-body"><svg class="ic-g" viewBox="0 0 240 172" aria-hidden="true"></svg><div class="ic-n"><span class="ic-v">–</span><sup>°</sup></div></div>
+      <div class="ic-warn" role="alert"></div>
+    </section>
+    <section class="ic" id="icPitch" data-zone="ok">
+      <div class="ic-h"><span>Pendenza</span><b class="ic-d"></b></div>
+      <div class="ic-body"><svg class="ic-g" viewBox="0 0 240 172" aria-hidden="true"></svg><div class="ic-n"><span class="ic-v">–</span><sup>°</sup></div></div>
+      <div class="ic-warn" role="alert"></div>
+    </section>
+  </div>
+  <p class="incl-note" id="inclNote"></p>
+  <p class="incl-hint" id="inclHint">Scorri di lato per tornare alla livella.</p>
+</div>
+<div class="incl conf" id="conf" role="dialog" aria-modal="true" aria-labelledby="confName" tabindex="-1" hidden>
+  <div class="incl-top">
+    <div><span class="k" id="confName">Confort</span><span class="cf-st" id="confSt">–</span></div>
+    <button class="btn alt small" type="button" id="confClose">Chiudi</button>
+  </div>
+  <div class="cf-main">
+    <div class="cf-dial"><svg id="confG" viewBox="0 0 400 400" aria-hidden="true"></svg>
+      <button class="cf-rot" type="button" id="cfRot" aria-label="Gira: orizzonte" title="Gira: orizzonte"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ar" d="M19.5 8.5A8.2 8.2 0 0 0 5 7M4.5 15.5A8.2 8.2 0 0 0 19 17"/><path class="ar" d="M5 3.4V7h3.6M19 20.6V17h-3.6"/><g class="io"><circle cx="12" cy="12" r="4.6"/><path class="nn" d="M12 8.4l1.6 3.6h-3.2z"/></g><g class="ic"><rect x="9.4" y="7.4" width="5.2" height="9.2" rx="1.4"/><path d="M9.8 10h4.4"/></g></svg></button>
+      <div class="cf-view" role="group" aria-label="Vista"><button class="btn alt small" type="button" id="cf2d" aria-pressed="true">2D</button><button class="btn alt small" type="button" id="cf3d" aria-pressed="false">3D</button></div></div>
+    <div class="cf-info">
+      <p class="cf-hd" id="confHd"></p>
+      <p class="cf-time" id="confTime"></p>
+      <p class="cf-adv" id="confAdv"></p>
+      <p class="cf-door" id="confDoor" role="status"></p>
+      <p class="incl-note" id="confNote"></p>
+    </div>
+  </div>
+</div>
+<div class="pgdots" id="pgDots" aria-hidden="true" hidden><i class="on"></i><i></i><i></i></div>
 <div class="iosgate" id="iosGate" role="alertdialog" aria-modal="true" aria-labelledby="iosDonkey" tabindex="-1" hidden>
   <button class="iosdonkey" type="button" id="iosDonkey" aria-label="Ciuchino con gli occhiali da sole: «Mi dispiace, funziono solo con Android!». Tocca per sentire il raglio."><img id="iosImg" width="720" height="733" alt="Sorry, I only work with Android!" decoding="async"></button>
 </div>
@@ -1313,7 +1527,7 @@ const EN = {
   'Uso': 'Use',
   'Suono e vibrazione: bip più veloci quando ti avvicini, avviso quando sei in piano': 'Sound and vibration: faster beeps as you get closer, an alert when you are level',
   'Tieni lo schermo acceso': 'Keep the screen on',
-  'Sicurezza in viaggio: oltre 10 km/h (GPS) l’app si blocca e torna alla bolla quando rallenti': 'Safety while driving: above 10 km/h (GPS) the app locks and goes back to the bubble when you slow down',
+  'Sicurezza in viaggio: oltre 40 km/h (GPS) l’app si blocca e torna alla schermata precedente quando rallenti': 'Safety while driving: above 40 km/h (GPS) the app locks and goes back to the previous screen when you slow down',
   'Ciuchino Level: disponibile solo quando rallenterai': 'Donkey Level: locked until you slow down',
   'Istruzioni: come mettere in piano il camper': 'Instructions: how to level the camper',
   'Istruzioni': 'Instructions',
@@ -1340,7 +1554,7 @@ const EN = {
   'Diagnostica sensori': 'Sensor diagnostics',
   'Inverti il segno dei sensori (solo se i valori risultano al contrario)': 'Invert the sensor sign (only if the values come out reversed)',
   'Ripristina impostazioni predefinite': 'Restore default settings',
-  'Ciuchino Level · versione 2.1 stabile · i dati restano su questo dispositivo': 'Donkey Level · version 2.1 stable · your data stays on this device',
+  'Ciuchino Level · versione 2.5 stabile · i dati restano su questo dispositivo': 'Donkey Level · version 2.5 stable · your data stays on this device',
   'Livella': 'Level',
   'Piani': 'References',
   'Impostazioni': 'Settings',
@@ -1387,6 +1601,11 @@ const EN = {
   'collegato': 'connected',
   'connessione persa': 'connection lost',
   'Orizzontale fisso': 'Fixed landscape',
+  'Grafica della livella': 'Level graphics',
+  'Classica': 'Classic',
+  'Ciuchino': 'Donkey',
+  'Gira lo schermo dall’altra parte': 'Turn the screen to the other side',
+  'Gira lo schermo': 'Turn the screen',
   // Stato della livella
   'In piano': 'Level',
   'in piano': 'level',
@@ -1739,7 +1958,63 @@ const EN = {
   // APK 1.1: piano sconsigliato
   'Piano sconsigliato': 'Not recommended',
   'Con i cunei arrivi solo a ±{d}°: {w}': 'With the wedges you only get to ±{d}°: {w}',
-  'Sei entro ±{d}°, ma i cunei non bastano per fare meglio.': 'You are within ±{d}°, but the wedges can’t do better.'
+  'Sei entro ±{d}°, ma i cunei non bastano per fare meglio.': 'You are within ±{d}°, but the wedges can’t do better.',
+  // APK 2.2: inclinometro
+  'Inclinometro': 'Inclinometer',
+  'Stabile': 'Stable',
+  'Attenzione': 'Caution',
+  'Pericolo': 'Danger',
+  'Inclinazione laterale': 'Side tilt',
+  'Pendenza': 'Slope',
+  'Dritto': 'Upright',
+  'Verso destra': 'To the right',
+  'Verso sinistra': 'To the left',
+  'Salita': 'Uphill',
+  'Discesa': 'Downhill',
+  'Pericolo: oltre {d}° di lato': 'Danger: over {d}° sideways',
+  'Pericolo: pendenza oltre {d}°': 'Danger: slope over {d}°',
+  'Scorri di lato per tornare alla livella.': 'Swipe sideways to go back to the level.',
+  'Nessun piano per questo verso del telefono: memorizza un piano con il telefono dove lo tieni in viaggio, altrimenti i valori possono essere sbagliati.': 'No reference for this phone direction: save a reference with the phone where you keep it while driving, otherwise the values may be wrong.',
+  'In viaggio: in curva e in frenata il valore risente anche delle accelerazioni.': 'While driving: in bends and when braking the value is also affected by acceleration.',
+  'Apri l’inclinometro': 'Open the inclinometer',
+  'Altitudine': 'Altitude',
+  'Velocità': 'Speed',
+  'L’inclinometro lo apri scorrendo di lato sulla schermata Livella.': 'You open the inclinometer by swiping sideways on the Level screen.',
+  'Con il telefono in piedi scegli «Piano fronte». Per un piano laterale appoggia il telefono piatto.': 'With the phone upright choose “Front reference”. For a side reference lay the phone flat.',
+  'Confort': 'Comfort',
+  'Vista': 'View',
+  'Apri Confort': 'Open Comfort',
+  'Scorrendo ancora, dopo l’inclinometro c’è la pagina Confort: da che parte sarà il sole dalle 16:00 alle 19:00, per scegliere come parcheggiare.': 'Swiping further, after the inclinometer there is the Comfort page: where the sun will be from 16:00 to 19:00, to choose how to park.',
+  'davanti': 'in front',
+  'davanti a destra': 'front right',
+  'a destra': 'on the right',
+  'dietro a destra': 'rear right',
+  'dietro': 'behind',
+  'dietro a sinistra': 'rear left',
+  'a sinistra': 'on the left',
+  'davanti a sinistra': 'front left',
+  'SO': 'SW',
+  'O': 'W',
+  'NO': 'NW',
+  'Bussola: in attesa del segnale…': 'Compass: waiting for the signal…',
+  'Muso verso {c} · {d}°': 'Nose towards {c} · {d}°',
+  'Serve la posizione GPS': 'GPS position needed',
+  'Niente sole': 'No sun',
+  'Oggi il sole tramonta alle {h}, prima delle 16:00.': 'Today the sun sets at {h}, before 16:00.',
+  'Dalle 16:00 alle 19:00 il sole è sotto l’orizzonte.': 'From 16:00 to 19:00 the sun is below the horizon.',
+  'Sole verso {c}': 'Sun towards {c}',
+  'Sole {s}': 'Sun {s}',
+  'Sole dalle 16:00 alle 19:00.': 'Sun from 16:00 to 19:00.',
+  'Sole dalle 16:00 al tramonto, alle {h}.': 'Sun from 16:00 until sunset, at {h}.',
+  'Per averlo dietro: muso verso {c}.': 'To have it behind: nose towards {c}.',
+  'Sole sulla porta (lato destro) dalle {a} alle {b}.': 'Sun on the door (right side) from {a} to {b}.',
+  'Gira: orizzonte': 'Turn: horizon',
+  'Schermo intero in verticale': 'Full screen in portrait',
+  'Esci dallo schermo intero': 'Exit full screen',
+  'All’apertura mostra': 'On opening show',
+  'Gira: camper': 'Turn: camper',
+  'Posizione: l’ultima nota (il GPS non risponde ora).': 'Position: the last known one (GPS is not answering now).',
+  'Bussola del telefono: nord magnetico, disturbata da metalli e calamite vicini.': 'Phone compass: magnetic north, disturbed by nearby metal and magnets.'
 };
 // ==== I18N END ====
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -2073,7 +2348,8 @@ function engineNext(st, vib, steady, now, on = VIB_ON, off = VIB_OFF) {
 // e la distanza supera il loro errore (da fermo il GPS «cammina» di qualche metro e non deve sembrare un viaggio).
 // Oltre DRIVE_ON_KMH per DRIVE_HITS posizioni di fila → bloccata; sotto DRIVE_OFF_KMH → libera; in mezzo resta com’era.
 // Senza posizioni per DRIVE_STALE_MS (galleria, GPS spento, permesso negato) → libera: senza dati non si mostra lo sfondo scuro.
-const DRIVE_ON_KMH = 10, DRIVE_OFF_KMH = 8, DRIVE_HITS = 2, DRIVE_STALE_MS = 20000;
+const DRIVE_ON_KMH = 40, DRIVE_OFF_KMH = 35,   // APK 2.4 (Tiziano): prima 10 e 8
+      DRIVE_HITS = 2, DRIVE_STALE_MS = 20000;
 const DRIVE_MAX_ACC = 50;      // m: posizioni meno precise di così non dicono la velocità
 const DRIVE_CALC_ACC = 30;     // m: per ricavare la velocità da due posizioni servono posizioni più precise di così
 const DRIVE_RESET = Object.freeze({ locked: false, hits: 0, lastAt: -Infinity });
@@ -2101,12 +2377,122 @@ function driveNext(st, kmh, now) {
   return { locked: st.locked, hits: st.locked ? st.hits : 0, lastAt: now };
 }
 const driveLocked = (st, now) => !!st.locked && now - st.lastAt <= DRIVE_STALE_MS;
+
+// APK 2.2 (richiesta di Tiziano, 2026-12-11): inclinometro. Inclinazione laterale (rollio) e pendenza (beccheggio) del camper,
+// con il segnale di pericolo oltre 20° di lato e oltre 25° di pendenza (scelte di Tiziano). Si esce dal pericolo 1° sotto la soglia.
+const INCL_DANGER = { roll: 20, pitch: 25 };
+const INCL_WARN = { roll: 10, pitch: 15 };   // fascia gialla del quadrante, prima del pericolo
+const INCL_HYST = 1, INCL_MAX = 60, INCL_FLAT = 1;
+// deg: rollio (> 0 = sinistra più alta, quindi il camper pende verso destra) o beccheggio (> 0 = muso più alto: salita).
+// needle: angolo della lancetta e del disegno, in gradi in senso orario sullo schermo (Ciuchino da dietro per il rollio, di fianco col muso a destra per la pendenza).
+function inclAxis(deg, axis, wasDanger) {
+  const a = Math.abs(deg), lim = INCL_DANGER[axis];
+  const danger = a > lim || (!!wasDanger && a > lim - INCL_HYST);
+  const zone = danger ? 'danger' : a > INCL_WARN[axis] ? 'warn' : 'ok';
+  const dir = a < INCL_FLAT ? 'flat' : axis === 'roll' ? (deg > 0 ? 'right' : 'left') : (deg > 0 ? 'up' : 'down');
+  return { deg, abs: a, shown: Math.round(a), zone, danger, dir, needle: clamp(axis === 'roll' ? deg : -deg, -INCL_MAX, INCL_MAX) };
+}
+function inclState(pitch, roll, prev) {
+  const r = inclAxis(roll, 'roll', prev && prev.roll.danger), p = inclAxis(pitch, 'pitch', prev && prev.pitch.danger);
+  return { roll: r, pitch: p, danger: r.danger || p.danger, zone: r.danger || p.danger ? 'danger' : r.zone === 'warn' || p.zone === 'warn' ? 'warn' : 'ok' };
+}
+// APK 2.2 (Tiziano, 2026-12-12): quota sul livello del mare. Il GPS dà la quota sopra l’ellissoide WGS84, che in Italia sta
+// 40–50 m sotto il livello del mare: si toglie l’ondulazione del geoide EGM96 (griglia di 1°, vedi assets/geoide/LEGGIMI.md).
+const GEOID_B64 = '__GEOID_B64__';
+let geoidGrid = null;
+function geoidN(lat, lon) {
+  if (!geoidGrid) {
+    const s = atob(GEOID_B64);
+    geoidGrid = new Int8Array(s.length);
+    for (let i = 0; i < s.length; i++) geoidGrid[i] = (s.charCodeAt(i) << 24) >> 24;
+  }
+  const r = clamp(90 - lat, 0, 180), c = ((lon % 360) + 360) % 360;
+  const r0 = Math.min(179, Math.floor(r)), c0 = Math.floor(c) % 360, c1 = (c0 + 1) % 360, fr = r - r0, fc = c - Math.floor(c);
+  const g = (row, col) => geoidGrid[row * 360 + col];
+  const top = g(r0, c0) * (1 - fc) + g(r0, c1) * fc, bot = g(r0 + 1, c0) * (1 - fc) + g(r0 + 1, c1) * fc;
+  return top * (1 - fr) + bot * fr;
+}
+const seaLevelAlt = (alt, lat, lon) => alt - geoidN(lat, lon);
+
+// APK 2.2 (Tiziano, 2026-12-12): pagina Confort. Dove sta il sole nel pomeriggio, per scegliere come parcheggiare il camper.
+// Porta d’ingresso di Ciuchino sul lato destro: si avvisa quando il sole ci batte (entro 45° dal lato destro).
+// Posizione del sole con le formule semplificate dell’almanacco astronomico (le stesse di SunCalc): errore di qualche decimo di grado.
+// az: gradi da nord in senso orario (90 = est); el: gradi sopra l’orizzonte.
+const SUN_FROM = [16, 0], SUN_TO = [19, 0], SUN_STEP_MIN = 10, SUN_SET_EL = -0.833;   // finestra 16:00–19:00 (Tiziano)
+function sunPos(ms, lat, lon) {
+  const d = ms / 86400000 - 0.5 + 2440588 - 2451545;
+  const M = DEG * (357.5291 + 0.98560028 * d);
+  const C = DEG * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + DEG * 102.9372 + Math.PI, e = DEG * 23.4397;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L));
+  const H = DEG * (280.16 + 360.9856235 * d) + lon * DEG - ra, phi = lat * DEG;
+  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+  return { az: ((az / DEG + 180) % 360 + 360) % 360, el: el / DEG };
+}
+const localMs = (y, mo, d, h, mi) => new Date(y, mo, d, h, mi).getTime();
+// Il sole del giorno (y, mo, d) dalle 16:00 alle 19:00, ogni 10 minuti; mk dà i millisecondi di un’ora locale (le prove la cambiano).
+// up: il sole è sopra l’orizzonte; sunset: tramonto del giorno (null se non tramonta); mean: azimut medio del sole sopra l’orizzonte nella finestra.
+function sunWindow(y, mo, d, lat, lon, mk = localMs) {
+  const pts = [];
+  for (let m = SUN_FROM[0] * 60 + SUN_FROM[1]; m <= SUN_TO[0] * 60 + SUN_TO[1]; m += SUN_STEP_MIN) {
+    const ms = mk(y, mo, d, Math.floor(m / 60), m % 60), p = sunPos(ms, lat, lon);
+    pts.push({ ms, min: m, az: p.az, el: p.el, up: p.el > SUN_SET_EL });
+  }
+  let sunset = null;
+  for (let m = 12 * 60, prev = null; m < 24 * 60; m++) {
+    const ms = mk(y, mo, d, Math.floor(m / 60), m % 60), up = sunPos(ms, lat, lon).el > SUN_SET_EL;
+    if (prev === true && !up) { sunset = ms; break; }
+    prev = up;
+  }
+  const upPts = pts.filter(p => p.up);
+  let mean = null;
+  if (upPts.length) {
+    const sx = upPts.reduce((a, p) => a + Math.sin(p.az * DEG), 0), cx = upPts.reduce((a, p) => a + Math.cos(p.az * DEG), 0);
+    mean = ((Math.atan2(sx, cx) / DEG) % 360 + 360) % 360;
+  }
+  return { pts, up: upPts, sunset, mean };
+}
+// Angolo del sole visto dal camper: 0 = davanti, 90 = a destra, 180 = dietro, 270 = a sinistra.
+const sunRel = (az, heading) => ((az - heading) % 360 + 360) % 360;
+const DOOR_REL = 90, DOOR_HALF = 45;
+const angDist = (a, b) => { const d = Math.abs(((a - b) % 360 + 360) % 360); return d > 180 ? 360 - d : d; };
+// Quando il sole batte sul lato della porta nella finestra: { from, to } in millisecondi, oppure null.
+function doorSun(win, heading) {
+  if (!win || heading == null) return null;
+  const hits = win.up.filter(p => angDist(sunRel(p.az, heading), DOOR_REL) <= DOOR_HALF);
+  if (!hits.length) return null;
+  const last = hits[hits.length - 1], end = last.ms + SUN_STEP_MIN * 60000;
+  return { from: hits[0].ms, to: last.min >= SUN_TO[0] * 60 + SUN_TO[1] ? last.ms : win.sunset && win.sunset < end ? win.sunset : end };
+}
+// Vista 3D: il sole sta sempre in basso a sinistra dello schermo e gira Ciuchino. Chi guarda sta 45° a destra del sole,
+// quindi vede Ciuchino dal lato «sole − 45°»; delle 8 pose disegnate (ogni 45°) si prende la più vicina (0 = davanti, 90 = lato destro…).
+const CONF_POSES = [0, 45, 90, 135, 180, 225, 270, 315];
+const posePick = sunRelDeg => { const cam = ((sunRelDeg - 45) % 360 + 360) % 360; return CONF_POSES.reduce((b, p) => (angDist(p, cam) < angDist(b, cam) ? p : b), CONF_POSES[0]); };
+const SUN_SIDES = ['davanti', 'davanti a destra', 'a destra', 'dietro a destra', 'dietro', 'dietro a sinistra', 'a sinistra', 'davanti a sinistra'];
+const sunSide = rel => SUN_SIDES[Math.round(rel / 45) % 8];
+const COMPASS8 = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+const compass8 = deg => COMPASS8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+// Direzione del muso del camper dalla bussola del telefono (angoli alpha, beta, gamma dell’evento deviceorientationabsolute).
+// mount: come sta il telefono nel camper. Piatto: 'front' = parte alta verso la cabina, 'right' = verso il lato destro, 'left' = verso il sinistro;
+// 'up' = in piedi sul cruscotto con lo schermo verso chi guida (il retro del telefono guarda avanti).
+// Matrice di rotazione della specifica W3C: colonne = assi del telefono nel sistema terrestre (x est, y nord, z in alto).
+function camperHeading(alpha, beta, gamma, mount) {
+  const a = alpha * DEG, b = beta * DEG, g = gamma * DEG;
+  const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
+  const v = mount === 'up' ? [0, 0, -1] : mount === 'right' ? [-1, 0, 0] : mount === 'left' ? [1, 0, 0] : [0, 1, 0];
+  const E = (cA * cG - sA * sB * sG) * v[0] - cB * sA * v[1] + (cG * sA * sB + cA * sG) * v[2];
+  const N = (cG * sA + cA * sB * sG) * v[0] + cA * cB * v[1] + (sA * sG - cA * cG * sB) * v[2];
+  if (Math.hypot(E, N) < 0.2) return null;   // asse quasi verticale: direzione incerta
+  return ((Math.atan2(E, N) / DEG) % 360 + 360) % 360;
+}
 // ==== DRIVE END ====
 // ==== SETTINGS START ====
 // Valori predefiniti delle impostazioni e tre regole della V1.3 che non toccano la pagina (si provano senza browser):
 // il vecchio predefinito della tolleranza, la parte alta del telefono scelta per l’orizzontale, quella di quando si torna in verticale.
 // preset: 'custom' (gradino e altezza max scritti a mano) oppure l’id di un modello di WEDGE_PRESETS. wedges: quanti cunei hai (2 o 3).
-const DEFAULTS = Object.freeze({ wheelbase: 330, track: 170, step: 2.5, maxLift: 10, preset: 'custom', wedges: 3, tol: 0.7, alerts: false, bray: false, wake: true, invert: false, view: 'portrait', lang: 'it', theme: 'dark', drive: true });
+const DEFAULTS = Object.freeze({ wheelbase: 330, track: 170, step: 2.5, maxLift: 10, preset: 'custom', wedges: 3, tol: 0.7, alerts: false, bray: false, wake: true, invert: false, view: 'portrait', lang: 'it', theme: 'dark', drive: true, skin: 'classic' });
+const SKINS = ['classic', 'ciuchino'];   // APK 2.3 (Tiziano): disegno classico o Ciuchino visto dall'alto
 const OLD_TOL = 0.6;           // il valore predefinito fino alla V1.2
 const DATA_VER = 1;            // «dv» dei dati salvati: dalla V1.3 vale 1 (prima il campo non c’era)
 const PORTRAIT_ORIENT = 'front';   // tornando in verticale la parte alta del telefono è di nuovo verso la cabina
@@ -2180,6 +2566,7 @@ function sanitizeSettings(o) {
     if (VIEWS.includes(o.view)) s.view = o.view;
     if (LANGS.includes(o.lang)) s.lang = o.lang;
     s.theme = themeOf(o.theme);
+    if (SKINS.includes(o.skin)) s.skin = o.skin;   // APK 2.3: grafica della livella
   }
   return s;
 }
@@ -2716,11 +3103,15 @@ function renderAllPlanes() { renderPlaneSelect(); renderPlaneList(); render(); }
 // focusId (facoltativo): elemento della scheda da portare in vista, per esempio la scelta dell’orientamento del telefono.
 function showTab(name, focusId) {
   if (name !== 'setup' && tolTimer !== null) tolRevert();   // un cambio di tolleranza non ancora confermato non resta a metà
+  // APK 2.4 (bug trovato da Tiziano): lo schermo intero verticale è solo per la Livella; su un'altra scheda (Impostazioni)
+  // nascondeva la barra delle schede e bloccava lo scorrimento. Si esce prima di cambiare scheda.
+  if (name !== 'level' && document.documentElement.classList.contains('pfs')) portFull(false);
   $$('.tab').forEach(t => { t.hidden = t.dataset.tab !== name; });
   $$('.tabbar button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   window.scrollTo(0, 0);
   if (focusId) { const el = document.getElementById(focusId); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }
   if (name === 'setup') refreshBackup();
+  pageDots();
 }
 
 /* ===== Domande: finestra al centro (V1.3) ===== */
@@ -2835,13 +3226,14 @@ function openHelp() {
 }
 
 /* ===== In viaggio (V1.9) ===== */
-// Sopra 10 km/h (GPS) la schermata di sicurezza copre l’app; rallentando torna la bolla. Di serie acceso; si spegne in Impostazioni › Uso.
+// Sopra 40 km/h (GPS, APK 2.4) la schermata di sicurezza copre l’app; rallentando (sotto 35) torna la pagina di prima. Di serie acceso; si spegne in Impostazioni › Uso.
 // Il GPS si ascolta solo con la pagina in vista. Senza posizioni (permesso negato, nessun segnale) la schermata non compare.
 const DRIVE_IMG = { it: { p: '__DRIVE_IT_P_B64__', l: '__DRIVE_IT_L_B64__' }, en: { p: '__DRIVE_EN_P_B64__', l: '__DRIVE_EN_L_B64__' } };   // WebP, incorporate dalla build
-const drive = { watch: null, prev: null, st: DRIVE_RESET, err: null, shown: false, lang: null };
+const drive = { watch: null, prev: null, st: DRIVE_RESET, err: null, shown: false, lang: null, gps: null };
 let iosGated = false;
 function driveApply() {
-  if (S.settings.drive && !iosGated && document.visibilityState !== 'hidden') driveStart(); else driveStop();
+  // APK 2.2: il GPS serve anche con la sicurezza spenta, per aprire da solo l’inclinometro in viaggio
+  if (!iosGated && document.visibilityState !== 'hidden') driveStart(); else driveStop();
   driveRender();
 }
 function driveStart() {
@@ -2860,7 +3252,14 @@ function driveOnFix(pos) {
   const fix = { ts: Number.isFinite(pos.timestamp) ? pos.timestamp : Date.now(), lat: c.latitude, lon: c.longitude,
     acc: Number.isFinite(c.accuracy) ? c.accuracy : null, speed: Number.isFinite(c.speed) ? c.speed : null };
   drive.err = null;
-  drive.st = driveNext(drive.st, fixSpeed(fix, drive.prev), performance.now());
+  const kmh = fixSpeed(fix, drive.prev);
+  drive.st = driveNext(drive.st, kmh, performance.now());
+  // APK 2.2: per l’inclinometro, altitudine e velocità dell’ultima posizione (dal GPS del dispositivo che fa girare l’app).
+  // La quota del GPS è sopra l’ellissoide: si porta sul livello del mare con il geoide EGM96.
+  const geo = Number.isFinite(c.latitude) && Number.isFinite(c.longitude);
+  drive.gps = { at: performance.now(), kmh, lat: geo ? c.latitude : null, lon: geo ? c.longitude : null,
+    alt: Number.isFinite(c.altitude) && geo ? seaLevelAlt(c.altitude, c.latitude, c.longitude) : null };
+  if (geo) confPos(c.latitude, c.longitude);
   drive.prev = fix;
   driveRender();
 }
@@ -2877,7 +3276,13 @@ function driveImages() {
 }
 // Si chiama a ogni disegno (ogni ~0,1 s): così la schermata sparisce anche quando le posizioni smettono di arrivare.
 function driveRender() {
-  const on = !!S.settings.drive && driveLocked(drive.st, performance.now());
+  const moving = driveLocked(drive.st, performance.now());
+  const on = !!S.settings.drive && moving;
+  // APK 2.4 (Tiziano): niente più inclinometro automatico in viaggio, e la schermata di blocco copre la pagina che c'era:
+  // rallentando si torna lì (Livella, Inclinometro o Confort).
+  incl.moving = moving;
+  const target = pager.want;
+  if (!pager.drag && target !== pager.idx) pageGo(target, true);
   if (on !== drive.shown) {
     drive.shown = on;
     const box = $('#driveLock'), app = $('#app');
@@ -2895,8 +3300,374 @@ function driveRender() {
       app.removeAttribute('aria-hidden');
     }
   }
-  setText($('#driveMsg'), !S.settings.drive ? '' : drive.err === 'denied' ? t('Il GPS è bloccato per questo sito, quindi la sicurezza in viaggio non può attivarsi. In Chrome: ⋮ › Impostazioni › Impostazioni sito › Posizione, poi consenti.')
+  setText($('#driveMsg'), drive.err === 'denied' ? t('Il GPS è bloccato per questo sito, quindi la sicurezza in viaggio non può attivarsi. In Chrome: ⋮ › Impostazioni › Impostazioni sito › Posizione, poi consenti.')
     : drive.err === 'unavailable' ? t('Questo browser non dà la posizione: la sicurezza in viaggio non può attivarsi.') : '');
+}
+
+/* ===== Inclinometro (APK 2.2) ===== */
+// Due quadranti come nell’esempio di Tiziano, con i disegni di Ciuchino: da dietro per l’inclinazione laterale, di fianco per la pendenza.
+const INCL_IMG = { roll: '__INCL_BACK_B64__', pitch: '__INCL_SIDE_B64__' };   // WebP con lo sfondo trasparente, incorporate dalla build
+const incl = { shown: false, moving: false, st: null, built: false };
+const IC = { cx: 120, cy: 118, r: 92 };
+function icPt(deg, r) { const a = deg * DEG; return [IC.cx + r * Math.sin(a), IC.cy - r * Math.cos(a)]; }
+function icArc(a0, a1, r) {
+  const p0 = icPt(a0, r), p1 = icPt(a1, r);
+  return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+}
+function inclBuild() {
+  if (incl.built) return;
+  incl.built = true;
+  const NS = 'http://www.w3.org/2000/svg';
+  [['roll', '#icRoll', 58, 74], ['pitch', '#icPitch', 104, 56]].forEach(([axis, sel, w, h]) => {
+    const svg = $(sel + ' .ic-g'), W = INCL_WARN[axis], D = INCL_DANGER[axis], M = INCL_MAX;
+    let out = '';
+    const seg = (a0, a1, col) => { out += '<path d="' + icArc(a0, a1, IC.r) + '" fill="none" stroke="' + col + '" stroke-width="9"/>'; };
+    seg(-M, -D, '#E0604E'); seg(-D, -W, '#D4A537'); seg(-W, W, '#2FA46A'); seg(W, D, '#D4A537'); seg(D, M, '#E0604E');
+    for (let a = -M; a <= M; a += 5) {
+      const big = a % 10 === 0, p0 = icPt(a, IC.r - 9), p1 = icPt(a, IC.r - (big ? 17 : 13));
+      out += '<line class="tk" x1="' + p0[0].toFixed(1) + '" y1="' + p0[1].toFixed(1) + '" x2="' + p1[0].toFixed(1) + '" y2="' + p1[1].toFixed(1) + '"/>';
+      if (big && a !== 0) { const q = icPt(a, IC.r + 12); out += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="middle">' + Math.abs(a) + '</text>'; }
+    }
+    out += '<line class="gl" x1="40" y1="166" x2="200" y2="166"/>';
+    out += '<g class="car" data-cy="' + (166 - h / 2) + '" transform="rotate(0 120 ' + (166 - h / 2) + ')"><image href="data:image/webp;base64,' + INCL_IMG[axis] + '" x="' + (120 - w / 2) + '" y="' + (166 - h) + '" width="' + w + '" height="' + h + '"/></g>';
+    out += '<g class="ndl" transform="rotate(0 ' + IC.cx + ' ' + IC.cy + ')"><line class="nd" x1="' + IC.cx + '" y1="' + (IC.cy - 30) + '" x2="' + IC.cx + '" y2="' + (IC.cy - IC.r + 4) + '"/><circle class="ndot" cx="' + IC.cx + '" cy="' + (IC.cy - IC.r + 4) + '" r="6"/></g>';
+    svg.innerHTML = out;
+  });
+}
+const inclDirText = (axis, dir) => dir === 'flat' ? (axis === 'roll' ? t('Dritto') : t('In piano')) : dir === 'right' ? t('Verso destra') : dir === 'left' ? t('Verso sinistra') : dir === 'up' ? t('Salita') : t('Discesa');
+// Livella, inclinometro e Confort come un unico foglio largo tre schermi (richieste di Tiziano, 2026-12-11 e 12):
+// le pagine si spostano insieme seguendo il dito. pager.off = spostamento del foglio in px: 0 Livella, −larghezza inclinometro, −2 × larghezza Confort.
+// La Livella (#app) si sposta con la proprietà «translate», che si somma alla scala della vista orizzontale senza toccarla;
+// in verticale si spostano i figli di #app uno per uno, così la barra delle schede (fissa) resta agganciata allo schermo.
+const PAGE_ANIM_MS = 280;
+const PAGES = ['#app', '#incl', '#conf'];
+const pager = { idx: 0, want: 0, off: 0, drag: false, timer: 0 };
+// Quanto trascinare perché la pagina completi la corsa: 2 decimi della larghezza, 1 decimo in orizzontale («wide») (Tiziano).
+const isWide = () => document.documentElement.dataset.view === 'land' || window.innerWidth > window.innerHeight;
+const pagerSnap = () => (isWide() ? 0.1 : 0.2);
+function pageLayers() {
+  const app = $('#app');
+  return document.documentElement.dataset.view === 'land' ? [app] : Array.from(app.children);
+}
+function pageShift(px, anim) {
+  const app = $('#app'), on = pageLayers();
+  for (const el of [app, ...app.children]) {
+    const use = px && on.includes(el);
+    el.classList.toggle('pgshift', !!(anim && use));
+    el.style.translate = use ? px.toFixed(1) + 'px 0' : '';
+  }
+}
+function pagesAt(off, anim) {
+  const W = window.innerWidth;
+  pageShift(Math.min(0, off), anim);
+  for (let i = 1; i < PAGES.length; i++) {
+    const box = $(PAGES[i]), x = off + i * W;
+    box.classList.toggle('anim', !!anim);
+    box.style.transform = x ? 'translateX(' + x.toFixed(1) + 'px)' : '';
+  }
+}
+// Una pagina che sta per entrare: disegnata prima di vedersi.
+function pageReveal(i) {
+  const box = $(PAGES[i]);
+  if (!box || !box.hidden) return;
+  if (i === 1) inclBuild();
+  box.hidden = false;
+  if (i === 1) inclUpdate(incl.last || null); else confUpdate(true);
+}
+// Le pagine fuori dallo schermo si nascondono (niente disegni inutili, niente tasti raggiungibili).
+function pageTidy() {
+  if (pager.drag) return;
+  for (let i = 1; i < PAGES.length; i++) if (i !== pager.idx && Math.abs(pager.off + i * window.innerWidth) >= 1) $(PAGES[i]).hidden = true;
+}
+function pageGo(idx, anim) {
+  const W = window.innerWidth, prev = pager.idx, at = -pager.off / W;
+  clearTimeout(pager.timer);
+  for (let i = Math.max(1, Math.min(Math.floor(at), idx)); i <= Math.max(Math.ceil(at), idx); i++) pageReveal(i);
+  if (anim) { pagesAt(pager.off, false); void document.body.offsetWidth; }
+  pager.idx = idx; pager.off = -idx * W;
+  pagesAt(pager.off, anim);
+  pager.timer = setTimeout(pageTidy, anim ? PAGE_ANIM_MS + 40 : 0);
+  if (idx !== prev) {
+    const app = $('#app');
+    incl.shown = idx === 1; conf.shown = idx === 2;
+    if (idx !== 1) incl.st = null;
+    try { app.inert = idx !== 0; } catch (e) { /* niente */ }
+    if (idx) app.setAttribute('aria-hidden', 'true'); else app.removeAttribute('aria-hidden');
+    if (!prev) { hush(); bray.reset(); }
+    if (idx) $(PAGES[idx]).focus({ preventScroll: true });
+    else portAuto();
+  }
+  pageDots();
+}
+// La pagina scelta da chi usa l’app (swipe, Chiudi, pulsanti delle impostazioni). Chi lascia l’inclinometro aperto da solo in viaggio
+// lo richiude fino alla prossima sosta.
+function pageNav(idx) {
+  pager.want = idx;
+  driveRender();
+  if (Math.abs(pager.off + pager.idx * window.innerWidth) >= 1) pageGo(pager.idx, true);   // lasciata a metà: torna al suo posto
+}
+function inclOpen() { pageNav(1); }
+function inclClose() { pageNav(0); }
+// Puntini in basso: quale pagina si vede e che ce ne sono altre di lato.
+function pageDots() {
+  const d = $('#pgDots');
+  d.hidden = pager.idx === 0 && $('#tab-level').hidden;
+  Array.from(d.children).forEach((e, k) => e.classList.toggle('on', k === pager.idx));
+  const tb = $('.tabbar'), lift = pager.idx === 0 && tb && tb.offsetParent !== null ? tb.offsetHeight : 0;
+  d.style.bottom = lift ? (lift + 6) + 'px' : '';
+}
+// Le prime 3 aperture dell’app: la Livella si sposta un attimo di lato e lascia intravedere l’inclinometro, poi torna.
+const HINT_KEY = 'donkey-level.pagine';
+function pageNudge() {
+  let n = 0;
+  try { n = Number(localStorage.getItem(HINT_KEY)) || 0; } catch (e) { /* niente */ }
+  if (n >= 3 || pager.idx || pager.drag || drive.shown || !$('#dlg').hidden || $('#tab-level').hidden || document.hidden) return;
+  try { localStorage.setItem(HINT_KEY, String(n + 1)); } catch (e) { /* niente */ }
+  const W = window.innerWidth;
+  pageReveal(1); pagesAt(0, false); void document.body.offsetWidth;
+  pager.off = -W * 0.16; pagesAt(pager.off, true);
+  pager.timer = setTimeout(() => { if (!pager.drag && pager.idx === 0) pageGo(0, true); }, 650);
+}
+window.addEventListener('resize', () => requestAnimationFrame(() => { if (!pager.drag) { pager.off = -pager.idx * window.innerWidth; pagesAt(pager.off, false); pageDots(); } }));
+// a: { pitch, roll } in gradi, o null senza dati. Si chiama a ogni disegno; tocca la pagina solo con l’inclinometro aperto.
+function inclUpdate(a) {
+  incl.last = a;
+  if ($('#incl').hidden) return;
+  const box = $('#incl');
+  const st = a ? inclState(a.pitch, a.roll, incl.st) : null;
+  incl.st = st;
+  [['roll', '#icRoll'], ['pitch', '#icPitch']].forEach(([axis, sel]) => {
+    const card = $(sel), x = st && st[axis];
+    const zone = x ? x.zone : 'ok';
+    if (card.dataset.zone !== zone) card.dataset.zone = zone;
+    setText(card.querySelector('.ic-v'), x ? String(x.shown) : '–');
+    setText(card.querySelector('.ic-d'), x ? inclDirText(axis, x.dir) : '');
+    const ang = x ? x.needle : 0;
+    card.querySelector('.ndl').setAttribute('transform', 'rotate(' + ang.toFixed(1) + ' ' + IC.cx + ' ' + IC.cy + ')');
+    const car = card.querySelector('.car');   // il disegno gira attorno al suo centro, così resta sopra la linea del suolo
+    car.setAttribute('transform', 'rotate(' + ang.toFixed(1) + ' 120 ' + car.dataset.cy + ')');
+    const w = card.querySelector('.ic-warn');   // la riga c'è sempre: si vede solo in pericolo (CSS), così non sposta niente
+    if (x && x.danger) {
+      if (!w.firstChild) w.innerHTML = '<svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M11 1 L21 19 H1 Z" fill="currentColor"/><path d="M11 7 V12.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="15.6" r="1.3" fill="#fff"/></svg><span></span>';
+      setText(w.querySelector('span'), axis === 'roll' ? t('Pericolo: oltre {d}° di lato', { d: INCL_DANGER.roll }) : t('Pericolo: pendenza oltre {d}°', { d: INCL_DANGER.pitch }));
+    }
+  });
+  const zone = st ? st.zone : 'ok';
+  if (box.dataset.zone !== zone) box.dataset.zone = zone;
+  setText($('#inclStTxt'), !st ? t('Nessun dato') : zone === 'danger' ? t('Pericolo') : zone === 'warn' ? t('Attenzione') : t('Stabile'));
+  const notes = [];
+  if (S.src === 'phone' && !currentPlane()) notes.push(t('Nessun piano per questo verso del telefono: memorizza un piano con il telefono dove lo tieni in viaggio, altrimenti i valori possono essere sbagliati.'));
+  if (incl.moving) notes.push(t('In viaggio: in curva e in frenata il valore risente anche delle accelerazioni.'));
+  setText($('#inclNote'), notes.join(' '));
+  setText($('#inclHint'), t('Scorri di lato per tornare alla livella.'));
+  // Altitudine e velocità dal GPS: «–» senza una posizione degli ultimi 6 secondi (o se il GPS non dà il valore).
+  const g = drive.gps && performance.now() - drive.gps.at <= 6000 ? drive.gps : null;
+  setText($('#inclAlt'), g && g.alt != null ? Math.round(g.alt) + ' m' : '–');
+  setText($('#inclSpd'), g && g.kmh != null ? Math.round(g.kmh) + ' km/h' : '–');
+  $('#inclClose').hidden = false;
+}
+// Lo swipe che segue il dito, su ognuna delle tre pagine (i = 0 Livella, 1 inclinometro, 2 Confort).
+// Lasciando il dito: oltre la soglia (2 decimi della larghezza, 1 in orizzontale) la pagina completa la corsa, altrimenti torna indietro.
+function pagerWatch(el, i) {
+  let x0 = null, y0 = 0, mode = null, dx = 0;
+  el.addEventListener('touchstart', e => {
+    x0 = null; mode = null; dx = 0;
+    if (e.touches.length !== 1 || pager.idx !== i || drive.shown || !$('#dlg').hidden) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (x0 == null || mode === 'v') return;
+    const W = window.innerWidth, ddx = e.touches[0].clientX - x0, ddy = e.touches[0].clientY - y0;
+    if (!mode) {
+      if (Math.abs(ddx) > 12 && Math.abs(ddx) > 1.5 * Math.abs(ddy) && ((ddx < 0 && i < PAGES.length - 1) || (ddx > 0 && i > 0))) {
+        mode = 'h'; pager.drag = true; clearTimeout(pager.timer);
+        if (ddx < 0) pageReveal(i + 1);
+      } else if (Math.abs(ddy) > 12 || Math.abs(ddx) > 12) { mode = 'v'; return; }
+      else return;
+    }
+    dx = clamp(ddx, i < PAGES.length - 1 ? -W : 0, i > 0 ? W : 0);
+    pager.off = -i * W + dx;
+    pagesAt(pager.off, false);
+  }, { passive: true });
+  const end = () => {
+    if (mode !== 'h') { x0 = null; return; }
+    const W = window.innerWidth;
+    x0 = null; mode = null; pager.drag = false;
+    if (Math.abs(dx) > W * pagerSnap()) pageNav(i + (dx < 0 ? 1 : -1));
+    else pageGo(i, true);
+  };
+  el.addEventListener('touchend', end, { passive: true });
+  el.addEventListener('touchcancel', end, { passive: true });
+}
+
+/* ===== Confort (APK 2.2, richiesta di Tiziano 2026-12-12) ===== */
+// Ciuchino visto dall’alto, fermo col muso in alto; attorno il quadrante della bussola che gira quando il camper gira,
+// con il «ritaglio» del sole dalle 16:00 alle 19:00 del giorno: così si vede subito da che lato del camper sarà il sole.
+// Vista 2D (dall’alto) e 3D (in prospettiva, con il sole alto quanto è alto nel cielo).
+const CONF_IMG = { top: '__CONF_TOP_B64__' };
+const TYRE_IMG = '__TYRE_B64__';   // APK 2.4: la gomma vera della grafica «Ciuchino» (assets/livella/gomma.webp)   // WebP trasparenti, incorporati dalla build
+// 8 pose 3D a 45° dalla tavola di Tiziano: angolo da cui si guarda Ciuchino (0 = davanti, 90 = lato destro, 180 = dietro), immagine e misure in px
+const CONF_POSE_IMG = { 0: { b: '__CONF_P000_B64__', w: 188, h: 245 }, 45: { b: '__CONF_P045_B64__', w: 318, h: 249 }, 90: { b: '__CONF_P090_B64__', w: 367, h: 202 }, 135: { b: '__CONF_P135_B64__', w: 322, h: 223 }, 180: { b: '__CONF_P180_B64__', w: 185, h: 235 }, 225: { b: '__CONF_P225_B64__', w: 309, h: 228 }, 270: { b: '__CONF_P270_B64__', w: 364, h: 204 }, 315: { b: '__CONF_P315_B64__', w: 322, h: 245 } };
+const CONF_KEY = 'donkey-level.confort';   // vista scelta e ultima posizione nota (arrotondata a ~1 km), solo su questo telefono
+const conf = { shown: false, start: 0, view: '2d', rot: { '2d': 'oriz', '3d': 'car' }, pos: null, hv: null, heading: null, at: 0, win: null, winKey: '', drawn: '', drawnAt: 0 };
+try {
+  const o = JSON.parse(localStorage.getItem(CONF_KEY) || '{}');
+  if (o.view === '3d') conf.view = '3d';
+  if (o.start === 1 || o.start === 2) conf.start = o.start;   // pagina all’apertura dell’app (Tiziano): 0 Livella, 1 inclinometro, 2 Confort
+  if (o.rot) ['2d', '3d'].forEach(v => { if (o.rot[v] === 'oriz' || o.rot[v] === 'car') conf.rot[v] = o.rot[v]; });
+  if (o.pos && Number.isFinite(o.pos.lat) && Number.isFinite(o.pos.lon)) conf.pos = o.pos;
+} catch (e) { /* niente */ }
+function confSave() { try { localStorage.setItem(CONF_KEY, JSON.stringify({ view: conf.view, rot: conf.rot, start: conf.start, pos: conf.pos })); } catch (e) { /* niente */ } }
+function confPos(lat, lon) {
+  const p = { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, day: new Date().toDateString() };
+  if (conf.pos && conf.pos.lat === p.lat && conf.pos.lon === p.lon && conf.pos.day === p.day) return;
+  conf.pos = p; confSave();
+}
+function confView(v) {
+  conf.view = v; confSave();
+  $('#cf2d').setAttribute('aria-pressed', String(v === '2d'));
+  $('#cf3d').setAttribute('aria-pressed', String(v === '3d'));
+  confRotBtns();
+  confUpdate(true);
+}
+// «Gira l’orizzonte» (Ciuchino fermo, girano bussola e sole) o «gira il camper» (bussola e sole fermi, gira Ciuchino); una scelta per la 2D e una per la 3D.
+function confRot(r) { conf.rot[conf.view] = r; confSave(); confRotBtns(); confUpdate(true); }
+function confRotBtns() {
+  const b = $('#cfRot'), r = conf.rot[conf.view], txt = r === 'oriz' ? t('Gira: orizzonte') : t('Gira: camper');
+  b.dataset.rot = r; b.setAttribute('aria-label', txt); b.title = txt;
+}
+// Bussola: evento deviceorientationabsolute (nord magnetico). Telefono in piedi sul cruscotto o piatto, nel verso scelto per il piano.
+function compassStart() {
+  window.addEventListener('deviceorientationabsolute', e => {
+    if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    const up = Math.abs(e.beta) > 55 && Math.abs(e.gamma) < 35;
+    const mount = up ? 'up' : S.orient === 'right' || S.orient === 'left' ? S.orient : 'front';
+    const h = camperHeading(e.alpha, e.beta, e.gamma, mount);
+    if (h == null) return;
+    const k = 0.2, sx = Math.sin(h * DEG), cx = Math.cos(h * DEG);   // media sul cerchio: niente salti fra 359° e 0°
+    conf.hv = conf.hv ? [conf.hv[0] * (1 - k) + sx * k, conf.hv[1] * (1 - k) + cx * k] : [sx, cx];
+    conf.heading = ((Math.atan2(conf.hv[0], conf.hv[1]) / DEG) % 360 + 360) % 360;
+    conf.at = performance.now();
+  });
+}
+const hhmm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const sideText = k => ({ 'davanti': t('davanti'), 'davanti a destra': t('davanti a destra'), 'a destra': t('a destra'), 'dietro a destra': t('dietro a destra'),
+  'dietro': t('dietro'), 'dietro a sinistra': t('dietro a sinistra'), 'a sinistra': t('a sinistra'), 'davanti a sinistra': t('davanti a sinistra') })[k];
+const cardText = k => ({ N: 'N', NE: 'NE', E: 'E', SE: 'SE', S: 'S', SO: t('SO'), O: t('O'), NO: t('NO') })[k];
+function sunIcon(x, y, s) {
+  let o = '<g class="sn"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (s * 0.52).toFixed(1) + '"/>';
+  for (let k = 0; k < 8; k++) {
+    const a = k * 45 * DEG, w = 9 * DEG, p = (r, b) => (x + r * Math.sin(b)).toFixed(1) + ' ' + (y - r * Math.cos(b)).toFixed(1);
+    o += '<path d="M' + p(s * 0.66, a - w) + ' L' + p(s * 1.05, a) + ' L' + p(s * 0.66, a + w) + 'Z"/>';
+  }
+  return o + '</g>';
+}
+const SUN_MARKS = [16 * 60, 17 * 60, 18 * 60, 19 * 60];
+// Disegno del quadrante. hd: direzione del muso (gradi) o null senza bussola (allora il nord sta in alto).
+function confDraw(win, hd, view) {
+  const rot = conf.rot[view], up = win ? win.up : [];
+  const marks = up.filter(p => SUN_MARKS.includes(p.min));
+  const now = Date.now(), cur = up.length && now >= up[0].ms && now <= up[up.length - 1].ms + SUN_STEP_MIN * 60000 ? sunPos(now, conf.where.lat, conf.where.lon) : null;
+  const svg = $('#confG');
+  let o = '';
+  if (view === '2d') {
+    svg.setAttribute('viewBox', '0 0 400 400');
+    // «gira l’orizzonte»: Ciuchino col muso in alto, gira il quadrante; «gira il camper»: nord in alto, gira Ciuchino
+    const turn = rot === 'oriz' ? 0 : hd || 0;
+    const rel = az => (rot === 'oriz' && hd != null ? sunRel(az, hd) : az);
+    const C = 200, R = 150, pt = (b, r) => [C + r * Math.sin(b * DEG), C - r * Math.cos(b * DEG)], f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+    if (up.length) {
+      o += '<path class="sec" d="M' + C + ' ' + C + up.map(p => ' L' + f(pt(rel(p.az), R))).join('') + 'Z"/>';
+      o += '<path class="arc" d="M' + up.map(p => f(pt(rel(p.az), R))).join(' L') + '"/>';
+    }
+    o += '<circle class="rg" cx="' + C + '" cy="' + C + '" r="' + R + '"/>';
+    for (let a = 0; a < 360; a += 15) { const p0 = pt(rel(a), R - 2), p1 = pt(rel(a), R - (a % 45 ? 9 : 16)); o += '<line class="tk" x1="' + p0[0].toFixed(1) + '" y1="' + p0[1].toFixed(1) + '" x2="' + p1[0].toFixed(1) + '" y2="' + p1[1].toFixed(1) + '"/>'; }
+    ['N', 'E', 'S', 'O'].forEach((k, i) => { const q = pt(rel(i * 90), R - 32); o += '<text class="cn' + (k === 'N' ? ' n' : '') + '" x="' + q[0].toFixed(1) + '" y="' + (q[1] + 8).toFixed(1) + '" text-anchor="middle">' + cardText(k) + '</text>'; });
+    o += '<g class="car2d" transform="rotate(' + turn.toFixed(1) + ' ' + C + ' ' + C + ')"><image' + (hd == null ? ' class="nocomp"' : '') + ' href="data:image/webp;base64,' + CONF_IMG.top + '" x="' + (C - 48) + '" y="' + (C - 100) + '" width="96" height="200"/>';
+    o += '<rect class="door' + (conf.door ? ' on' : '') + '" x="' + (C + 42) + '" y="' + (C - 4) + '" width="7" height="32" rx="3"/></g>';   // la porta, sul lato destro
+    marks.forEach(p => { const q = pt(rel(p.az), R), l = pt(rel(p.az), R + 34); o += sunIcon(q[0], q[1], 11) + '<text class="tm" x="' + l[0].toFixed(1) + '" y="' + (l[1] + 5).toFixed(1) + '" text-anchor="middle">' + hhmm(p.ms) + '</text>'; });
+    if (cur) { const q = pt(rel(cur.az), R + 4); o += sunIcon(q[0], q[1], 22); }
+  } else {
+    // 3D: suolo schiacciato a metà. Chi guarda sta dalla parte camAz: in basso sullo schermo c’è camAz, a sinistra camAz + 90.
+    // «gira il camper» (Tiziano): il sole sta sempre in basso a sinistra e Ciuchino prende la posa più vicina (8 pose).
+    // «gira l’orizzonte»: Ciuchino fermo di tre quarti davanti a destra, girano bussola e sole.
+    // In orizzontale il quadrante è più largo (lontano da Ciuchino); il sole sta sempre fuori dal quadrante.
+    const wide = isWide();
+    svg.setAttribute('viewBox', wide ? '-170 20 740 360' : '0 0 400 400');
+    const CX = 200, CY = wide ? 215 : 205, R = wide ? 255 : 160, SUN_R = wide ? 1.26 : 1.32;
+    const sunAz = cur ? cur.az : win && win.mean != null ? win.mean : null;
+    let camAz, pose;
+    if (rot === 'car' && sunAz != null) { camAz = sunAz - 45; pose = hd != null ? posePick(sunRel(sunAz, hd)) : 45; }
+    else { camAz = (hd != null ? hd : 0) + 45; pose = 45; }
+    const sp = (a, r, h = 0) => { const d = (a - camAz) * DEG; return [CX - Math.sin(d) * r * R, CY + Math.cos(d) * r * R * 0.5 - h * 150]; };
+    const f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+    if (up.length) {
+      o += '<path class="sec" d="M' + CX + ' ' + CY + up.map(p => ' L' + f(sp(p.az, 1))).join('') + 'Z"/>';
+      o += '<path class="arc" d="M' + up.map(p => f(sp(p.az, 1))).join(' L') + '"/>';
+    }
+    let ring = ''; for (let a = 0; a <= 360; a += 6) ring += (a ? ' L' : 'M') + f(sp(a, 1));
+    o += '<path class="rg" d="' + ring + '"/>';
+    for (let a = 0; a < 360; a += 15) { const p0 = sp(a, 1), p1 = sp(a, a % 45 ? 0.96 : 0.92); o += '<line class="tk" x1="' + p0[0].toFixed(1) + '" y1="' + p0[1].toFixed(1) + '" x2="' + p1[0].toFixed(1) + '" y2="' + p1[1].toFixed(1) + '"/>'; }
+    ['N', 'E', 'S', 'O'].forEach((k, i) => { const q = sp(i * 90, wide ? 1.08 : 1.14); o += '<text class="cn' + (k === 'N' ? ' n' : '') + '" x="' + q[0].toFixed(1) + '" y="' + (q[1] + 8).toFixed(1) + '" text-anchor="middle">' + cardText(k) + '</text>'; });
+    // Ciuchino: le pose della tavola hanno la stessa scala, appoggiate sul suolo al centro
+    const img = CONF_POSE_IMG[pose], k = wide ? 0.864 : 0.551,   // misure scelte da Tiziano: in orizzontale +20%, in verticale −10% e poi −15%
+      w = img.w * k, h = img.h * k,
+      // APK 2.2 (Tiziano: «è basso nel quadrante»): Ciuchino sale verso il centro del quadrante, di più nelle pose di fianco e di tre quarti
+      // (lì l'impronta a terra è meno profonda), di meno di fronte e di dietro.
+      pr = pose * DEG, foot = (k / 0.551) * (62 - 24 * Math.sin(pr) ** 2);
+    o += '<image class="pose' + (hd == null ? ' nocomp' : '') + '" data-pose="' + pose + '" href="data:image/webp;base64,' + img.b + '" x="' + (CX - w / 2).toFixed(1) + '" y="' + (CY + foot - h).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>';
+    if (sunAz != null) {
+      // il sole fuori dal quadrante, alto quanto è alto nel cielo; la linea tratteggiata lo collega al suo punto sul quadrante
+      const el = Math.max(0, cur ? cur.el : up[0].el), g = sp(sunAz, 1), q = sp(sunAz, SUN_R, Math.sin(el * DEG) * 0.7);
+      o += '<line class="vl" x1="' + g[0].toFixed(1) + '" y1="' + g[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '"/>' + sunIcon(q[0], q[1], 24);
+      const span = hhmm(up[0].ms) + '–' + (up[up.length - 1].min >= SUN_TO[0] * 60 + SUN_TO[1] ? hhmm(up[up.length - 1].ms) : win.sunset ? hhmm(win.sunset) : hhmm(up[up.length - 1].ms));
+      o += '<text class="tm" x="' + q[0].toFixed(1) + '" y="' + (q[1] + 44).toFixed(1) + '" text-anchor="middle">' + span + '</text>';
+    }
+  }
+  return o;
+}
+// Si chiama a ogni disegno (~10 al secondo); lavora solo con la pagina visibile e ridisegna il quadrante quando cambia qualcosa.
+function confUpdate(force) {
+  if ($('#conf').hidden) return;
+  const now = performance.now();
+  const g = drive.gps && drive.gps.lat != null && now - drive.gps.at <= 60000 ? drive.gps : null;
+  const where = g ? { lat: g.lat, lon: g.lon } : conf.pos;
+  conf.where = where;
+  const d = new Date(), dayKey = d.toDateString();
+  if (where) {
+    const key = dayKey + '|' + where.lat.toFixed(2) + '|' + where.lon.toFixed(2);
+    if (key !== conf.winKey) { conf.winKey = key; conf.win = sunWindow(d.getFullYear(), d.getMonth(), d.getDate(), where.lat, where.lon); }
+  } else { conf.win = null; conf.winKey = ''; }
+  const hd = conf.heading != null && now - conf.at < 3000 ? conf.heading : null;
+  const win = conf.win;
+  const door = doorSun(win, hd);
+  conf.door = !!door;
+  const sig = (door ? 'D' : '') + conf.rot[conf.view] + (isWide() ? 'W' : '') + conf.view + '|' + conf.winKey + '|' + (hd == null ? '-' : Math.round(hd * 2)) + '|' + Math.floor(Date.now() / 60000);
+  if (force || (sig !== conf.drawn && now - conf.drawnAt > 90)) {
+    conf.drawn = sig; conf.drawnAt = now;
+    $('#confG').innerHTML = confDraw(win, hd, conf.view);
+  }
+  // testi
+  setText($('#confHd'), hd == null ? t('Bussola: in attesa del segnale…') : t('Muso verso {c} · {d}°', { c: cardText(compass8(hd)), d: Math.round(hd) }));
+  let st = '–', time = '', adv = '';
+  if (!win) st = t('Serve la posizione GPS');
+  else if (!win.up.length) {
+    st = t('Niente sole');
+    time = win.sunset && win.sunset < win.pts[0].ms ? t('Oggi il sole tramonta alle {h}, prima delle 16:00.', { h: hhmm(win.sunset) }) : t('Dalle 16:00 alle 19:00 il sole è sotto l’orizzonte.');
+  } else {
+    st = hd == null ? t('Sole verso {c}', { c: cardText(compass8(win.mean)) }) : t('Sole {s}', { s: sideText(sunSide(sunRel(win.mean, hd))) });
+    const last = win.up[win.up.length - 1];
+    time = last.min >= SUN_TO[0] * 60 + SUN_TO[1] ? t('Sole dalle 16:00 alle 19:00.') : t('Sole dalle 16:00 al tramonto, alle {h}.', { h: win.sunset ? hhmm(win.sunset) : hhmm(last.ms) });
+    adv = t('Per averlo dietro: muso verso {c}.', { c: cardText(compass8(win.mean + 180)) });
+  }
+  setText($('#confSt'), st);
+  setText($('#confTime'), time);
+  setText($('#confAdv'), adv);
+  setText($('#confDoor'), door ? t('Sole sulla porta (lato destro) dalle {a} alle {b}.', { a: hhmm(door.from), b: hhmm(door.to) }) : '');
+  const notes = [];
+  if (where && !g) notes.push(t('Posizione: l’ultima nota (il GPS non risponde ora).'));
+  notes.push(t('Bussola del telefono: nord magnetico, disturbata da metalli e calamite vicini.'));
+  setText($('#confNote'), notes.join(' '));
 }
 
 /* ===== Memorizzare un piano ===== */
@@ -2927,7 +3698,9 @@ async function capturePlane() {
   if (st.spread > 0.35 || (st.lin != null && st.lin > 0.25)) { say(t(src === 'phone' ? 'Il telefono o il camper si muovevano. Riprova tenendo tutto fermo.' : 'Il sensore o il camper si muovevano. Riprova tenendo tutto fermo.'), true); return; }
   const gv = deviceToVehicle(st.g, mount);
   const dash = src === 'phone' && gv[2] < 0.9 ? dashMatrix(st.g) : null;   // V1.8: telefono in piedi o inclinato, per esempio sul cruscotto
-  if (dash && isLand()) { say(t('In orizzontale il piano si memorizza solo con il telefono piatto.'), true); return; }   // V1.8: piano da cruscotto solo in verticale
+  if (dash && isLand()) { say(t('In orizzontale il piano si memorizza solo con il telefono piatto.'), true); return; }
+  // APK 2.2: il piano in piedi (cruscotto) ha senso solo con la parte alta verso la cabina: con «laterale destro/sinistro» il telefono va appoggiato piatto
+  if (dash && S.orient !== 'front') { say(t('Con il telefono in piedi scegli «Piano fronte». Per un piano laterale appoggia il telefono piatto.'), true); return; }   // V1.8: piano da cruscotto solo in verticale
   if (dash && !(st.g[1] > Math.abs(st.g[0]))) { say(t('Con il telefono in piedi il piano si memorizza solo in verticale: parte alta in su, verso il muso, e schermo verso il posto di guida.'), true); return; }
   if (gv[2] < 0.9 && !dash) { say(t(src === 'phone' ? 'Appoggia il telefono in piano, con lo schermo verso l’alto.' : 'Il sensore non risulta montato come indicato in Impostazioni › Sensore: controlla gli assi X e Z.'), true); return; }
   const plane = { id: uid(), name, auto: true, orient, ref: norm3(gv), savedAt: Date.now(), sim: sim.on, src, dev: src === 'phone' ? '' : String(devName || '').slice(0, 40) };
@@ -3623,7 +4396,7 @@ function beep(freq, dur, vol) {
 }
 function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* niente */ } }
 // V1.9: silenzio mentre si memorizza un piano e con la schermata di sicurezza. hush() ferma subito il raglio e la vibrazione in corso.
-const quiet = () => capturing || drive.shown;
+const quiet = () => capturing || drive.shown || pager.idx !== 0;
 function hush() {
   if (brayNode) { try { brayNode.stop(); } catch (e) { /* era già finito */ } brayNode = null; }
   buzz(0);
@@ -3829,7 +4602,7 @@ function extNoSignal() {
 }
 
 function renderNoSignal(waiting) {
-  engine = ENGINE_OFF; $('#engIco').classList.remove('on');
+  engine = ENGINE_OFF; $('#engIco').classList.remove('on'); $('#engVib').classList.remove('on');
   bray.tick(S.settings.bray, false, false, performance.now());   // senza dati non si è in piano: il conteggio si azzera
   const isExt = S.src !== 'phone';
   let chip, big, sub = '', fix = null, act = null;
@@ -3868,7 +4641,7 @@ function renderCore() {
   const st = liveStats(now, rate);   // V1.9: con il motore acceso, «filtro motori vintage» (media lunga a blocchi)
   // Sensore esterno che si sa già scollegato: non mostrare come attuali gli ultimi valori rimasti in memoria.
   const extDown = S.src !== 'phone' && !sim.on && ext.status !== 'live';
-  if (extDown || !st || st.age > maxAgeFor(rate)) { renderNoSignal(!sim.on && S.src === 'phone' && now - sensor.startedAt < 2500); updateDiag(st, now); return; }
+  if (extDown || !st || st.age > maxAgeFor(rate)) { renderNoSignal(!sim.on && S.src === 'phone' && now - sensor.startedAt < 2500); inclUpdate(null); confUpdate(false); updateDiag(st, now); return; }
   $('#sigBtns').hidden = true;
   $('#extBtn').hidden = true;
   showFix(null);
@@ -3893,7 +4666,8 @@ function renderCore() {
   const moving = st.spread > 0.5 || (st.lin != null && st.lin > 0.3);
   $('#app').classList.toggle('is-moving', moving);
   if (bray.tick(S.settings.bray, level, !moving && !quiet(), now)) tryBray();
-  $('#engIco').classList.toggle('on', engine.on);   // V1.9: icona del motore acceso nella cabina
+  $('#engIco').classList.toggle('on', engine.on);
+  $('#engVib').classList.toggle('on', engine.on);   // APK 2.4: le onde della grafica «Ciuchino»   // V1.9: icona del motore acceso nella cabina
 
   // bolla
   const range = terr.view.kind === 'terrain' ? TERRAIN_RANGE : Math.max(3, cfg.tol * 3), travel = 49;   // con il terreno la scala è fissa: l’anello cresce da 0,5° a 2°
@@ -3942,6 +4716,8 @@ function renderCore() {
   // numeri
   const pct = a => Math.abs(Math.tan(a * DEG) * 100);
   carVals.p = res.pitch; carVals.r = res.roll;   // APK 1.1: per la bolla sullo schermo dell’auto
+  inclUpdate({ pitch: res.pitch, roll: res.roll });   // APK 2.2: l’inclinometro, se è aperto
+  confUpdate(false);
   setText($('#pN'), fmt1(Math.abs(res.pitch)) + '°');
   setText($('#rN'), fmt1(Math.abs(res.roll)) + '°');
   const pDir = t(Math.abs(res.pitch) <= cfg.tol ? 'in piano' : (res.pitch > 0 ? 'muso più alto' : 'muso più basso'));
@@ -4122,8 +4898,42 @@ async function leaveFull() {
 async function toggleFull() {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* niente */ }
 }
+// APK 2.2 (Tiziano): schermo intero in verticale. pfsFull: lo schermo intero vero è partito (il telefono può anche rifiutarlo: la vista compatta resta lo stesso).
+let pfsFull = false;
+async function portFull(on) {
+  const root = document.documentElement;
+  if (on && isLand()) return;
+  if (on === root.classList.contains('pfs')) return;
+  root.classList.toggle('pfs', on);
+  $('#portFsBtn').setAttribute('aria-pressed', String(on));
+  const lbl = on ? t('Esci dallo schermo intero') : t('Schermo intero in verticale');
+  $('#portFsBtn').setAttribute('aria-label', lbl); $('#portFsBtn').title = lbl;
+  if (on) { showTab('level'); window.scrollTo(0, 0); }
+  // il camper sale in cima al suo spazio (Tiziano): lo spazio libero resta sotto, verso le misure
+  ['#rig', '#neon'].forEach(sel => $(sel).setAttribute('preserveAspectRatio', on ? 'xMidYMin meet' : 'xMidYMid meet'));
+  try {
+    // PWA 2.5: nel browser lo schermo intero vero si chiede solo dopo un tocco (altrimenti Chrome scrive un errore); nell'APK sempre.
+    const canAsk = !!window.Capacitor || !navigator.userActivation || navigator.userActivation.isActive;
+    if (on && canAsk && !document.fullscreenElement && root.requestFullscreen) { await root.requestFullscreen({ navigationUI: 'hide' }); pfsFull = true; }
+    else if (!on && document.fullscreenElement && pfsFull) { pfsFull = false; await document.exitFullscreen(); }
+  } catch (e) { pfsFull = false; }
+  if (!on) pfsFull = false;
+  pageDots(); render();
+}
+// APK 2.2 (Tiziano): in verticale la Livella parte già a schermo intero (all'apertura, tornando dall'orizzontale e tornando
+// da Inclinometro o Confort). Non al primo avvio senza piani, che deve mostrare il riquadro iniziale.
+function skinApply() {
+  const k = S.settings.skin || 'classic', src = 'data:image/webp;base64,' + CONF_IMG.top;
+  document.documentElement.dataset.skin = k;
+  $('#fSkin').value = k;
+  if (k === 'ciuchino') { const e = $('#rigSkin'); if (e.getAttribute('href') !== src) e.setAttribute('href', src); }
+  if (k === 'ciuchino') document.querySelectorAll('#rig .tyreimg').forEach(e => { if (!e.getAttribute('href')) e.setAttribute('href', 'data:image/webp;base64,' + TYRE_IMG); });
+  document.querySelectorAll('#neon use').forEach(u => u.setAttribute('href', k === 'ciuchino' ? '#nShapeC' : '#nShape'));
+}
+function portAuto() { if (!isLand() && S.planes.length && pager.idx === 0 && !$('#tab-level').hidden) portFull(true); }
 function applyView(fromTap) {
   const land = isLand();
+  if (land) portFull(false);
   document.documentElement.dataset.view = land ? 'land' : 'portrait';
   rigEl.setAttribute('viewBox', land ? VIEWBOX.land : VIEWBOX.portrait);
   neonEl.setAttribute('viewBox', land ? VIEWBOX.land : VIEWBOX.portrait);
@@ -4139,6 +4949,7 @@ function setView(v, fromTap) {
   // Tornando in verticale la parte alta del telefono è di nuovo verso la cabina (V1.3). Con un sensore esterno «orient» non si usa e non si tocca.
   if (v === 'portrait' && S.src === 'phone' && S.orient !== PORTRAIT_ORIENT) { S.orient = PORTRAIT_ORIENT; syncPlane(); renderOrient(); renderAllPlanes(); }
   S.settings.view = v; save(); applyView(fromTap);
+  if (v === 'portrait') portAuto();
 }
 // Dalla vista verticale all’orizzontale con un tocco (icona o «Orizzontale fisso»): con il sensore del telefono si chiede da che parte lo si ruota
 // e si cambia «Parte alta del telefono verso»; con un sensore esterno il telefono non misura e non c’è niente da chiedere.
@@ -4156,6 +4967,18 @@ async function askLand() {
   setView('land', true);
 }
 const requestView = v => { if (v === 'land' && !isLand()) askLand(); else setView(v, true); };
+// APK 2.2 (Tiziano): in wide l'icona in basso a sinistra gira lo schermo dall'altra parte (orizzontale primario <-> secondario).
+// Con il sensore del telefono il telefono è girato di 180°: cambia anche «Telefono verso» (sinistra <-> destra) e quindi il piano attivo.
+async function flipLand() {
+  if (!isLand()) return;
+  if (S.src === 'phone' && (S.orient === 'left' || S.orient === 'right')) {
+    S.orient = S.orient === 'left' ? 'right' : 'left'; syncPlane(); save(); renderOrient(); renderAllPlanes(); render();
+    enterFull(false);
+    return;
+  }
+  const cur = screen.orientation && screen.orientation.type;
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock(cur === 'landscape-secondary' ? 'landscape-primary' : 'landscape-secondary'); } catch (e) { /* niente */ }
+}
 
 /* ===== Lingua: scelta e cambio ===== */
 // Testi fissi della pagina: al primo avvio si ricorda il testo italiano di ogni pezzo di testo e di ogni attributo (aria-label, placeholder, title);
@@ -4235,6 +5058,9 @@ function applyLang() {
   ['#capMsg', '#bkMsg', '#mountMsg', '#brayMsg', '#appMsg', '#mbMsg', '#vibMsg'].forEach(s => { if (!(s === '#capMsg' && capturing)) setText($(s), ''); });
   appRender();
   if (!appState.standalone && appHttp()) appRunChecks();   // i controlli dell’installazione si riscrivono nella nuova lingua
+  // 2.5: anche l’inclinometro, se già disegnato ma ora nascosto, si riscrive nella nuova lingua (lo stato «Nessun dato» restava in italiano)
+  if (incl.built) { const box = $('#incl'), was = box.hidden; box.hidden = false; try { inclUpdate(incl.last || null); } finally { box.hidden = was; } }
+  { const on = $('#portFsBtn').getAttribute('aria-pressed') === 'true', l = on ? t('Esci dallo schermo intero') : t('Schermo intero in verticale'); $('#portFsBtn').setAttribute('aria-label', l); $('#portFsBtn').title = l; }
   render();
 }
 function setLang(l) {
@@ -4262,15 +5088,19 @@ function init() {
   $('#fsBtn').hidden = !document.documentElement.requestFullscreen;
   $('#fsBtn').addEventListener('click', toggleFull);
   $('#exitLandBtn').addEventListener('click', () => setView('portrait', true));
-  $('#goLandBtn').addEventListener('click', () => requestView('land'));   // stessa cosa di «Orizzontale fisso» in Impostazioni: prima la domanda destra/sinistra, poi vista fissa + schermo intero + blocco in orizzontale
+  $('#goLandBtn').addEventListener('click', () => { portFull(false); requestView('land'); });
+  $('#portFsBtn').addEventListener('click', () => portFull(!document.documentElement.classList.contains('pfs')));   // stessa cosa di «Orizzontale fisso» in Impostazioni: prima la domanda destra/sinistra, poi vista fissa + schermo intero + blocco in orizzontale
   $('#rotExit').addEventListener('click', () => setView('portrait', true));
   window.addEventListener('resize', landLayout);
   window.addEventListener('orientationchange', landLayout);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', landLayout);
-  document.addEventListener('fullscreenchange', () => { $('#fsBtn').setAttribute('aria-pressed', String(!!document.fullscreenElement)); landLayout(); });
+  document.addEventListener('fullscreenchange', () => {
+    $('#fsBtn').setAttribute('aria-pressed', String(!!document.fullscreenElement)); landLayout();
+    if (!document.fullscreenElement && pfsFull) portFull(false);   // uscito dallo schermo intero (gesto «indietro»): torna la vista normale
+  });
   document.addEventListener('pointerdown', e => { const cb = $('#ctrlBox'); if (isLand() && cb.open && !cb.contains(e.target)) cb.open = false; });
   $$('[data-wizard]').forEach(b => b.addEventListener('click', () => { $('#ctrlBox').open = false; planeWizard(); }));
-  $('#landSetBtn').addEventListener('click', () => { setView('portrait', true); showTab('setup'); });   // APK: ingranaggio della vista orizzontale
+  $('#landSetBtn').addEventListener('click', () => { showTab('setup'); setView('portrait', true); });   // APK 2.4: prima la scheda, così il verticale non riparte a schermo intero sulla Livella   // APK: ingranaggio della vista orizzontale
   $('#bkCopy').addEventListener('click', copyBackup);
   $('#bkImport').addEventListener('click', importBackup);
   $('#permBtn').addEventListener('click', async () => { await askPermission(); sensor.startedAt = performance.now(); });
@@ -4321,10 +5151,31 @@ function init() {
   $('#mbTest').addEventListener('click', terrTest);
   $('#mbInfo').addEventListener('click', openTokenInfo);
   $('#helpBtn').addEventListener('click', openHelp);   // V1.10: il fumetto delle istruzioni
+  $('#flipBtn').addEventListener('click', flipLand);   // APK 2.2 (Tiziano): in wide gira lo schermo dall'altra parte
   window.addEventListener('online', () => { terrRefresh(); terrTick(); });
   window.addEventListener('offline', terrRefresh);
   document.addEventListener('visibilitychange', () => { if (terrVisible()) terrResume(); else terrPause(); });
   $('#fDrive').addEventListener('change', e => { S.settings.drive = e.target.checked; save(); driveApply(); });
+  // APK 2.2: inclinometro
+  $('#inclOpen').addEventListener('click', inclOpen);
+  $('#inclClose').addEventListener('click', inclClose);
+  $('#confOpen').addEventListener('click', () => pageNav(2));
+  $('#confClose').addEventListener('click', () => pageNav(0));
+  $('#cf2d').addEventListener('click', () => confView('2d'));
+  $('#cf3d').addEventListener('click', () => confView('3d'));
+  $('#cfRot').addEventListener('click', () => confRot(conf.rot[conf.view] === 'oriz' ? 'car' : 'oriz'));
+  confView(conf.view);
+  $('#fStart').value = String(conf.start);
+  skinApply();
+  $('#fSkin').addEventListener('change', e => { S.settings.skin = SKINS.includes(e.target.value) ? e.target.value : 'classic'; save(); skinApply(); });
+  $('#fStart').addEventListener('change', e => { conf.start = Number(e.target.value) || 0; confSave(); });
+  if (conf.start) { pager.want = conf.start; driveRender(); }
+  pageDots();
+  compassStart();
+  setTimeout(pageNudge, 1600);
+  pagerWatch($('#tab-level'), 0);
+  pagerWatch($('#incl'), 1);
+  pagerWatch($('#conf'), 2);
   document.addEventListener('visibilitychange', driveApply);
   $('#fWake').addEventListener('change', e => { S.settings.wake = e.target.checked; save(); if (e.target.checked) keepAwake(); else releaseAwake(); });
   $('#fInvert').addEventListener('change', e => { S.settings.invert = e.target.checked; buf.length = 0; save(); render(); });
@@ -4360,6 +5211,7 @@ function init() {
   terrApply();
   driveApply();   // V1.9: di serie acceso, quindi alla prima apertura il telefono chiede il permesso della posizione
   applyView(false);
+  portAuto();
   let last = 0;
   const frame = ts => { if (ts - last > 90) { last = ts; render(); } requestAnimationFrame(frame); };
   requestAnimationFrame(frame);

@@ -138,7 +138,7 @@ try:
         sw_old = open(os.path.join(OLD, 'sw.js'), encoding='utf-8').read(); sw_new = open(os.path.join(REL_DIR, 'sw.js'), encoding='utf-8').read()
         check('sw.js della V1.7 = sw.js della V1.6 con il solo nome della memoria cambiato (v1.6 → v1.7): le richieste di altri siti (Mapbox) non passano dal service worker e non si salvano',
               sw_old.replace('donkey-level-v1.6', 'donkey-level-v1.7') == sw_new and "origin !== self.location.origin) return" in sw_new, '')
-        page.click('#simBtn'); page.wait_for_timeout(1200)
+        page.eval_on_selector('#simBtn', 'el => el.click()'); page.wait_for_timeout(1200)
         page.click('.tabbar button[data-tab="setup"]'); page.click('#themeSeg button[data-th="light"]'); page.wait_for_timeout(300)
         check('V1.6: scelto «Chiaro»: l\'app è chiara anche con il telefono in scuro', page.evaluate(BG) == LIGHT_BG and page.evaluate(THEME) == 'light', (page.evaluate(BG), page.evaluate(THEME)))
         page.click('.tabbar button[data-tab="planes"]')

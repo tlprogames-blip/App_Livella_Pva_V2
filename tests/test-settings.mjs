@@ -14,9 +14,10 @@ const { DEFAULTS, OLD_TOL, DATA_VER, PORTRAIT_ORIENT, landOrient, migrateTol, TH
 const V12 = { wheelbase: 330, track: 170, step: 2.5, maxLift: 10, preset: 'custom', wedges: 3, tol: 0.6, alerts: false, bray: false, wake: true, invert: false, view: 'portrait', lang: 'it' };
 ok('tolleranza predefinita = 0,7°', DEFAULTS.tol === 0.7);
 ok('il vecchio predefinito era 0,6°', OLD_TOL === 0.6 && V12.tol === OLD_TOL);
-ok('tutto il resto è come nella V1.2 (stesse voci, stessi valori), tranne «theme» (nuova nella V1.5) e «drive» (nuova nella V1.9); APK 1.1: le soglie del motore non sono più impostazioni', JSON.stringify(Object.entries((({ theme, drive, ...rest }) => ({ ...rest, tol: 0.6 }))(DEFAULTS)).sort()) === JSON.stringify(Object.entries(V12).sort()));
+ok('tutto il resto è come nella V1.2 (stesse voci, stessi valori), tranne «theme» (nuova nella V1.5), «drive» (nuova nella V1.9) e «skin» (APK 2.3); APK 1.1: le soglie del motore non sono più impostazioni', JSON.stringify(Object.entries((({ theme, drive, skin, ...rest }) => ({ ...rest, tol: 0.6 }))(DEFAULTS)).sort()) === JSON.stringify(Object.entries(V12).sort()));
 ok('V1.9: la sicurezza in viaggio è accesa di serie (drive: true)', DEFAULTS.drive === true);
 ok('V1.5: il tema predefinito è lo scuro', DEFAULTS.theme === 'dark');
+ok('APK 2.3: la grafica della livella predefinita è la classica', DEFAULTS.skin === 'classic');
 ok('le impostazioni predefinite non si possono modificare (Object.freeze)', Object.isFrozen(DEFAULTS));
 ok('0,7° si raggiunge con il cursore delle impostazioni (da 0,2 a 2, passo 0,1)', /id="fTol" type="range" min="0\.2" max="2" step="0\.1"/.test(html) && Math.abs((0.7 - 0.2) / 0.1 - Math.round((0.7 - 0.2) / 0.1)) < 1e-9);
 ok('il testo fisso della pagina parte già da ±0,7°', html.includes('<output id="fTolOut">±0,7°</output>'));

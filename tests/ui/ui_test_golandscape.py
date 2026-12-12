@@ -118,7 +118,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width': 915, 'height': 412}); page.wait_for_timeout(600)
     check('ruotato il telefono: niente più invito, c’è «Verticale» e non c’è l’icona', not page.is_visible('#rotHint') and page.is_visible('#exitLandBtn') and not page.is_visible('#goLandBtn'))
     page.click('#exitLandBtn'); page.wait_for_timeout(800)
-    check('«Verticale»: si torna alla vista di sempre, fuori dallo schermo intero e con la rotazione sbloccata', page.evaluate('document.documentElement.dataset.view') == 'portrait' and settings(page)['view'] == 'portrait' and page.evaluate('!!document.fullscreenElement') is False and page.evaluate('window.__unlock') >= 1 and page.evaluate('window.__exit') >= 1, (page.evaluate('window.__unlock'), page.evaluate('window.__exit')))
+    check('«Verticale»: si torna in verticale con la rotazione sbloccata (dalla 2.5 la Livella in verticale riparte a schermo intero)', page.evaluate('document.documentElement.dataset.view') == 'portrait' and settings(page)['view'] == 'portrait' and page.evaluate('window.__unlock') >= 1 and page.evaluate('window.__exit') >= 1, (page.evaluate('window.__unlock'), page.evaluate('window.__exit')))
     page.set_viewport_size({'width': 412, 'height': 915}); page.wait_for_timeout(500)
     check('...e l’icona torna disponibile', page.is_visible('#goLandBtn'))
     page.tap('#goLandBtn'); ask_land(page, 'left', 700)

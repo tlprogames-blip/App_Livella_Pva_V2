@@ -6,6 +6,23 @@ La voce più recente è in alto. Ogni nuova versione deve aggiungere qui la sua 
 
 ---
 
+## [2.5] — 2026-12-12 — Versione stabile, stessa dell'APK 2.5
+
+Riportata nella PWA la 2.5 dell'APK (repo Donkey_Level_APK, Release apk-v2.5); le prove 2.2, 2.3 e 2.4 erano solo nell'APK.
+Stesso `src/template.html` dell'APK 2.5, con tre differenze: la riga della versione in Impostazioni («versione 2.5 stabile»); nel browser lo schermo intero verticale automatico si chiede solo dopo un tocco (senza, Chrome scrive un errore in console; nell'APK nessun cambiamento); cambiando lingua, l'inclinometro già disegnato si riscrive nella nuova lingua (lo stato «Nessun dato» restava in italiano). Le ultime due vanno riportate nell'APK alla prossima versione.
+
+- **Inclinometro** (seconda pagina, si apre scorrendo di lato sulla Livella): inclinazione laterale e pendenza con Ciuchino da dietro e di fianco; pericolo oltre 20° di lato e 25° di pendenza; altitudine sul livello del mare (GPS corretto col geoide EGM96, `src/assets/geoide/`) e velocità.
+- **Confort** (terza pagina): da che parte sarà il sole dalle 16:00 alle 19:00 attorno al camper, con la bussola; viste 2D e 3D (8 pose di Ciuchino), gira orizzonte o camper, avviso sole sulla porta (lato destro).
+- Livella, inclinometro e Confort sono un unico foglio con i puntini delle pagine; swipe al 20% (10% in orizzontale).
+- **Schermo intero in verticale** (icona telefono verticale): la Livella parte già così all'apertura e tornando dalle altre pagine; riquadro avvisi sempre aperto.
+- **Grafica della livella** a scelta in Impostazioni › Uso: Classica o Ciuchino dall'alto (tubo neon sulla sagoma, gomme vere, onde al posto della spia del motore).
+- **Sicurezza in viaggio** oltre 40 km/h (prima 10), si sblocca sotto 35 e torna alla pagina di prima; niente inclinometro automatico.
+- In orizzontale: via l'etichetta del piano, icona «gira lo schermo» a destra del camper.
+- Pagina iniziale a scelta (Livella, Inclinometro, Confort); pannello Simulazione nascosto.
+- Corretto: le Impostazioni aperte dall'ingranaggio in orizzontale restavano bloccate.
+- Nella PWA: il blocco della rotazione e lo schermo intero dipendono dal browser (Chrome li concede solo in certi casi); la bussola usa `deviceorientationabsolute`.
+- Prove: 624 controlli Node in simulazione e prove nel browser (tests/ui) adeguate alle regole nuove (simulazione nascosta, 40 km/h, GPS sempre acceso, piano in piedi solo «fronte», impostazione «skin»); le prove nel browser tolgono lo schermo intero verticale automatico, che è provato nella repo dell'APK. Restano i 6 controlli di contrasto del tema chiaro che fallivano già dalla V1.7.1. Tiziano ha provato l'APK sul camper; sensore WitMotion e Android Auto non ancora provati.
+
 ## [2.1] — 2026-12-10 — Versione stabile, stessa dell'APK 2.1
 
 **Richiesta (2026-12-10, 22:49):** «Si rilasciamo la versione stabile e aggiorniamo anche la pwa a questa versione. […] nominiamo tutti e due i progetti con unica versione 2.1?». Da qui la PWA (questa repo) e l'APK (repo privata `Donkey_Level_APK`, Release `apk-v2.1`) hanno lo **stesso numero di versione** e la stessa `src/template.html`. Le parti solo Android (Android Auto, plugin nativi, `apk/shim.js`) restano nella repo dell'APK: nella pagina c'è solo `carPush()`, che senza l'app Android non fa nulla.

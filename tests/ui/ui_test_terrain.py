@@ -54,10 +54,13 @@ GEO_JS = r"""(() => {
   const g = { watches: new Map(), n: 0, pos: { lat: 45.0, lon: 11.0, acc: 5, speed: null }, calls: { watch: 0, clear: 0 }, opts: null, denied: __DENIED__ };
   window.__geo = g;
   g.deliver = () => { if (g.denied) return; for (const w of [...g.watches.values()]) w.ok({ coords: { latitude: g.pos.lat, longitude: g.pos.lon, accuracy: g.pos.acc, speed: g.pos.speed, heading: null, altitude: null, altitudeAccuracy: null }, timestamp: Date.now() }); };
-  g.size = () => g.watches.size;
+  // 2.5: dalla 2.2 il GPS della sicurezza in viaggio / inclinometro (driveOnFix) è sempre acceso: riceve le posizioni ma non entra nei conti,
+  // che restano quelli del solo terreno (terrOnFix), come nelle prove scritte per la V1.7.
+  g.other = new Set();
+  g.size = () => [...g.watches.keys()].filter(id => !g.other.has(id)).length;
   const api = {
-    watchPosition(ok, err, opts) { const id = ++g.n; g.watches.set(id, { ok, err }); g.calls.watch++; g.opts = opts; if (g.denied) setTimeout(() => { err && err({ code: 1, message: 'User denied Geolocation' }); }, 0); return id; },
-    clearWatch(id) { g.watches.delete(id); g.calls.clear++; } };
+    watchPosition(ok, err, opts) { const id = ++g.n; g.watches.set(id, { ok, err }); if (ok && ok.name === 'driveOnFix') { g.other.add(id); } else { g.calls.watch++; g.opts = opts; } if (g.denied) setTimeout(() => { err && err({ code: 1, message: 'User denied Geolocation' }); }, 0); return id; },
+    clearWatch(id) { if (!g.other.has(id)) g.calls.clear++; g.watches.delete(id); g.other.delete(id); } };
   Object.defineProperty(navigator, 'geolocation', { configurable: true, value: __NOAPI__ ? undefined : api });
   const of = window.fetch; window.__fetches = [];
   window.fetch = function (u, o) { try { window.__fetches.push({ t: performance.now(), url: String((u && u.url) || u), cache: o && o.cache, cred: o && o.credentials, sig: !!(o && o.signal) }); } catch (e) { } return of.apply(this, arguments); };
@@ -540,7 +543,7 @@ def sc_lifecycle(browser):
     go_setup(page)
     page.click('#resetBtn'); page.click('#resetBtn'); run(page, 1, fix=False, wait=0)
     # V1.9: le impostazioni di serie riaccendono la sicurezza in viaggio, che ha il suo GPS: resta acceso solo quello (uno)
-    check('«Ripristina impostazioni predefinite»: l\'automatico torna spento, l\'icona sparisce, il cursore è libero; il GPS del terreno si ferma (resta solo quello della sicurezza in viaggio, di serie accesa)', not page.is_checked('#fAutoTol') and not page.is_disabled('#fTol') and badge(page)['hidden'] and geo(page)['size'] == 1 and page.is_checked('#fDrive'), (page.is_checked('#fAutoTol'), geo(page)))
+    check('«Ripristina impostazioni predefinite»: l\'automatico torna spento, l\'icona sparisce, il cursore è libero; il GPS del terreno si ferma (quello della sicurezza in viaggio e dell’inclinometro resta acceso, ma non entra nei conti)', not page.is_checked('#fAutoTol') and not page.is_disabled('#fTol') and badge(page)['hidden'] and geo(page)['size'] == 0 and page.is_checked('#fDrive'), (page.is_checked('#fAutoTol'), geo(page)))
     check('dopo il ripristino: il token resta (è del telefono, non un\'impostazione) e l\'avviso già letto resta', terr_saved(page) == {'on': False, 'btn': False, 'ok': True, 'token': TOKEN}, terr_saved(page))
     # copia di sicurezza
     page.evaluate("document.querySelector('#bkOut').closest('details').open = true") if page.evaluate("!!document.querySelector('#bkOut').closest('details')") else None

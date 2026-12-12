@@ -114,7 +114,7 @@ with sync_playwright() as p:
     # V2.1: «Memorizza piano» riporta prima in verticale, quindi il blocco «in orizzontale solo con il telefono piatto» non scatta più da qui.
     # Punto aperto (scritto nel CHANGELOG): così un piano in piedi si memorizza anche scegliendo «laterale sinistro». Il test registra com'è oggi.
     check('V2.1: «Memorizza piano» dalla vista orizzontale torna prima in verticale', page.evaluate('document.documentElement.dataset.view') == 'portrait', page.evaluate('document.documentElement.dataset.view'))
-    check('V2.1 (punto aperto): in verticale il piano in piedi si memorizza, anche con il verso «laterale sinistro»', 'Piano laterale sinistro' in page.text_content('#capMsg') and 'Con il telefono in piedi' in page.text_content('#capMsg'), page.text_content('#capMsg'))
+    check('2.2 (punto aperto della 2.1 chiuso): il piano in piedi si memorizza solo come «Piano fronte»; con «laterale sinistro» l’app chiede di appoggiare il telefono piatto', 'Piano laterale sinistro' not in page.text_content('#capMsg') and 'Con il telefono in piedi scegli' in page.text_content('#capMsg'), page.text_content('#capMsg'))
     page.evaluate("() => { const o = JSON.parse(localStorage.getItem('camper-in-piano.v1')); o.settings.view = 'portrait'; o.orient = 'front'; localStorage.setItem('camper-in-piano.v1', JSON.stringify(o)); }")
     page.set_viewport_size({'width': 412, 'height': 915}); page.reload(); page.evaluate(TICKER); set_g(page, upright(0, 0, 80)); page.wait_for_timeout(1600)
     check('di nuovo in verticale: nessun avviso', not page.is_visible('#notice') or 'Appoggia' not in page.text_content('#notice') and 'verticale' not in page.text_content('#notice'))
