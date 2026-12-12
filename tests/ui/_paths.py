@@ -9,7 +9,7 @@ import os
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR = os.path.abspath(os.path.join(_HERE, '..', '..'))
 REL_DIR = os.path.join(REPO_DIR, 'release')                      # il pacchetto PWA (7 file)
-OFFICIAL_HTML = os.path.join(REPO_DIR, 'DonkeyLevel_V2.1.html')  # il file ufficiale della versione 2.1 (stabile)
+OFFICIAL_HTML = os.path.join(REPO_DIR, 'DonkeyLevel_V2.5.html')  # il file ufficiale della versione 2.5 (stabile)
 UI_OUT = os.path.join(_HERE, '_out')
 os.makedirs(UI_OUT, exist_ok=True)
 LAUNCH = {'executable_path': os.environ['CHROME_PATH']} if os.environ.get('CHROME_PATH') else {}
@@ -31,3 +31,23 @@ def theme_script(theme):
             " if (o.settings !== undefined && (!o.settings || typeof o.settings !== 'object' || Array.isArray(o.settings))) return v;"
             " o.settings = Object.assign({}, o.settings, { theme: want }); return JSON.stringify(o); } catch (e) { return v; } };"
             " } catch (e) { /* senza memoria locale */ } })();" % _json.dumps(theme))
+
+
+# V2.5: la Livella in verticale parte da sola a schermo intero (classe «pfs» su <html>: niente barra delle schede né intestazione).
+# Queste prove sono state scritte per la vista verticale classica (fino alla 2.1): qui, solo per le prove, la classe «pfs» viene
+# tolta appena l'app la mette. Lo schermo intero verticale è provato a parte (prove nel browser della repo Donkey_Level_APK).
+NO_PFS_SCRIPT = ("(function go() { const r = document.documentElement; if (!r) { setTimeout(go, 0); return; }"
+                 " new MutationObserver(() => { if (r.classList.contains('pfs')) r.classList.remove('pfs'); })"
+                 ".observe(r, { attributes: true, attributeFilter: ['class'] }); })();")
+try:
+    from playwright.sync_api._generated import Browser as _B, BrowserType as _BT
+    _nc, _np, _lpc = _B.new_context, _B.new_page, _BT.launch_persistent_context
+    def _new_context(self, *a, **k):
+        c = _nc(self, *a, **k); c.add_init_script(NO_PFS_SCRIPT); return c
+    def _new_page(self, *a, **k):
+        p = _np(self, *a, **k); p.context.add_init_script(NO_PFS_SCRIPT); return p
+    def _persistent(self, *a, **k):
+        c = _lpc(self, *a, **k); c.add_init_script(NO_PFS_SCRIPT); return c
+    _B.new_context, _B.new_page, _BT.launch_persistent_context = _new_context, _new_page, _persistent
+except Exception:   # senza Playwright (o con una versione diversa) le prove partono lo stesso, senza questo aiuto
+    pass

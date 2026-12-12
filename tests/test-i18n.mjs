@@ -75,7 +75,7 @@ const decode = s => s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&g
 const staticTexts = [];
 for (const piece of bodyNoStyle.split(/<[^>]*>/)) { const s = decode(piece).trim(); if (s) staticTexts.push(s); }
 for (const m of bodyNoStyle.matchAll(/\s(?:aria-label|placeholder|title)="([^"]*)"/g)) { const s = decode(m[1]).trim(); if (s) staticTexts.push(s); }
-const STATIC_NEUTRAL = new Set(['0', 'cm', '–', 'g', 'm/s²', 'mg', '±0,7°', '0,0°', 'Lingua · Language', 'Questa app ha bisogno di JavaScript. · This app needs JavaScript.']);
+const STATIC_NEUTRAL = new Set(['0', 'cm', '–', 'g', 'm/s²', 'mg', '±0,7°', '0,0°', '°', '2D', '3D', 'Lingua · Language', 'Questa app ha bisogno di JavaScript. · This app needs JavaScript.']);
 const staticSet = new Set(staticTexts);
 for (const s of staticSet) if (!STATIC_NEUTRAL.has(s)) add(s, 'html');
 
